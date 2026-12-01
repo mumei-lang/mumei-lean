@@ -1123,7 +1123,7 @@ Certificate atom field handling is fixed:
 | `manual_lemma_reason` | Stable reason a generated theorem needs human lemma work; dry runs should emit `manual_lemma_required`, not `lean_verified`. |
 | `stale_translator` | mumei-side rejection when `translator_version` or `bridge_lemma_hash` differs from the current mumei/mumei-lean contract. |
 
-Current contract constants are `translator_version = mumei-lean-translator-ir-v2` and `bridge_lemma_hash = 5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9`. These are also pinned in [`LEAN_HARNESS_CONTRACT.md`](LEAN_HARNESS_CONTRACT.md). The single source of truth is [`bridge_lemma_catalog.json`](../bridge_lemma_catalog.json); `scripts/sync_contract_constants.py --write` regenerates every pinned target across mumei-lean, mumei, and mumei-agent, while `--check` is the CI gate.
+Current contract constants are `translator_version = mumei-lean-translator-ir-v2` and `bridge_lemma_hash = 849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136`. These are also pinned in [`LEAN_HARNESS_CONTRACT.md`](LEAN_HARNESS_CONTRACT.md). The single source of truth is [`bridge_lemma_catalog.json`](../bridge_lemma_catalog.json); `scripts/sync_contract_constants.py --write` regenerates every pinned target across mumei-lean, mumei, and mumei-agent, while `--check` is the CI gate.
 
 `bridge_lemma_hash` is derived from the obligation-class bridge lemma catalog
 in `bridge_lemma_catalog.json` by `expr_translator.compute_bridge_lemma_hash()`;

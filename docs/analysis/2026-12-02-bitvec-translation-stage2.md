@@ -75,3 +75,15 @@ On leanprover/lean4:v4.15.0 (the pinned toolchain):
 lemma hash versioning for bv64 obligations, `bv_decide` normalization
 tactics beyond the default, `>>` support, division fragment research,
 E2E negative-control lane in mumei-demo.
+
+## Stage 3 addendum: lemma hash versioning (this PR series)
+
+The bridge lemma catalog gains a `bitvector_obligation` class anchored on
+`Std.Tactic.BVDecide.bv_decide` — the proof procedure this class depends
+on. Because `bridge_lemma_hash` is derived from the catalog, this is the
+versioning event that marks the semantic change: certificates minted before
+the bv64 renderer existed become `stale_translator` and regenerate on the
+next verification pass, so no cert can be accepted under semantics different
+from the ones it was minted with. Constants are regenerated with
+`scripts/sync_contract_constants.py --write` across mumei-lean, mumei and
+mumei-agent in lockstep (three coordinated PRs).

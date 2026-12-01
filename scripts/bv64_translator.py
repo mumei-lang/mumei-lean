@@ -19,12 +19,18 @@ Supported slice (additive; anything else yields ``Unsupported``):
 
 Deliberately unsupported in this slice (conservative, each recorded):
 
-- division / modulo / exponentiation: signed division semantics plus SAT
-  cost (64-bit division circuits time out the bitblaster)
+- exponentiation
 - ``>>``: right-shift sign semantics need a dedicated probe against
   ``sshiftRight`` support in ``bv_decide``
-- variable shift amounts: ``BitVec`` shift operations take ``Nat`` amounts
-  and ``BitVec.toNat`` conversions leave the bitblasting fragment
+
+Division and modulo are rendered through the signed ``BitVec.sdiv`` /
+``BitVec.srem`` primitives (the infix ``/`` on ``BitVec`` is unsigned and
+would silently re-encode the obligation). Goals that must *reason* about
+division results SAT-time-out the bitblaster even for constant divisors,
+so most division-bearing candidates will simply stay unproven — but
+division in definitional or hypothesis positions (the dominant shape in
+real-world contracts, e.g. ``result = (a * b) / 10000``) closes, and
+skipping those would forfeit the coverage for no soundness gain.
 - arrays, strings, quantifiers, function calls, lambdas, ``let``/``if``/``match``,
   struct projections, ``old()`` — anything outside flat scalar arithmetic
 
@@ -70,7 +76,7 @@ _BOOLEANS = {"&&", "||"}
 # Operators outside the supported slice. Presence anywhere in the token
 # stream makes the whole translation unsupported rather than partial: a
 # mixed-encoding guess would risk semantic drift.
-_UNSUPPORTED_OPS = {"/", "%", ">>"}
+_UNSUPPORTED_OPS = {">>"}
 
 
 @dataclass
@@ -206,13 +212,24 @@ def _render(node: tuple) -> BVExpr:
             return BVExpr(f"({left.lean} ||| {right.lean})", is_prop=False)
         if op == "^":
             return BVExpr(f"({left.lean} ^^^ {right.lean})", is_prop=False)
+        if op == "/":
+            # Signed i64 division semantics: Lean infix `/` on BitVec is the
+            # UNSIGNED operation, so division must go through BitVec.sdiv.
+            # Note: goals that require *reasoning* about division results
+            # SAT-time-out the bitblaster even for constant divisors, but
+            # division in definitional or hypothesis positions (the dominant
+            # shape in real contracts, e.g. `result = (a * b) / 10000`)
+            # closes fine — see the structural lemma lane scoping report.
+            return BVExpr(f"(BitVec.sdiv {left.lean} {right.lean})", is_prop=False)
+        if op == "%":
+            return BVExpr(f"(BitVec.srem {left.lean} {right.lean})", is_prop=False)
         if op == "<<":
-            # Only natural-literal shift amounts stay inside the
-            # bitblasting fragment: BitVec shift operations take Nat
-            # amounts and BitVec.toNat conversions are out of reach.
-            if right_node[0] != "lit":
-                raise ValueError("non-literal shift amount is outside the supported BV slice")
-            return BVExpr(f"({left.lean} <<< {right_node[1]})", is_prop=False)
+            # Lean's `<<<` takes a BitVec shift amount directly and matches
+            # the Z3 bvshl semantics mumei verifies against: shifting by
+            # 64 or more yields 0 (probe-verified — there is no mod-64 wrap).
+            # Contracts are still expected to bound the shift via requires,
+            # as mumei's own semantics documentation prescribes.
+            return BVExpr(f"({left.lean} <<< {right.lean})", is_prop=False)
         raise ValueError(f"operator {op} is outside the supported BV slice")
     raise ValueError(f"unknown node {tag}")
 

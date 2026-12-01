@@ -46,17 +46,25 @@ def test_shift_literal_amount_supported():
     assert "<<< 3" in lean
 
 
-def test_division_modulo_rightshift_rejected():
-    for src in ("x / y == 1", "x % y == 1", "x >> 2 == 1"):
-        lean, _, err = translate_bv64_scalar(src)
-        assert lean is None
-        assert err is not None
-
-
-def test_variable_shift_amount_rejected():
-    lean, _, err = translate_bv64_scalar("x << y == 1")
+def test_rightshift_rejected_pending_semantics_probe():
+    lean, _, err = translate_bv64_scalar("x >> 2 == 1")
     assert lean is None
-    assert "shift" in err
+    assert err is not None
+
+
+def test_signed_division_modulo_rendered_via_sdiv_srem():
+    lean, _, err = translate_bv64_scalar("x / y == 1")
+    assert err is None
+    assert "BitVec.sdiv" in lean
+    lean2, _, err2 = translate_bv64_scalar("x % y == 1")
+    assert err2 is None
+    assert "BitVec.srem" in lean2
+
+
+def test_variable_shift_amount_supported():
+    lean, _, err = translate_bv64_scalar("x << n == y")
+    assert err is None
+    assert "<<< n" in lean
 
 
 def test_function_calls_arrays_strings_quantifiers_rejected():
@@ -83,7 +91,7 @@ def test_render_theorem_full_shape():
 
 
 def test_render_theorem_skips_outside_slice():
-    atom = _Atom("bw_div", "x > 0", "result == x / 2", "{ x / 2 }")
+    atom = _Atom("bw_div", "x > 0", "result == x >> 2", "{ x >> 2 }")
     assert render_bv64_theorem(atom) is None
 
 
@@ -146,7 +154,7 @@ def test_render_theorem_dispatches_bv64():
     out = render_theorem(bv)
     assert "BitVec 64" in out
     assert "bv_decide" in out
-    bad = IngestedAtom(encoding="bv64", **{**base, "raw_ensures": "result == x / 2", "body_expr": "{ x / 2 }"})
+    bad = IngestedAtom(encoding="bv64", **{**base, "raw_ensures": "result == x >> 2", "body_expr": "{ x >> 2 }"})
     assert render_theorem(bad) == ""
 
 

@@ -128,3 +128,25 @@ bridge half of the pipeline, exactly as the stage-4 plan anticipated.
   recorded in the certificate — the trust-base widening is disclosed, not
   hidden. This is the one semantic policy decision of stage 4 and is
   called out for explicit review.
+
+## Stage 0 addendum: variable shifts and signed division support (2026-12-02)
+
+Per the structural lemma lane scoping report's stage-0 recommendation:
+
+- Variable shift amounts are now rendered (`x <<< n` with a `BitVec` amount).
+  Probe-verified semantics match: overshift yields 0 in both Lean and the Z3
+  `bvshl` encoding mumei verifies against — there is no mod-64 wrap.
+- Division and modulo are rendered through the signed `BitVec.sdiv` /
+  `BitVec.srem` primitives — infix `/` on `BitVec` is unsigned and would
+  silently re-encode the obligation. Goals that must reason about division
+  results still SAT-time-out the bitblaster (such candidates stay unproven,
+  which is honest), but division in definitional or hypothesis positions —
+  the dominant shape in real contracts — closes.
+
+E2E witnesses on the real bridge (pinned toolchain):
+
+- fp_mul shape (division-overflow idiom in requires, `(a*b)/10000` body
+  binding, definitional ensures): **lean_verified** in ~3 s.
+- variable shift (`result == x << n` with `n < 64` bounded): **lean_verified**.
+- negative control (definitional equality broken by `+ 1`): stays `unknown`,
+  never certified.

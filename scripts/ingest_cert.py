@@ -235,6 +235,10 @@ class IngestedAtom:
     binder_mapping: dict[str, str]
     manual_lemma_reason: Optional[str]
     translator_ir: dict
+    encoding: str = "int"
+    """SMT encoding of the obligation (``int`` or ``bv64``), disclosed by the
+    escalation export schema. ``bv64`` candidates carry fixed-width wrapping
+    semantics and must be rendered over ``BitVec 64`` — never ``Int``."""
 
     auto_tactic: Optional[str] = None
     """Tactic adopted by the automatic tactic search (spec §12).
@@ -610,6 +614,7 @@ def collect_unknown_atoms(
                     binder_mapping=_string_dict(atom.get("binder_mapping", {})),
                     manual_lemma_reason=(str(manual_reason) if manual_reason else None),
                     translator_ir=translator_ir,
+                    encoding=str(atom.get("encoding") or "int"),
                 )
             )
     return atoms
@@ -1425,6 +1430,17 @@ def _theorem_preamble(atom: IngestedAtom) -> str:
 
 def render_theorem(atom: IngestedAtom) -> str:
     """Render a single Lean ``theorem`` declaration for ``atom``."""
+    if atom.encoding == "bv64":
+        from bv64_translator import render_bv64_theorem
+
+        rendered = render_bv64_theorem(atom, provenance_prefix=_theorem_preamble(atom))
+        if rendered is not None:
+            return rendered
+        # Outside the supported scalar slice: emit nothing rather than a
+        # mis-encoded Int theorem. The atom stays un-escalated, which is
+        # conservative and honest — a wrong-encoding theorem would either
+        # fail elaboration (noise) or, worse, state a different obligation.
+        return ""
     if isinstance(atom.translator_ir, dict):
         guard_trace = atom.translator_ir.get("guard_trace")
         if (

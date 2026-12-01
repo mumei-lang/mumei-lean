@@ -50,8 +50,8 @@ _TOKEN_RE = re.compile(
     (?P<KW>\bforall\b|\bexists\b|\bif\b|\bthen\b|\belse\b|\bmatch\b|\blet\b|\bin\b) |  # keywords
     (?P<ID>[A-Za-z_][A-Za-z0-9_]*) |  # identifier
     (?P<OP>
-        ==>|==|!=|>=|<=|&&|\|\||=>|\.\.|
-        [+\-*/%<>=!()\[\]{},:]
+        <<|>>|==>|==|!=|>=|<=|&&|\|\||=>|\.\.|
+        [+\-*/%<>=!&|^()\[\]{},:]
     )
     """,
     re.VERBOSE,
@@ -2563,6 +2563,11 @@ def _emit_tokens(
             if text == ":":
                 is_partial = True
             if text == "..":
+                is_partial = True
+            if text in {"&", "|", "^", "<<", ">>"}:
+                # Bitwise operators are only meaningful under the BV(64)
+                # encoding; in Int translation they must never pass through
+                # as invalid Lean without the partial marker.
                 is_partial = True
             if text == "=" and (i == 0 or tokens[i - 1] != ("OP", "!")):
                 # Bare ``=`` outside a ``let..in`` binding is not part of

@@ -473,9 +473,16 @@ def _is_unknown_candidate_dict(atom: dict) -> bool:
 
 
 def is_dual_check_candidate(atom: dict) -> bool:
+    # Escalation bundles mark exported atoms ``escalation_candidate`` rather
+    # than ``verified``: the bundle schema uses the status field to say the
+    # atom was *exported for escalation*, while ``z3_check_result == unsat``
+    # still certifies the solver proved it. Both spellings mean "Z3-verified
+    # atom eligible for independent dual checking" — without the bundle
+    # spelling, spurious-candidate cross-validation exports (the primary
+    # dual-check input in practice) never reach the lane.
     return (
         atom.get("z3_check_result") == Z3CheckResult.UNSAT.value
-        and atom.get("status") == "verified"
+        and atom.get("status") in {"verified", "escalation_candidate"}
         and not _is_unknown_candidate_dict(atom)
     )
 

@@ -1307,3 +1307,14 @@ def test_render_theorem_types_a_bool_result_as_prop():
     assert "def isOverResult (a b : Int) : Prop :=" in rendered
     assert "(result : Prop)" in rendered
     assert "noncomputable" not in rendered and "simp_all" not in rendered
+
+
+def test_dual_check_candidate_accepts_escalation_bundle_status():
+    from ingest_cert import is_dual_check_candidate
+
+    cert_style = {"z3_check_result": "unsat", "status": "verified"}
+    bundle_style = {"z3_check_result": "unsat", "status": "escalation_candidate"}
+    unknown = {"z3_check_result": "unknown", "status": "escalation_candidate"}
+    assert is_dual_check_candidate(cert_style)
+    assert is_dual_check_candidate(bundle_style)
+    assert not is_dual_check_candidate(unknown)

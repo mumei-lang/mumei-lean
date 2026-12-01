@@ -209,9 +209,13 @@ def _axiom_audit_counts(results: Dict[str, AuditResult]) -> dict[str, int]:
 
 
 def _is_dual_check_candidate(atom: IngestedAtom) -> bool:
+    # Mirror of ingest_cert.is_dual_check_candidate: escalation bundles use
+    # the status spelling ``escalation_candidate`` for atoms exported for
+    # cross-validation, so both spellings count as Z3-verified dual-check
+    # inputs.
     return (
         atom.z3_check_result == "unsat"
-        and atom.status == "verified"
+        and atom.status in {"verified", "escalation_candidate"}
         and not _is_unknown_candidate(atom)
     )
 

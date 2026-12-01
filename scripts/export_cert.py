@@ -56,7 +56,7 @@ except ImportError:  # pragma: no cover - direct ``python scripts/export_cert.py
 LEAN_CERT_SCHEMA_VERSION = "1.0-lean"
 LEAN_VERIFIED = "lean_verified"
 TRANSLATOR_VERSION = "mumei-lean-translator-ir-v2"
-BRIDGE_LEMMA_HASH = "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9"
+BRIDGE_LEMMA_HASH = "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136"
 MANUAL_LEMMA_REQUIRED = "manual_lemma_required"
 
 # Lake's ``sorry`` warning lines look like::

@@ -46,7 +46,7 @@ Field handling is fixed:
 | `stale_translator` | mumei-side rejection when `translator_version` or `bridge_lemma_hash` differs from the current mumei/mumei-lean contract. |
 | `lean_dual_check` | Separate Lean proof and kernel-audit metadata for an opted-in, verified Z3-unsat atom; it does not alter proof status or trust. |
 
-Current contract constants are `translator_version = mumei-lean-translator-ir-v2` and `bridge_lemma_hash = 5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9`.
+Current contract constants are `translator_version = mumei-lean-translator-ir-v2` and `bridge_lemma_hash = 849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136`.
 
 ## Z3-unsat dual-check route
 

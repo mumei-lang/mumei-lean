@@ -150,3 +150,15 @@ E2E witnesses on the real bridge (pinned toolchain):
 - variable shift (`result == x << n` with `n < 64` bounded): **lean_verified**.
 - negative control (definitional equality broken by `+ 1`): stays `unknown`,
   never certified.
+
+## Stage 1 probe verdict: division elimination is a dead end for bitblast verification
+
+Width-scaling probe on `(x / y) * y ≤ x` (the simplest division fact):
+width 8 proves in seconds; width 16 already SAT-times-out. The cliff sits
+between 8 and 16 bits, so verifying division-elimination lemmas by
+bitblasting cannot scale to 64 bits — the only remaining route would be
+hand-written structural proofs over BitVec algebra (research-grade, no
+mathlib precedent), which is deferred. Practical consequence: the
+definitional-position tolerance shipped in stage 0 is the effective
+ceiling for division in the bv_decide lane; contracts that need division
+*reasoning* verified belong to a future human-lemma lane or Z3-side work.

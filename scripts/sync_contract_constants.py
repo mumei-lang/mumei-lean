@@ -29,6 +29,7 @@ RUST_TRANSLATOR_RE = re.compile(r'(?m)^pub const LEAN_TRANSLATOR_VERSION: &str =
 RUST_HASH_RE = re.compile(r'(?m)^pub const LEAN_BRIDGE_LEMMA_HASH: &str =\s*\n\s*"([^"]*)";')
 JSON_TRANSLATOR_RE = re.compile(r'(?m)"translator_version"\s*:\s*"([^"]*)"')
 JSON_HASH_RE = re.compile(r'(?m)"bridge_lemma_hash"\s*:\s*"([^"]*)"')
+MUMEI_STUB_LH_RE = re.compile(r'(?m)^LH = "([0-9a-f]{64})"')
 AGENT_TRANSLATOR_RE = re.compile(
     r'(?m)^_SOLIDITY_GUARD_TRACE_TRANSLATOR_VERSION = "([^"]*)"$'
 )
@@ -91,12 +92,22 @@ def _sibling_targets(repo: Path, translator_version: str, bridge_hash: str, agen
             (repo / "agent/strategies/foreign_code_strategy_helpers.py", "translator_version", AGENT_TRANSLATOR_RE, translator_version),
             (repo / "agent/strategies/foreign_code_strategy_helpers.py", "bridge_lemma_hash", AGENT_HASH_RE, bridge_hash),
         ]
+    mumei_fixture_json = [
+        (repo / fixture, field, JSON_TRANSLATOR_RE if field == "translator_version" else JSON_HASH_RE, translator_version if field == "translator_version" else bridge_hash)
+        for fixture in (
+            "tests/fixtures/proof-cert/verified_sample.proof-cert.json",
+            "tests/fixtures/escalation_bundle_golden.json",
+        )
+        for field in ("translator_version", "bridge_lemma_hash")
+    ]
     return [
         (repo / "mumei-core/src/verification/types.rs", "translator_version", RUST_TRANSLATOR_RE, translator_version),
         (repo / "mumei-core/src/verification/types.rs", "bridge_lemma_hash", RUST_HASH_RE, bridge_hash),
-        (repo / "tests/fixtures/proof-cert/verified_sample.proof-cert.json", "translator_version", JSON_TRANSLATOR_RE, translator_version),
-        (repo / "tests/fixtures/proof-cert/verified_sample.proof-cert.json", "bridge_lemma_hash", JSON_HASH_RE, bridge_hash),
-    ]
+        # The golden test embeds a promoting-bridge stub script whose ``LH``
+        # constant must track the catalog-derived hash — a drift here only
+        # surfaces as a golden-test failure long after the versioning event.
+        (repo / "tests/test_escalation_bundle_golden.rs", "bridge_lemma_hash", MUMEI_STUB_LH_RE, bridge_hash),
+    ] + mumei_fixture_json
 
 
 def _replace_target(

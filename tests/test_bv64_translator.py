@@ -148,3 +148,8 @@ def test_render_theorem_dispatches_bv64():
     assert "bv_decide" in out
     bad = IngestedAtom(encoding="bv64", **{**base, "raw_ensures": "result == x / 2", "body_expr": "{ x / 2 }"})
     assert render_theorem(bad) == ""
+
+
+def test_render_theorem_skips_result_without_body():
+    atom = _Atom("bw_nobody", "x >= 0", "result > x")
+    assert render_bv64_theorem(atom) is None

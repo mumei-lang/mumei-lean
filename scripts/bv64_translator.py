@@ -300,6 +300,12 @@ def render_bv64_theorem(atom, provenance_prefix: str = "") -> Optional[str]:
         if ident not in identifiers:
             identifiers.append(ident)
 
+    if "result" in identifiers and not body_expr.strip():
+        # Without a body constraint ``result`` is unconstrained, so the
+        # theorem is unprovable in general — emitting it only costs solver
+        # time and noise. Skip instead.
+        return None
+
     body_lean: Optional[str] = None
     if "result" in identifiers and body_expr.strip():
         body_tokens_source = body_expr.strip()

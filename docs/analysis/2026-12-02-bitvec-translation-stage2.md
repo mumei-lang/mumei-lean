@@ -87,3 +87,44 @@ next verification pass, so no cert can be accepted under semantics different
 from the ones it was minted with. Constants are regenerated with
 `scripts/sync_contract_constants.py --write` across mumei-lean, mumei and
 mumei-agent in lockstep (three coordinated PRs).
+||||||| parent of 55ebaaf (Integrate bv64 candidates end to end: ingest bypass and scoped ofReduceBool allowance)
+
+
+## Stage 4 addendum: E2E integration findings (2026-12-02)
+
+End-to-end witness runs on the real bridge (this session, lake build with
+the pinned v4.15.0 toolchain):
+
+1. **mumei-side export (real)**: a `semantics: bitvec` division atom
+   (`ensures: (x / y) * y + (x % y) == x`) goes genuinely Z3-unknown after
+   the 10 s budget — Euclidean division is nonlinear-hard — and the emitted
+   escalation bundle carries `encoding: "bv64"` plus the stage-3 lemma hash.
+   Division sits outside the supported slice, so the renderer correctly
+   skips it: the skip path is part of the contract.
+2. **Bridge positive witness**: a schema-valid bundle carrying an in-slice
+   bv64 candidate (`(x * y) & 1 == (x & 1) * (y & 1)`) ingests, renders a
+   `BitVec 64` theorem, compiles under `lake build`, is closed by
+   `bv_decide` in ~1 s, and the exported certificate flips the atom to
+   `lean_verified` / `status: verified`.
+3. **Negative control**: the same shape with the parity inverted
+   (`== 1 - ((x & 1) * (y & 1))`) fails the build — `bv_decide` refutes it —
+   and the atom stays `unknown`, never certified.
+
+**Z3-unknown induction reality**: Z3-BV proves every algebraic in-slice
+identity probed (parity, mod-2⁸/2¹⁶ multiplication correctness, cube
+expansion, deep chains, carry-split addition). Natural unknown candidates
+arise from nonlinear-hard fragments (division, cubed multiplication) that
+are themselves outside the slice — so the positive intersection is narrow
+and the synthetic-bundle witness (leg 2/3) is the honest vehicle for the
+bridge half of the pipeline, exactly as the stage-4 plan anticipated.
+
+**Two integration gaps found and fixed**:
+- Ingest previously ran the Int translation on bv64 candidates, producing
+  misleading partial markers; bv64 candidates now bypass Int translation
+  and report non-partial, with faithfulness deferred to the BitVec renderer.
+- The kernel axiom audit rejected `Lean.ofReduceBool`, which is intrinsic
+  to every `bv_decide` proof (verified SAT-certificate reflection). The
+  allowance is scoped to bv64 atoms only, and the full axiom list stays
+  recorded in the certificate — the trust-base widening is disclosed, not
+  hidden. This is the one semantic policy decision of stage 4 and is
+  called out for explicit review.

@@ -306,6 +306,8 @@ class IngestedAtom:
 
     @property
     def is_partial_translation(self) -> bool:
+        if getattr(self, "encoding", "int") == "bv64":
+            return False
         if self.has_custom_bridge_proof:
             return False
         body_partial = (
@@ -329,6 +331,10 @@ class IngestedAtom:
         it marks an obligation the template catalog cannot discharge. Only a
         partial ``requires`` / ``ensures`` / body translation does.
         """
+        if getattr(self, "encoding", "int") == "bv64":
+            # BV(64) candidates bypass Int translation; faithfulness is
+            # decided by the dedicated BitVec renderer at render time.
+            return True
         body_partial = (
             self.body_translation.is_partial if self.body_translation else False
         )
@@ -542,19 +548,28 @@ def collect_unknown_atoms(
             shared_array_names = atom_array_names(
                 requires, ensures, str(body_expr)
             ) | _declared_array_names(atom.get("translator_ir") or {})
-            requires_translation = _translate_expr(
-                requires, shared_array_names
-            )
-            ensures_translation = _translate_expr(
-                ensures, shared_array_names
-            )
-            body_translation = (
-                translate_body(
-                    str(body_expr), array_names=shared_array_names
+            if str(atom.get("encoding") or "int") == "bv64":
+                # BV(64) candidates carry fixed-width wrapping semantics and
+                # are rendered by the dedicated BitVec translator; running the
+                # Int translation here would only produce misleading partial
+                # markers for bitwise operators the Int lane cannot represent.
+                requires_translation = None
+                ensures_translation = None
+                body_translation = None
+            else:
+                requires_translation = _translate_expr(
+                    requires, shared_array_names
                 )
-                if str(body_expr).strip()
-                else None
-            )
+                ensures_translation = _translate_expr(
+                    ensures, shared_array_names
+                )
+                body_translation = (
+                    translate_body(
+                        str(body_expr), array_names=shared_array_names
+                    )
+                    if str(body_expr).strip()
+                    else None
+                )
             binder_conflicts = builtin_name_binder_conflicts(
                 requires, ensures, str(body_expr)
             )

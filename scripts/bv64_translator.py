@@ -20,8 +20,20 @@ Supported slice (additive; anything else yields ``Unsupported``):
 Deliberately unsupported in this slice (conservative, each recorded):
 
 - exponentiation
-- ``>>``: right-shift sign semantics need a dedicated probe against
-  ``sshiftRight`` support in ``bv_decide``
+
+``>>`` IS supported, rendered through ``BitVec.sshiftRight'`` — the
+arithmetic (sign-propagating) shift. That matches mumei's signed-operand
+semantics exactly: mumei lowers ``>>`` to Z3 ``bvashr`` for signed
+operands (``bvlshr`` only for unsigned ones, and this slice is the signed
+i64 encoding). Probe-verified 2026-12-02 against Lean v4.15.0:
+``bv_decide`` closes sign-preservation and composition goals over
+``sshiftRight`` at width 64, and correctly REJECTS the same goals for the
+logical shift (counterexample ``0xffff…ffff``) — so the arithmetic/logical
+distinction is load-bearing and pinned by negative control. Like ``<<``,
+shift amounts are unbounded-unsigned on both sides (Z3 reads the amount
+as unsigned, ``sshiftRight'`` uses ``.toNat``), and large shifts
+sign-replicate identically in both, so contracts should bound the shift
+via requires exactly as mumei's own semantics documentation prescribes.
 
 Division and modulo are rendered through the signed ``BitVec.sdiv`` /
 ``BitVec.srem`` primitives (the infix ``/`` on ``BitVec`` is unsigned and
@@ -76,7 +88,7 @@ _BOOLEANS = {"&&", "||"}
 # Operators outside the supported slice. Presence anywhere in the token
 # stream makes the whole translation unsupported rather than partial: a
 # mixed-encoding guess would risk semantic drift.
-_UNSUPPORTED_OPS = {">>"}
+_UNSUPPORTED_OPS: set = set()
 
 
 @dataclass
@@ -230,6 +242,22 @@ def _render(node: tuple) -> BVExpr:
             # Contracts are still expected to bound the shift via requires,
             # as mumei's own semantics documentation prescribes.
             return BVExpr(f"({left.lean} <<< {right.lean})", is_prop=False)
+        if op == ">>":
+            # Arithmetic shift-right for this signed encoding: mumei lowers
+            # `>>` to bvashr for signed operands, and `sshiftRight'` is its
+            # exact Lean counterpart (sign replication for large shifts
+            # matches bvashr; probe-verified — see module docstring). The
+            # infix `>>>` would be the LOGICAL shift and silently re-encode
+            # the obligation for negative inputs.
+            # The shift amount is ascribed to width 64: `sshiftRight'` is
+            # width-polymorphic in the amount (`BitVec m`), so a bare literal
+            # would leave the width an unresolved metavariable that
+            # bv_decide abstracts as opaque (probe-verified). The ascription
+            # is a no-op for composite/variable amounts already at width 64.
+            # Note `.toNat`-style Nat amounts are NOT an alternative:
+            # bv_decide cannot bitblast Nat-valued shift amounts at all
+            # (probe-verified 2026-12-02) — the amount must stay a BitVec.
+            return BVExpr(f"(BitVec.sshiftRight' {left.lean} ({right.lean} : BitVec 64))", is_prop=False)
         raise ValueError(f"operator {op} is outside the supported BV slice")
     raise ValueError(f"unknown node {tag}")
 

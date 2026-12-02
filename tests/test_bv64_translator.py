@@ -46,10 +46,21 @@ def test_shift_literal_amount_supported():
     assert "<<< 3" in lean
 
 
-def test_rightshift_rejected_pending_semantics_probe():
+def test_rightshift_renders_arithmetic_sshiftright():
+    # mumei lowers `>>` to bvashr for signed operands; the rendering must be
+    # the arithmetic shift, never the logical infix (probe-verified: bv_decide
+    # rejects sign-preservation for logical shift with a counterexample).
     lean, _, err = translate_bv64_scalar("x >> 2 == 1")
-    assert lean is None
-    assert err is not None
+    assert err is None
+    assert "BitVec.sshiftRight'" in lean
+    assert ">>>" not in lean
+
+
+def test_rightshift_variable_amount_supported():
+    lean, ids, err = translate_bv64_scalar("x >> n == y")
+    assert err is None
+    assert "BitVec.sshiftRight' x (n : BitVec 64)" in lean
+    assert "n" in ids
 
 
 def test_signed_division_modulo_rendered_via_sdiv_srem():
@@ -91,7 +102,7 @@ def test_render_theorem_full_shape():
 
 
 def test_render_theorem_skips_outside_slice():
-    atom = _Atom("bw_div", "x > 0", "result == x >> 2", "{ x >> 2 }")
+    atom = _Atom("bw_div", "x > 0", "result == x ** 2", "{ x ** 2 }")
     assert render_bv64_theorem(atom) is None
 
 
@@ -154,7 +165,7 @@ def test_render_theorem_dispatches_bv64():
     out = render_theorem(bv)
     assert "BitVec 64" in out
     assert "bv_decide" in out
-    bad = IngestedAtom(encoding="bv64", **{**base, "raw_ensures": "result == x >> 2", "body_expr": "{ x >> 2 }"})
+    bad = IngestedAtom(encoding="bv64", **{**base, "raw_ensures": "result == x ** 2", "body_expr": "{ x ** 2 }"})
     assert render_theorem(bad) == ""
 
 

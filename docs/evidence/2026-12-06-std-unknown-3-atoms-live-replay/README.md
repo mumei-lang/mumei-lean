@@ -14,10 +14,11 @@ and pinned Lean v4.15.0. The inputs were vendored in [#180](https://github.com/m
 - `bundle_run/`: [`finite_field.escalation-bundle.json`](https://github.com/mumei-lang/mumei-lean/blob/5df3cfb04a4c73e474fa3ebc15dd0af9802eb41a/docs/evidence/2026-12-06-phase4-std-scan/raw/std/algebra/finite_field.escalation-bundle.json), passed to `bridge.py --escalation-bundle`.
 
 Each route contains ten files copied byte-for-byte from the original
-`/home/ubuntu/repos/ff-bridge-probe.22YXUq/<route>/` tree. Paths in the
-logs and JSON are the original host paths; under this evidence directory,
-replace that host prefix with the corresponding route directory. The
-initial Lake build left two unsolved goals; `initial-lake-build.log`
+`/home/ubuntu/repos/ff-bridge-probe.22YXUq/<route>/` tree. For a vendored
+output, replace that host prefix with the corresponding route directory
+here. References to inputs, tactic history, and toolchain files still
+refer to the pinned checkouts or measurement host. The initial Lake build
+left two unsolved goals; `initial-lake-build.log`
 preserves that failure. `bridge.log` records the tactic adoptions and
 successful rebuild; `replay/lake_build.log` is the final build log.
 The `replay/` subtree also contains the generated Lean, proof export,

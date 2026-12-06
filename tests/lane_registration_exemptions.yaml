@@ -1,0 +1,28 @@
+- reason: These tests build additional Mathlib targets; keep them local until the live CI job can budget these builds.
+  owner: mumei-lean maintainers
+  review_date: '2027-03-06'
+  tests:
+    - tests/test_crypto.py::test_crypto_modules_build_without_sorry_warnings
+    - tests/test_patterns.py::test_patterns_lean_builds_without_sorry_warnings
+    - tests/test_settlement.py::test_settlement_lean_builds_without_sorry_warnings
+    - tests/test_std_math_abs.py::test_std_math_abs_lean_builds_without_sorry_warnings
+    - tests/test_std_math_settlement.py::test_std_math_settlement_builds_without_sorry_warnings
+- reason: Additional Lake certificate round-trip cases are not yet run by the timed body-semantics E2E job.
+  owner: mumei-lean maintainers
+  review_date: '2027-03-06'
+  tests:
+    - tests/test_cert_roundtrip.py::test_lean_parser_and_writer_round_trip
+    - tests/test_cert_roundtrip.py::test_lean_writer_rejects_trusted_atom_with_unsatisfiable_spec
+    - tests/test_cert_roundtrip.py::test_lean_round_trip_preserves_python_bridge_metadata
+    - tests/test_cert_roundtrip.py::test_lean_round_trip_preserves_unknown_escalation_metadata
+- reason: The Lean executable job runs a shell smoke test, not this extra live build and certificate assertion.
+  owner: mumei-lean maintainers
+  review_date: '2027-03-06'
+  tests:
+    - tests/test_lean_executable.py::test_example_cli_builds_and_runs
+- reason: The authorization workflow audits its own model; the separate bridge axiom-audit fixtures still need a live job.
+  owner: mumei-lean maintainers
+  review_date: '2027-03-06'
+  tests:
+    - tests/test_axiom_audit.py::test_kernel_axiom_audit_lean_e2e
+    - tests/test_axiom_audit.py::test_failed_module_rebuild_blocks_stale_olean_audit

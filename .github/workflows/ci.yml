@@ -65,15 +65,15 @@ jobs:
       - name: Install pytest
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pytest pyyaml
+          python -m pip install pytest pyyaml 'jsonschema>=4.18,<5'
 
       - name: Ruff check (baseline rules; see ruff.toml)
         run: pipx run ruff==0.17.6 check
 
-      - name: Run pytest
+      - name: Run offline pytest and check CI lane registration
         env:
           MUMEI_LEAN_SKIP_LIVE: '1'
-        run: python -m pytest -v
+        run: python scripts/check_test_lane_registration.py
 
       # Regression gate for A1 stage 3 / L3: the guard-trace obligation class
       # must keep rendering the runGuard trace theorems (SmartContract import,

@@ -1,6 +1,10 @@
 import json
 from pathlib import Path
 
+import pytest
+
+import check_structural_lemmas as structural_check
+
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "structural/structural_lemma_catalog.json"
 MODULE = ROOT / "MumeiLean/StructuralLemmas.lean"
@@ -96,3 +100,80 @@ def test_umbrella_imports_boolean_module():
 def test_v0_catalog_not_rewritten():
     """Additive versioning: phase-1 v0 evidence keeps its exact original shape."""
     assert len(load()["lemmas"]) == 4
+
+
+@pytest.fixture
+def check_axioms(tmp_path, monkeypatch):
+    catalog = load_v1()
+    lemma = catalog["lemmas"][0]
+    catalog["lemmas"] = [lemma]
+    theorem = lemma["kernel_theorem"]
+    out_dir = tmp_path / "audit"
+    (tmp_path / "structural").mkdir()
+    monkeypatch.setattr(structural_check, "_rebuild_module_for_audit", lambda *_: True)
+
+    def run(expected_fields, audit_result):
+        lemma["axiom_audit"] = {"state": "required", **expected_fields}
+        (tmp_path / "structural" / V1_CATALOG.name).write_text(json.dumps(catalog))
+
+        def audit(_repo, modules, theorems, _log, _timeout):
+            assert modules == [lemma["module"]]
+            assert theorems == [theorem]
+            return {theorem: audit_result}
+
+        monkeypatch.setattr(structural_check, "run_axiom_audit", audit)
+        passed = structural_check.check(tmp_path, out_dir)
+        report = json.loads((out_dir / "structural_axiom_audit.json").read_text())
+        assert report["results"] == {theorem: audit_result}
+        return passed, report["problems"], theorem
+
+    return run
+
+
+@pytest.mark.parametrize(
+    ("expected", "observed", "problems"),
+    [
+        (["propext"], ["propext"], []),
+        ([], [], []),
+        (["propext", "Quot.sound"], ["Quot.sound", "propext", "propext"], []),
+        (["propext"], ["propext", "Classical.choice"], ["unexpected axioms ['Classical.choice']"]),
+        (["propext"], [], ["missing expected axioms ['propext']"]),
+        (
+            ["propext", "Quot.sound"], ["propext", "Classical.choice"],
+            ["unexpected axioms ['Classical.choice']", "missing expected axioms ['Quot.sound']"],
+        ),
+    ],
+)
+def test_structural_axiom_sets_must_match(check_axioms, expected, observed, problems):
+    passed, actual, theorem = check_axioms(
+        {"allowed_axioms": expected}, {"status": "passed", "axioms": observed, "disallowed": []},
+    )
+    assert passed is (not problems)
+    assert actual == [f"{theorem}: {problem}" for problem in problems]
+
+
+@pytest.mark.parametrize("fields", [{}, {"axioms": "propext"}, {"axioms": None}, {"axioms": [True]}, {"axioms": [{}]}])
+def test_structural_rejects_malformed_observed_axioms(check_axioms, fields):
+    passed, problems, theorem = check_axioms({"allowed_axioms": []}, {"status": "passed", **fields})
+    assert not passed
+    assert problems == [f"{theorem}: invalid observed axioms: expected a list of strings"]
+
+
+@pytest.mark.parametrize("fields", [{}, {"allowed_axioms": "propext"}, {"allowed_axioms": [None]}])
+def test_structural_rejects_malformed_catalog_axioms(check_axioms, fields):
+    passed, problems, theorem = check_axioms(fields, {"status": "passed", "axioms": []})
+    assert not passed
+    assert problems == [f"{theorem.rsplit('.', 1)[1]}: invalid catalog allowed_axioms: expected a list of strings"]
+
+
+@pytest.mark.parametrize("status", ["rejected", "error"])
+def test_structural_exact_match_does_not_override_failed_audit(check_axioms, status):
+    passed, problems, theorem = check_axioms({"allowed_axioms": []}, {"status": status, "axioms": []})
+    assert not passed
+    assert problems == [f"{theorem}: axiom audit status {status}"]
+
+
+def test_structural_rejects_malformed_audit_result(check_axioms):
+    passed, problems, theorem = check_axioms({"allowed_axioms": []}, None)
+    assert not passed
+    assert problems == [f"{theorem}: invalid axiom audit result: expected an object"]

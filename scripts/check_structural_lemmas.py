@@ -20,6 +20,12 @@ def load_catalog(repo: Path) -> dict:
     return json.loads((repo / "structural" / "structural_lemma_catalog_v1.json").read_text(encoding="utf-8"))
 
 
+def _axiom_set(value: object) -> set[str] | None:
+    if not isinstance(value, list) or not all(isinstance(axiom, str) for axiom in value):
+        return None
+    return set(value)
+
+
 def validate_catalog(catalog: dict) -> list[str]:
     """Fail-closed structural validation per the v1 catalog design rules."""
     problems: list[str] = []
@@ -43,8 +49,12 @@ def validate_catalog(catalog: dict) -> list[str]:
         theorems.append(lemma["kernel_theorem"])
         if lemma["evidence_state"] not in EVIDENCE_STATES:
             problems.append(f"{lemma['name']}: evidence_state outside the closed vocabulary")
-        if lemma["evidence_state"] == "kernel_checked" and lemma["axiom_audit"].get("state") != "required":
-            problems.append(f"{lemma['name']}: kernel-checked lemmas require axiom_audit.state required")
+        if lemma["evidence_state"] == "kernel_checked":
+            audit = lemma["axiom_audit"]
+            if not isinstance(audit, dict) or audit.get("state") != "required":
+                problems.append(f"{lemma['name']}: kernel-checked lemmas require axiom_audit.state required")
+            if _axiom_set(audit.get("allowed_axioms") if isinstance(audit, dict) else None) is None:
+                problems.append(f"{lemma['name']}: invalid catalog allowed_axioms: expected a list of strings")
         expected = f"{lemma['module']}.{lemma['name']}"
         if lemma["kernel_theorem"] != expected:
             problems.append(f"{lemma['name']}: kernel_theorem must be exactly {expected}")
@@ -72,11 +82,27 @@ def check(repo: Path, out_dir: Path) -> bool:
             if theorem not in audited:
                 problems.append(f"{theorem}: audit did not return — treated as failure, never skipped")
     for lemma in kernel_checked:
-        result = results.get(lemma["kernel_theorem"], {"status": "error", "axioms": [], "disallowed": ["<not audited>"]})
-        allowed = set(lemma["axiom_audit"].get("allowed_axioms", []))
-        unexpected = [a for a in result.get("axioms", []) if a not in allowed]
-        if result.get("status") != "passed" or unexpected:
-            problems.append(f"{lemma['kernel_theorem']}: axiom audit status {result.get('status')} unexpected axioms {unexpected or result.get('disallowed')}")
+        theorem = lemma["kernel_theorem"]
+        if theorem not in results:
+            continue
+        result = results[theorem]
+        if not isinstance(result, dict):
+            problems.append(f"{theorem}: invalid axiom audit result: expected an object")
+            continue
+        if result.get("status") != "passed":
+            problems.append(f"{theorem}: axiom audit status {result.get('status')}")
+        observed = _axiom_set(result.get("axioms"))
+        if observed is None:
+            problems.append(f"{theorem}: invalid observed axioms: expected a list of strings")
+            continue
+        audit = lemma["axiom_audit"]
+        expected = _axiom_set(audit.get("allowed_axioms") if isinstance(audit, dict) else None)
+        if expected is None:
+            continue
+        if unexpected := observed - expected:
+            problems.append(f"{theorem}: unexpected axioms {sorted(unexpected)}")
+        if missing := expected - observed:
+            problems.append(f"{theorem}: missing expected axioms {sorted(missing)}")
     report = {
         "schema": "mumei-lean.structural-axiom-audit/v0",
         "lane": "audit_only",

@@ -58,8 +58,27 @@ def render : Expr → Rendered
   | .add a b => .node "add" (render a) (render b)
   | .mul a b => .node "mul" (render a) (render b)
 
+theorem render_injective (a b : Expr) (h : render a = render b) : a = b := by
+  induction a generalizing b with
+  | const n =>
+      cases b <;> simp [render] at h
+      exact congrArg Expr.const h
+  | var x =>
+      cases b <;> simp [render] at h
+      exact congrArg Expr.var h
+  | add a b iha ihb =>
+      cases b <;> simp [render] at h
+      case add x y =>
+        obtain ⟨h₁, h₂⟩ := h
+        rw [iha x h₁, ihb y h₂]
+  | mul a b iha ihb =>
+      cases b <;> simp [render] at h
+      case mul x y =>
+        obtain ⟨h₁, h₂⟩ := h
+        rw [iha x h₁, ihb y h₂]
+
 theorem rendered_digest_stable {α : Type} (digest : Rendered → α) (a b : Expr)
-    (h : a = b) : digest (render a) = digest (render b) := by
-  exact congrArg (fun e => digest (render e)) h
+    (h : render a = render b) : digest (render a) = digest (render b) := by
+  exact congrArg digest h
 
 end MumeiLean.StructuralLemmas

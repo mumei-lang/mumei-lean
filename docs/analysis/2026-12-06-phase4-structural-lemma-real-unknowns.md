@@ -28,20 +28,25 @@ produce an in-slice unknown.
   certificates recorded `z3_version: "4.14.1"`.
 - **mumei-lean:** `develop` at `c489eeac9b47f90339969e7fa16f016e22a04573`
   (the squash merge of [PR #176](https://github.com/mumei-lang/mumei-lean/pull/176)).
-  [`lean-toolchain`](../../lean-toolchain) pins `leanprover/lean4:v4.15.0`.
+  [`lean-toolchain`](https://github.com/mumei-lang/mumei-lean/blob/c489eeac9b47f90339969e7fa16f016e22a04573/lean-toolchain) pins `leanprover/lean4:v4.15.0`.
   Lean was used for the separate structural catalog audit, not the std scan.
-- **Scan:** use mumei's `stdlib-proof-gate.yml` verification flags, with the
-  rebuilt debug binary. The Lean-side `scan std for unknown atoms` job reads
+- **Scan:** use mumei's [stdlib proof gate](https://github.com/mumei-lang/mumei/blob/fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3/.github/workflows/stdlib-proof-gate.yml#L69-L81)
+  verification flags, with the rebuilt debug binary. The Lean-side
+  [`scan std for unknown atoms` job](https://github.com/mumei-lang/mumei-lean/blob/c489eeac9b47f90339969e7fa16f016e22a04573/.github/workflows/ci.yml#L399-L442) reads
   existing certificates and does not run Z3 over the source. From a fresh
   git-archived std tree, run each module once in sorted relative-path order,
   sequentially, with fresh `HOME` and `XDG_CACHE_HOME` per process,
   `MUMEI_QUERY_CACHE=off`, `LD_LIBRARY_PATH=/opt/z3-4.14.1/lib`,
   default solver options/timeouts, no proof store, and no `--escalate-lean`.
+  Only tracked `std/**/*.mm` files were counted; no probes or test fixtures
+  were part of the scan.
 
-```sh
-mumei verify --proof-cert --output <cert> <source>
-mumei verify --emit escalation-bundle --output <bundle> std/algebra/finite_field.mm
-mumei verify-cert <abs-cert> std/math/abs.mm
+```bash
+mumei_bin=/home/ubuntu/repos/mumei/target/debug/mumei
+# Run from the corresponding source snapshot; set the path variables first.
+"$mumei_bin" verify --proof-cert --output "$cert" "$source"
+"$mumei_bin" verify --emit escalation-bundle --output "$bundle" std/algebra/finite_field.mm
+"$mumei_bin" verify-cert "$abs_cert" std/math/abs.mm
 ```
 
 The bundle command ran separately against a fresh source snapshot and
@@ -133,24 +138,26 @@ bound to `result` in the postcondition.
 recognizes the finite-field helpers in the contract/body.
 [`src/commands/verify.rs::verify_single_atom_inner`](https://github.com/mumei-lang/mumei/blob/fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3/src/commands/verify.rs#L1048)
 inserts `("unknown", "unknown")` and returns before solver verification.
-The raw log says `finite-field semantics require Lean bridge` for all
-three. The bundle records `z3_unknown` for two rows and
-`nonlinear_arithmetic` for one; those labels do not establish solver
-execution.
+The raw log prints `Z3 returned unknown` together with
+`finite-field semantics require Lean bridge` for each of the three.
+That message comes from the pre-solver branch, not from a solver result.
+Likewise, the bundle's `z3_unknown` reasons (two rows) and
+`nonlinear_arithmetic` reason (one row) do not establish solver execution.
 
 [PR #173](https://github.com/mumei-lang/mumei-lean/pull/173)'s
-[audit-only v1 catalog](../../structural/structural_lemma_catalog_v1.json)
-and [Lean model](../../MumeiLean/StructuralLemmas/Boolean.lean) cover
+[audit-only v1 catalog](https://github.com/mumei-lang/mumei-lean/blob/c489eeac9b47f90339969e7fa16f016e22a04573/structural/structural_lemma_catalog_v1.json)
+and [Lean model](https://github.com/mumei-lang/mumei-lean/blob/c489eeac9b47f90339969e7fa16f016e22a04573/MumeiLean/StructuralLemmas/Boolean.lean) cover
 binder-free Nat arithmetic, comparison, Boolean and conditional expressions.
 They do not provide a production translation to those models. The dedicated
 finite-field bridge instead lowers these operations to integer modular
-semantics. Its code and existing E2E coverage establish which paths handle
+semantics. Its code and [existing E2E coverage](https://github.com/mumei-lang/mumei-lean/blob/c489eeac9b47f90339969e7fa16f016e22a04573/tests/test_lean_bridge_e2e.py)
+establish which paths handle
 the shapes above; this measurement did not re-run those paths on the new
 artifacts. A finite-field proof cannot count as a structural-lane
 `lean_verified` promotion.
 
 [PR #174](https://github.com/mumei-lang/mumei-lean/pull/174)'s
-[docs-first binder design](2026-12-06-binder-migration-phase3-design.md)
+[docs-first binder design](https://github.com/mumei-lang/mumei-lean/blob/c489eeac9b47f90339969e7fa16f016e22a04573/docs/analysis/2026-12-06-binder-migration-phase3-design.md)
 recommends de Bruijn indices, shifting and substitution for bound
 variables, leaving the representation of free variables open. Atom
 parameters do not introduce binding constructs inside these expressions.
@@ -172,7 +179,7 @@ dedicated-lane proofs as structural successes.
 
 ## Separate exact-axiom-set follow-up
 
-The live run of [`scripts/check_structural_lemmas.py`](../../scripts/check_structural_lemmas.py)
+The live run of [`scripts/check_structural_lemmas.py`](https://github.com/mumei-lang/mumei-lean/blob/c489eeac9b47f90339969e7fa16f016e22a04573/scripts/check_structural_lemmas.py)
 reported `Structural lemma build and axiom audit: PASS`. All **8/8**
 kernel-checked theorems matched the catalog set `{propext}`. In the
 negative control, a stubbed successful audit returned `axioms: []` for
@@ -184,7 +191,8 @@ control is not live Lean output.
 
 ## Evidence pins
 
-Raw run files are preserved under `/home/ubuntu/phase4_std_measurement/`;
+Raw run files are VM-local, preserved under
+`/home/ubuntu/phase4_std_measurement/`, and not committed with this report.
 `manifest.json` contains the full scan, per-atom statuses, commands, and
 artifact identities. The catalog and baseline are committed inputs, not
 live evidence. For the merged (19) runbook, the patch bytes are

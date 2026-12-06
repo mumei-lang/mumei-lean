@@ -12,6 +12,7 @@ on:
       - 'generated/**'
       - 'schema/**'
       - 'scripts/**'
+      - 'structural/**'
       - 'tests/**'
       - 'docs/CLI_REFERENCE.md'
       - 'lakefile.lean'
@@ -30,6 +31,7 @@ on:
       - 'generated/**'
       - 'schema/**'
       - 'scripts/**'
+      - 'structural/**'
       - 'tests/**'
       - 'docs/CLI_REFERENCE.md'
       - 'lakefile.lean'
@@ -72,4 +74,38 @@ jobs:
         with:
           name: authorization-model
           path: out/authorization-model/
+          if-no-files-found: error
+
+  structural-lemmas:
+    name: Structural lemma lane build and axiom audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install pinned Lean toolchain
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          ~/.elan/bin/elan toolchain install "$(cat lean-toolchain)"
+      - name: Cache mathlib and build artifacts
+        uses: actions/cache@v4
+        with:
+          path: .lake
+          key: lean-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+          restore-keys: lean-
+      - name: Build Boolean module and audit every v1 catalog theorem
+        run: python scripts/check_structural_lemmas.py
+      - name: Run structural catalog tests
+        run: |
+          python -m pip install pytest pyyaml
+          python -m pytest tests/test_structural_lemma_catalog.py -q
+      - name: Preserve audit logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: structural-lemmas
+          path: out/structural-lemmas/
           if-no-files-found: error

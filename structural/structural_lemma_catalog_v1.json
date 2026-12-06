@@ -1,0 +1,136 @@
+{
+  "schema": "mumei-lean.structural-lemma-catalog/v1",
+  "catalog_version": "v1",
+  "lane": "audit_only",
+  "lemmas": [
+    {
+      "name": "subst_eval_bool_invariant",
+      "module": "MumeiLean.StructuralLemmas.Boolean",
+      "family": "boolean_substitution",
+      "fragment": "binder_free_boolean_over_nat_arithmetic",
+      "property": "substitution commutes with Boolean evaluation under the induced environment",
+      "kernel_theorem": "MumeiLean.StructuralLemmas.Boolean.subst_eval_bool_invariant",
+      "axiom_audit": {
+        "state": "required",
+        "allowed_axioms": [
+          "propext"
+        ],
+        "note": "propext is a standard Lean kernel logical axiom (propositional extensionality) introduced by simp/if-then-else reasoning — exactly cataloged per design; never evidence of production soundness"
+      },
+      "evidence_state": "kernel_checked"
+    },
+    {
+      "name": "subst_bool_congr",
+      "module": "MumeiLean.StructuralLemmas.Boolean",
+      "family": "boolean_substitution",
+      "fragment": "binder_free_boolean_over_nat_arithmetic",
+      "property": "pointwise-equal substitutions act identically on Boolean expressions",
+      "kernel_theorem": "MumeiLean.StructuralLemmas.Boolean.subst_bool_congr",
+      "axiom_audit": {
+        "state": "required",
+        "allowed_axioms": [
+          "propext"
+        ],
+        "note": "propext is a standard Lean kernel logical axiom (propositional extensionality) introduced by simp/if-then-else reasoning — exactly cataloged per design; never evidence of production soundness"
+      },
+      "evidence_state": "kernel_checked"
+    },
+    {
+      "name": "subst_eval_if_invariant",
+      "module": "MumeiLean.StructuralLemmas.Boolean",
+      "family": "conditional_substitution",
+      "fragment": "binder_free_conditional_arithmetic",
+      "property": "substitution commutes with evaluation of conditional arithmetic expressions; substitution variables map to conditional-free arithmetic (documented fragment restriction)",
+      "kernel_theorem": "MumeiLean.StructuralLemmas.Boolean.subst_eval_if_invariant",
+      "axiom_audit": {
+        "state": "required",
+        "allowed_axioms": [
+          "propext"
+        ],
+        "note": "propext is a standard Lean kernel logical axiom (propositional extensionality) introduced by simp/if-then-else reasoning — exactly cataloged per design; never evidence of production soundness"
+      },
+      "evidence_state": "kernel_checked"
+    },
+    {
+      "name": "renderA_injective",
+      "module": "MumeiLean.StructuralLemmas.Boolean",
+      "family": "render_compositionality",
+      "fragment": "binder_free_conditional_arithmetic",
+      "property": "the embedded arithmetic renderer is injective",
+      "kernel_theorem": "MumeiLean.StructuralLemmas.Boolean.renderA_injective",
+      "axiom_audit": {
+        "state": "required",
+        "allowed_axioms": [
+          "propext"
+        ],
+        "note": "propext is a standard Lean kernel logical axiom (propositional extensionality) introduced by simp/if-then-else reasoning — exactly cataloged per design; never evidence of production soundness"
+      },
+      "evidence_state": "kernel_checked"
+    },
+    {
+      "name": "renderB_injective",
+      "module": "MumeiLean.StructuralLemmas.Boolean",
+      "family": "render_compositionality",
+      "fragment": "binder_free_conditional_arithmetic",
+      "property": "the Boolean-condition renderer is injective",
+      "kernel_theorem": "MumeiLean.StructuralLemmas.Boolean.renderB_injective",
+      "axiom_audit": {
+        "state": "required",
+        "allowed_axioms": [
+          "propext"
+        ],
+        "note": "propext is a standard Lean kernel logical axiom (propositional extensionality) introduced by simp/if-then-else reasoning — exactly cataloged per design; never evidence of production soundness"
+      },
+      "evidence_state": "kernel_checked"
+    },
+    {
+      "name": "render_if_injective",
+      "module": "MumeiLean.StructuralLemmas.Boolean",
+      "family": "render_compositionality",
+      "fragment": "binder_free_conditional_arithmetic",
+      "property": "the conditional-fragment renderer is injective, so equal rendered artifacts imply expression equality",
+      "kernel_theorem": "MumeiLean.StructuralLemmas.Boolean.render_if_injective",
+      "axiom_audit": {
+        "state": "required",
+        "allowed_axioms": [
+          "propext"
+        ],
+        "note": "propext is a standard Lean kernel logical axiom (propositional extensionality) introduced by simp/if-then-else reasoning — exactly cataloged per design; never evidence of production soundness"
+      },
+      "evidence_state": "kernel_checked"
+    },
+    {
+      "name": "render_add_compositional",
+      "module": "MumeiLean.StructuralLemmas.Boolean",
+      "family": "render_compositionality",
+      "fragment": "binder_free_conditional_arithmetic",
+      "property": "equal child renders imply equal parent renders for addition nodes",
+      "kernel_theorem": "MumeiLean.StructuralLemmas.Boolean.render_add_compositional",
+      "axiom_audit": {
+        "state": "required",
+        "allowed_axioms": [
+          "propext"
+        ],
+        "note": "propext is a standard Lean kernel logical axiom (propositional extensionality) introduced by simp/if-then-else reasoning — exactly cataloged per design; never evidence of production soundness"
+      },
+      "evidence_state": "kernel_checked"
+    },
+    {
+      "name": "render_mul_compositional",
+      "module": "MumeiLean.StructuralLemmas.Boolean",
+      "family": "render_compositionality",
+      "fragment": "binder_free_conditional_arithmetic",
+      "property": "equal child renders imply equal parent renders for multiplication nodes",
+      "kernel_theorem": "MumeiLean.StructuralLemmas.Boolean.render_mul_compositional",
+      "axiom_audit": {
+        "state": "required",
+        "allowed_axioms": [
+          "propext"
+        ],
+        "note": "propext is a standard Lean kernel logical axiom (propositional extensionality) introduced by simp/if-then-else reasoning — exactly cataloged per design; never evidence of production soundness"
+      },
+      "evidence_state": "kernel_checked"
+    }
+  ],
+  "boundary": "audit-only structural evidence for narrow Lean expression models; never production translator correctness, soundness, semantic equivalence, approval, or outcome-quality evidence"
+}

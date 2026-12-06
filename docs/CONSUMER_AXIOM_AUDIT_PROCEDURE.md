@@ -27,8 +27,8 @@ artifact authenticity.
    Older exports can be checked when they contain the audit fields; the
    legacy `lean_version` can stand in for `lean_toolchain` only if it
    contains the exact pin. An absent or unknown pin cannot pass a requested
-   toolchain comparison. A producer using unpinned Lake does not infer the
-   toolchain from the mere presence of a local pin file.
+   toolchain comparison. A bridge run without a verified pin records
+   `lean_toolchain: null`; its display-only `lean_version` cannot substitute.
 3. Exit 0 means every applicable row passes this check; exit 1 means a policy,
    evidence, or input failure. Read `overall_status`, the input digests,
    and per-atom `reasons`. A certificate with only `not_applicable` rows

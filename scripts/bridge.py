@@ -1720,6 +1720,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                     proved_atoms=proved_per_payload[0],
                     failed_atoms=proved_per_payload[0],
                     lean_version=args.lean_version,
+                    lean_toolchain=None,
                     atom_metadata=metadata_per_payload[0],
                     harness_contract=harness_contract,
                     dual_check=args.dual_check,
@@ -1747,6 +1748,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                         proved_atoms=proved,
                         failed_atoms=proved,
                         lean_version=args.lean_version,
+                        lean_toolchain=None,
                         atom_metadata=metadata,
                         harness_contract=harness_contract,
                         dual_check=args.dual_check,
@@ -1983,7 +1985,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.no_export:
         return rc
 
-    lean_toolchain = lake_cmd[2] if lake_cmd and len(lake_cmd) == 4 and lake_cmd[1] == "run" else None
+    lean_toolchain = (
+        lake_cmd[2]
+        if not lake_missing and lake_cmd and len(lake_cmd) == 4 and lake_cmd[1] == "run"
+        else None
+    )
     if len(payloads) == 1:
         upgraded = upgrade_certificate(
             cert=payloads[0][1],

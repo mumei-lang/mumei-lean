@@ -30,7 +30,13 @@ except ImportError:  # direct CLI invocation
     )
 
 
-_NAME = re.compile(r"[^\W\d][\w']*(?:\.[^\W\d][\w']*)*")
+# Lean 4's bare identifier classes (Init.Meta); exclude escaped identifiers.
+_LETTER_LIKE = (
+    "\u03b1-\u03ba\u03bc-\u03c9\u0391-\u039f\u03a1-\u03a2\u03a4-\u03a9"
+    "\u03ca-\u03fb\u1f00-\u1ffe\u2100-\u214f\U0001d49c-\U0001d59f"
+)
+_SEGMENT = rf"[A-Za-z_{_LETTER_LIKE}][A-Za-z_0-9'!?{_LETTER_LIKE}\u2080-\u2089\u2090-\u209c\u1d62-\u1d6a]*"
+_NAME = re.compile(rf"{_SEGMENT}(?:\.{_SEGMENT})*")
 _AUDIT_FIELDS = (
     "axiom_audit", "kernel_axioms", "raw_axiom_audit_status",
     "scoped_allowance_applied", "scoped_allowance_reason", "axiom_audit_policy",

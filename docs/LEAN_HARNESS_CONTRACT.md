@@ -49,7 +49,7 @@ Field handling is fixed:
 | `raw_axiom_audit_status` / `axiom_audit_policy` | Audit status before the scoped allowance, and the policy identifier. |
 | `encoding` / `scoped_allowance_applied` / `scoped_allowance_reason` | Audited encoding and disclosure of any scoped allowance; `encoding` at the atom level is authoritative for consumers. |
 | `axiom_audit_theorem` / `axiom_audit_module` | Declaration and import actually queried in the pinned Lean build, distinct from any underlying witness lemma. |
-| `lean_toolchain` | Pinned Lean toolchain in the certificate envelope, when available. Legacy `lean_version` is unchanged. |
+| `lean_toolchain` | Pinned Lean toolchain in the certificate envelope; `null` if the bridge did not verify a pin. Legacy `lean_version` is unchanged. |
 | `stale_translator` | mumei-side rejection when `translator_version` or `bridge_lemma_hash` differs from the current mumei/mumei-lean contract. |
 
 Current contract constants are `translator_version = mumei-lean-translator-ir-v2` and `bridge_lemma_hash = 849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136`.

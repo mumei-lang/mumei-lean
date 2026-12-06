@@ -311,6 +311,46 @@ def test_live_requires_elan_without_fallback(tmp_path, monkeypatch):
     assert report["reasons"] == ["live_elan_unavailable"]
 
 
+@pytest.mark.parametrize("theorem_suffix", ["α'", "℘", "αₓ"])
+def test_unicode_names_reach_live_audit(tmp_path, monkeypatch, theorem_suffix):
+    module = bridge._module_to_lean_namespace("δοκιμη", "Generated")
+    theorem = f"{module}.{theorem_suffix}"
+    assert module == "Generated.Δοκιμη"
+    payload = _golden()
+    metadata = payload["atoms"][0]["lean_result_metadata"]
+    metadata.update(axiom_audit_module=module, axiom_audit_theorem=theorem)
+    shutil.copy(ROOT / "lean-toolchain", tmp_path / "lean-toolchain")
+    monkeypatch.setattr(consumer.shutil, "which", lambda _name: "/checked/elan")
+
+    def audit(_repo, modules, theorems, *_args, **_kwargs):
+        assert modules == [module]
+        assert theorems == [theorem]
+        return {theorem: {"status": "rejected", "axioms": metadata["kernel_axioms"]}}
+
+    monkeypatch.setattr(consumer, "run_axiom_audit", audit)
+    path = _write(tmp_path / "unicode.lean-cert.json", payload)
+    assert verify_axiom_audit(path, run_lean=True, repo_dir=tmp_path)["overall_status"] == "pass"
+
+
+@pytest.mark.parametrize("field", ["axiom_audit_theorem", "axiom_audit_module"])
+@pytest.mark.parametrize("fragment", [";", "\n", "--", "/-", " ", '"', "\x00", "«bad»", "."])
+def test_unsafe_names_never_reach_live_audit(tmp_path, monkeypatch, field, fragment):
+    payload = _golden()
+    metadata = payload["atoms"][0]["lean_result_metadata"]
+    metadata[field] += fragment
+    shutil.copy(ROOT / "lean-toolchain", tmp_path / "lean-toolchain")
+    monkeypatch.setattr(consumer.shutil, "which", lambda _name: "/checked/elan")
+
+    def unexpected_audit(*_args, **_kwargs):
+        pytest.fail("invalid identifier reached live Lean")
+
+    monkeypatch.setattr(consumer, "run_axiom_audit", unexpected_audit)
+    path = _write(tmp_path / "unsafe.lean-cert.json", payload)
+    report = verify_axiom_audit(path, run_lean=True, repo_dir=tmp_path)
+    assert report["overall_status"] == "fail"
+    assert "missing_or_invalid_live_theorem_reference" in report["atoms"][0]["reasons"]
+
+
 def test_cli_exit_codes_and_toolchain_mismatch(tmp_path):
     command = [
         sys.executable, str(ROOT / "scripts" / "verify_axiom_audit.py"),
@@ -326,7 +366,8 @@ def test_cli_exit_codes_and_toolchain_mismatch(tmp_path):
     assert json.loads(bad.stdout)["reasons"] == ["toolchain_file_mismatch"]
 
 
-def test_bridge_producer_consumer_roundtrip(tmp_path, monkeypatch):
+@pytest.mark.parametrize("pinned", [True, False])
+def test_bridge_producer_consumer_roundtrip(tmp_path, monkeypatch, pinned):
     shutil.copy(ROOT / "lean-toolchain", tmp_path / "lean-toolchain")
     current_contract = {
         "translator_version": bridge.TRANSLATOR_VERSION,
@@ -336,7 +377,8 @@ def test_bridge_producer_consumer_roundtrip(tmp_path, monkeypatch):
         "requires": "true", "ensures": "(x * y) & 1 == (x & 1) * (y & 1)",
         "encoding": "bv64", **current_contract,
     }
-    source = _write(tmp_path / "source.json", {"file": "consumer.mm", "atoms": [
+    source = _write(tmp_path / "source.json", {
+        "file": "consumer.mm", "lean_toolchain": "inherited-input-pin", "atoms": [
         {**common, "name": "unknown_bv", "status": "unknown", "z3_check_result": "unknown"},
         {
             **common, "name": "dual_bv", "status": "verified", "z3_check_result": "unsat",
@@ -352,9 +394,8 @@ def test_bridge_producer_consumer_roundtrip(tmp_path, monkeypatch):
         log.write_text("", encoding="utf-8")
         return 0, 0.01
 
-    monkeypatch.setattr(
-        bridge, "_lake_command_prefix", lambda _repo: ["elan", "run", "leanprover/lean4:v4.15.0", "lake"],
-    )
+    pin = (ROOT / "lean-toolchain").read_text().strip()
+    monkeypatch.setattr(bridge.shutil, "which", lambda name: "/path/to/" + name if pinned or name == "lake" else None)
     monkeypatch.setattr(bridge, "_run_lake_build", fake_build)
     monkeypatch.setattr(bridge, "run_axiom_audit", fake_audit)
     output = tmp_path / "generated"
@@ -363,16 +404,20 @@ def test_bridge_producer_consumer_roundtrip(tmp_path, monkeypatch):
     assert bridge.main([
         "--cert", str(source), "--out-dir", str(output), "--repo-dir", str(tmp_path),
         "--lean-cert-out", str(cert), "--summary-json", str(summary),
-        "--no-tactic-search", "--dual-check",
+        "--no-tactic-search", "--dual-check", "--lean-version", pin,
     ]) == 0
-    exported = json.loads(cert.read_bytes())["atoms"]
+    payload = json.loads(cert.read_bytes())
+    assert payload["lean_toolchain"] == (pin if pinned else None)
+    assert payload["lean_version"] == pin
+    exported = payload["atoms"]
     assert exported[0]["z3_check_result"] == "lean_verified"
     assert exported[1]["z3_check_result"] == "unsat"
     assert exported[1]["lean_dual_check"]["status"] == "lean_verified"
     report = verify_axiom_audit(
         cert, raw_audit=output / "axiom_audit.json", toolchain_file=ROOT / "lean-toolchain",
     )
-    assert report["overall_status"] == "pass", report
+    assert report["overall_status"] == ("pass" if pinned else "fail"), report
+    assert report["reasons"] == ([] if pinned else ["toolchain_file_mismatch"])
     assert all(row["scoped_allowance_applied"] for row in report["atoms"])
     assert json.loads(summary.read_bytes())["axiom_audit"] == {"passed": 2, "rejected": 0, "error": 0}
 
@@ -406,7 +451,7 @@ def test_bridge_cannot_reuse_theorem_across_sanitized_module_collision(tmp_path,
         "--lean-cert-out", str(cert), "--no-tactic-search",
     ]) == 0
     exported = json.loads(cert.read_bytes())
-    assert "lean_toolchain" not in exported
+    assert exported["lean_toolchain"] is None
     assert all(m["atoms"][0]["z3_check_result"] == "unknown" for m in exported["modules"].values())
     entries = json.loads((output / "axiom_audit.json").read_bytes())
     assert len(entries) == 2
@@ -417,12 +462,17 @@ def test_bridge_cannot_reuse_theorem_across_sanitized_module_collision(tmp_path,
 def test_live_lean_reaudit(lake_available, tmp_path):
     shutil.copy(ROOT / "lean-toolchain", tmp_path / "lean-toolchain")
     shutil.copy(FIXTURES / "ConsumerAuditFixture.lean", tmp_path)
+    (tmp_path / "Δοκιμη.lean").write_text(
+        "namespace Δοκιμη\ntheorem ℘ : True := True.intro\nend Δοκιμη\n",
+        encoding="utf-8",
+    )
     (tmp_path / "lakefile.lean").write_text(
-        "import Lake\nopen Lake DSL\npackage consumerAudit where\nlean_lib ConsumerAuditFixture\n",
+        "import Lake\nopen Lake DSL\npackage consumerAudit where\n"
+        "lean_lib ConsumerAuditFixture\nlean_lib Δοκιμη\n",
         encoding="utf-8",
     )
     build = subprocess.run(
-        ["lake", "build", "ConsumerAuditFixture"], cwd=tmp_path,
+        ["lake", "build", "ConsumerAuditFixture", "Δοκιμη"], cwd=tmp_path,
         capture_output=True, text=True, check=False, timeout=120,
     )
     assert build.returncode == 0, build.stdout + build.stderr
@@ -445,10 +495,18 @@ def test_live_lean_reaudit(lake_available, tmp_path):
         },
     }
     payload["atoms"].append(just_standard)
+    payload["atoms"].append({
+        **just_standard, "name": "unicode",
+        "lean_dual_check": {
+            **just_standard["lean_dual_check"],
+            "lean_theorem_name": "Δοκιμη.℘", "lean_module": "Δοκιμη",
+        },
+    })
     report = verify_axiom_audit(_write(path, payload), run_lean=True, repo_dir=tmp_path)
     assert report["overall_status"] == "pass", report
     assert report["atoms"][2]["kernel_axioms"] == []
     assert report["atoms"][2]["effective_audit_status"] == "passed"
+    assert report["atoms"][3]["effective_audit_status"] == "passed"
     for theorem, reason in [
         ("ConsumerAuditFixture.ordinary", "live_audit_mismatch"),
         ("ConsumerAuditFixture.missing", "live_audit_error"),

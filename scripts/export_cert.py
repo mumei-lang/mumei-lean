@@ -738,7 +738,7 @@ def upgrade_certificate(
     known_witness_override: Optional[Iterable[str]] = None,
     dual_check: bool = False,
     *,
-    lean_toolchain: str | None = None,
+    lean_toolchain: str | None = "",
 ) -> dict:
     """Return a new certificate dict with successful Lean proofs marked.
 
@@ -750,6 +750,9 @@ def upgrade_certificate(
     Both per-module ``ProofCertificate`` and ``ProofBundle`` envelopes
     are accepted: bundles are detected by the presence of a ``modules``
     dict, and each nested certificate is upgraded independently.
+
+    An empty toolchain retains the legacy field layout; None explicitly
+    records that the producer did not verify a toolchain pin.
     """
     proved_set = _normalise_atom_names(proved_atoms)
     failed_set = _normalise_atom_names(failed_atoms)
@@ -814,8 +817,10 @@ def upgrade_certificate(
         )
 
     out["lean_version"] = lean_version
-    if lean_toolchain:
+    if lean_toolchain != "":
         out["lean_toolchain"] = lean_toolchain
+    else:
+        out.pop("lean_toolchain", None)
     out["lean_cert_schema_version"] = LEAN_CERT_SCHEMA_VERSION
     if harness_contract is not None:
         # The vendored proof-cert schema (and mumei's ``ProofCertificate``

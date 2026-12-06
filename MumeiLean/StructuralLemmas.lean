@@ -44,4 +44,22 @@ theorem subst_congr (σ τ : Subst) (e : Expr) (h : ∀ x, σ x = τ x) :
   | add a b iha ihb => simp [subst, iha, ihb]
   | mul a b iha ihb => simp [subst, iha, ihb]
 
+/-- Model-only rendered syntax artifact for the narrow pilot fragment.
+    This is intentionally not the production renderer. -/
+inductive Rendered where
+  | nat : Nat → Rendered
+  | var : String → Rendered
+  | node : String → Rendered → Rendered → Rendered
+deriving Repr, DecidableEq
+
+def render : Expr → Rendered
+  | .const n => .nat n
+  | .var x => .var x
+  | .add a b => .node "add" (render a) (render b)
+  | .mul a b => .node "mul" (render a) (render b)
+
+theorem rendered_digest_stable {α : Type} (digest : Rendered → α) (a b : Expr)
+    (h : a = b) : digest (render a) = digest (render b) := by
+  exact congrArg (fun e => digest (render e)) h
+
 end MumeiLean.StructuralLemmas

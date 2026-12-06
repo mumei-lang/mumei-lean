@@ -22,6 +22,7 @@ def test_lemmas_exactly_phase_one_subset():
     assert [(x["name"], x["module"]) for x in load()["lemmas"]] == [
         ("subst_eval_invariant", "MumeiLean.StructuralLemmas"),
         ("subst_congr", "MumeiLean.StructuralLemmas"),
+        ("rendered_digest_stable", "MumeiLean.StructuralLemmas"),
     ]
 
 
@@ -29,6 +30,7 @@ def test_module_contains_no_sorry_or_axiom():
     text = MODULE.read_text()
     assert "theorem subst_eval_invariant" in text
     assert "theorem subst_congr" in text
+    assert "theorem rendered_digest_stable" in text
     assert "sorry" not in text
     assert "axiom" not in text
 

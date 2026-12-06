@@ -1,0 +1,194 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:29Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/math/fibonacci.mm",
+  "atoms": [
+    {
+      "name": "fib_step_next",
+      "z3_check_result": "unsat",
+      "content_hash": "e7b907e52f3f67917403ce26865d8fe45c25cb9c0e2cbfde17f9c787432188f8",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/fibonacci.mm",
+          "semantics": "bitvec"
+        },
+        "traceability_hash": "5151cbb6add44e1ccdcdfa6dca330a1b21675ea9f319987a301a2a56e228be1b",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": [
+          "ensures clause 1 implies clause 2 under requires"
+        ]
+      },
+      "proof_hash": "c333a77db377c36c519f4e84bc646d2611b054bbcfb9861947ddaca897bb94a0",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "a >= 0 && b >= 0 && a + b >= 0",
+      "ensures": "result == a + b && result >= b",
+      "forall_constraints": [],
+      "body_expr": "{ a + b }",
+      "body_summary": "{ a + b }",
+      "z3_result_class": "unsat",
+      "encoding": "bv64",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "a": "a",
+        "b": "b",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "a",
+            "lean_name": "a",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "b",
+            "lean_name": "b",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(a >= 0 && b >= 0 && a + b >= 0) -> (result == a + b && result >= b)",
+        "provenance_span": {
+          "file": "std/math/fibonacci.mm",
+          "line": 9,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "7f7c223e96742e7bee27e9db8a324a224b4ef1aa7cdfb17dd3ffe47cf34f83d4",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:29Z"
+      }
+    },
+    {
+      "name": "fib_remaining_decreases",
+      "z3_check_result": "unsat",
+      "content_hash": "305f80dc2f5c7411544550b887e4ea64389b32e8ecdd34730cb770c17525bd85",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/fibonacci.mm"
+        },
+        "traceability_hash": "758dadeddcea882b9ab60d9ccf11ffc2ee67ec1a03a91b48f3aec7bb86729b10",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 3,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 6,
+        "diagnostics": [
+          "ensures clause 1 implies clause 2 under requires",
+          "ensures clause 1 implies clause 3 under requires"
+        ]
+      },
+      "proof_hash": "dbb60e3bb583222a26ce8905528ed4fd32298033f45917c7a303a408f25c7a70",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "remaining > 0",
+      "ensures": "result == remaining - 1 && result >= 0 && result < remaining",
+      "forall_constraints": [],
+      "body_expr": "{ remaining - 1 }",
+      "body_summary": "{ remaining - 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "remaining": "remaining",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "remaining",
+            "lean_name": "remaining",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(remaining > 0) -> (result == remaining - 1 && result >= 0 && result < remaining)",
+        "provenance_span": {
+          "file": "std/math/fibonacci.mm",
+          "line": 18,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "f23d30d7b1a14d3ffb7e0ccd45ab76eb48d3d4ba1af053f51de1766a1b02fea0",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:29Z"
+      }
+    }
+  ],
+  "certificate_hash": "8215326f2142cfd658a1a7f3cf3863390eb021b631dad8543c4259e5bd762b49",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

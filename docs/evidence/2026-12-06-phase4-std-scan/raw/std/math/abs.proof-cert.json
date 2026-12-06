@@ -1,0 +1,96 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:28Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/math/abs.mm",
+  "atoms": [
+    {
+      "name": "abs_saturating",
+      "z3_check_result": "unsat",
+      "content_hash": "48622ef0b53c869406179ec218013d6261ac57cb64691d938d48e47cfc80709e",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/abs.mm"
+        },
+        "traceability_hash": "7b9055d455e0b662e3b8e5e5dc701375a6689e11d2505d1f02e4d1573b09fdd9",
+        "traceability_coverage": 0.5,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "ad3f3739ce48a392052257ed8a3738805c14ec955b755b3169e20b3a1c0fe31d",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "true",
+      "ensures": "result >= 0",
+      "forall_constraints": [],
+      "body_expr": "{ if x ==(0 - 9223372036854775807 - 1) { 9223372036854775807 } else { if x >= 0 { x } else { 0 - x } } }",
+      "body_summary": "{ if x ==(0 - 9223372036854775807 - 1) { 9223372036854775807 } else { if x >= 0 { x } else { 0 - x } } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "result": "result",
+        "x": "x"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "x",
+            "lean_name": "x",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(true) -> (result >= 0)",
+        "provenance_span": {
+          "file": "std/math/abs.mm",
+          "line": 3,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "d6fcb34aaf5797fdbc4caaddee164f2aa268aa4810d0a855100803246ba2392a",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    }
+  ],
+  "certificate_hash": "3bf3a5a0ff2e07eab4233037d0cec2677c0e7bb3bd82bd397b5a28c7f80a1750",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

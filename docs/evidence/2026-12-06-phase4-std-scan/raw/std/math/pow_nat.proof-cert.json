@@ -1,0 +1,205 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:40Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/math/pow_nat.mm",
+  "atoms": [
+    {
+      "name": "pow2",
+      "z3_check_result": "unsat",
+      "content_hash": "551fc4393315df681b4edbc9c55b9c2874a4c8b84d714af97bc5ff8b62eaf331",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/pow_nat.mm"
+        },
+        "traceability_hash": "2f638bbddef9dff46f75d7d95f3002c8b2e3bf7484f3784b825460e623bafb71",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "362efe8f5bcfee0e4c2fbf837a9a4bf91d29d2a4c02c53189ac5c1827b2f930e",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "exp >= 0 && exp <= 30",
+      "ensures": "(exp == 0 && result == 1) ||(exp == 1 && result == 2) ||(exp == 2 && result == 4) ||(exp == 3 && result == 8) ||(exp == 4 && result == 16) ||(exp == 5 && result == 32) ||(exp == 6 && result == 64) ||(exp == 7 && result == 128) ||(exp == 8 && result == 256) ||(exp == 9 && result == 512) ||(exp == 10 && result == 1024) ||(exp == 11 && result == 2048) ||(exp == 12 && result == 4096) ||(exp == 13 && result == 8192) ||(exp == 14 && result == 16384) ||(exp == 15 && result == 32768) ||(exp == 16 && result == 65536) ||(exp == 17 && result == 131072) ||(exp == 18 && result == 262144) ||(exp == 19 && result == 524288) ||(exp == 20 && result == 1048576) ||(exp == 21 && result == 2097152) ||(exp == 22 && result == 4194304) ||(exp == 23 && result == 8388608) ||(exp == 24 && result == 16777216) ||(exp == 25 && result == 33554432) ||(exp == 26 && result == 67108864) ||(exp == 27 && result == 134217728) ||(exp == 28 && result == 268435456) ||(exp == 29 && result == 536870912) ||(exp == 30 && result == 1073741824)",
+      "forall_constraints": [],
+      "body_expr": "{ match exp { 0 => 1, 1 => 2, 2 => 4, 3 => 8, 4 => 16, 5 => 32, 6 => 64, 7 => 128, 8 => 256, 9 => 512, 10 => 1024, 11 => 2048, 12 => 4096, 13 => 8192, 14 => 16384, 15 => 32768, 16 => 65536, 17 => 131072, 18 => 262144, 19 => 524288, 20 => 1048576, 21 => 2097152, 22 => 4194304, 23 => 8388608, 24 => 16777216, 25 => 33554432, 26 => 67108864, 27 => 134217728, 28 => 268435456, 29 => 536870912, _ => 1073741824 } }",
+      "body_summary": "{ match exp { 0 => 1, 1 => 2, 2 => 4, 3 => 8, 4 => 16, 5 => 32, 6 => 64, 7 => 128, 8 => 256, 9 => 512, 10 => 1024, 11 => 2048, 12 => 4096, 13 => 8192, 14 => 16384, 15 => 32768, 16 => 65536, 17 => 131072, 18 => 262144, 19 => 524288, 20 => 1048576, 21 => 2097152, 22 => 4194304, 23 => 8388608, 24 => 16777216, 25 => 33554432, 26 => 67108864, 27 => 134217728, 28 => 268435456, 29 => 536870912, _ => 1073741824 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "inductive_data_type"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "exp": "exp",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+      "translator_ir": {
+        "sort": "inductive_obligation",
+        "binders": [
+          {
+            "mumei_name": "exp",
+            "lean_name": "exp",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(exp >= 0 && exp <= 30) -> ((exp == 0 && result == 1) ||(exp == 1 && result == 2) ||(exp == 2 && result == 4) ||(exp == 3 && result == 8) ||(exp == 4 && result == 16) ||(exp == 5 && result == 32) ||(exp == 6 && result == 64) ||(exp == 7 && result == 128) ||(exp == 8 && result == 256) ||(exp == 9 && result == 512) ||(exp == 10 && result == 1024) ||(exp == 11 && result == 2048) ||(exp == 12 && result == 4096) ||(exp == 13 && result == 8192) ||(exp == 14 && result == 16384) ||(exp == 15 && result == 32768) ||(exp == 16 && result == 65536) ||(exp == 17 && result == 131072) ||(exp == 18 && result == 262144) ||(exp == 19 && result == 524288) ||(exp == 20 && result == 1048576) ||(exp == 21 && result == 2097152) ||(exp == 22 && result == 4194304) ||(exp == 23 && result == 8388608) ||(exp == 24 && result == 16777216) ||(exp == 25 && result == 33554432) ||(exp == 26 && result == 67108864) ||(exp == 27 && result == 134217728) ||(exp == 28 && result == 268435456) ||(exp == 29 && result == 536870912) ||(exp == 30 && result == 1073741824))",
+        "provenance_span": {
+          "file": "std/math/pow_nat.mm",
+          "line": 9,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "11b562c28f22cc8dfe782cd24c3a5c08a330637a52985b903f683f68c9af0ae7",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:40Z"
+      }
+    },
+    {
+      "name": "pow_nat",
+      "z3_check_result": "unsat",
+      "content_hash": "3247af4a47e756123600bb602d059b62e353dbdcad289b35e440ead58544264b",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/pow_nat.mm"
+        },
+        "traceability_hash": "7b5047124edc2268be5c9b3056ce6d7c8e1daedfc884f975f3fd7a7292c30835",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "6cbbc55acd51f6b8bf54d2e1ce70f13c235ce5582abb0309b947a5f7859b758a",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "base >= 0 && base <= 10 && exp >= 0 && exp <= 6",
+      "ensures": "(exp == 0 && result == 1) ||(exp == 1 && result == base) ||(exp == 2 && result == base * base) ||(exp == 3 && result == base * base * base) ||(exp == 4 && result == base * base * base * base) ||(exp == 5 && result == base * base * base * base * base) ||(exp == 6 && result == base * base * base * base * base * base)",
+      "forall_constraints": [],
+      "body_expr": "{ if exp == 0 { 1 } else { if exp == 1 { base } else { if exp == 2 { base * base } else { if exp == 3 { base * base * base } else { if exp == 4 { base * base * base * base } else { if exp == 5 { base * base * base * base * base } else { base * base * base * base * base * base } } } } } };",
+      "body_summary": "{ if exp == 0 { 1 } else { if exp == 1 { base } else { if exp == 2 { base * base } else { if exp == 3 { base * base * base } else { if exp == 4 { base * base * base * base } else { if exp == 5 { base * base * base * base * base } else { base * base * base * base * base * base } } } } } };",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "nonlinear_arithmetic",
+      "logic_fragment_tags": [
+        "nonlinear_arithmetic"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "base": "base",
+        "exp": "exp",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "base",
+            "lean_name": "base",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "exp",
+            "lean_name": "exp",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(base >= 0 && base <= 10 && exp >= 0 && exp <= 6) -> ((exp == 0 && result == 1) ||(exp == 1 && result == base) ||(exp == 2 && result == base * base) ||(exp == 3 && result == base * base * base) ||(exp == 4 && result == base * base * base * base) ||(exp == 5 && result == base * base * base * base * base) ||(exp == 6 && result == base * base * base * base * base * base))",
+        "provenance_span": {
+          "file": "std/math/pow_nat.mm",
+          "line": 79,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "integer_overflow_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior."
+        ],
+        "proof_trace_hints": [
+          "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_i64_overflow_bridge",
+          "mumei_i64_add_overflow_bridge",
+          "mumei_div_by_zero_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "46ea1ee53f9472419a548756b436e8bd4f31fd98ae920acaa6513a6e3df5e1fb",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:40Z"
+      }
+    }
+  ],
+  "certificate_hash": "f28bec1f9391085c8dea39dc8d41ce07aa4b63e47576617d21b6e8ee4b18ba38",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

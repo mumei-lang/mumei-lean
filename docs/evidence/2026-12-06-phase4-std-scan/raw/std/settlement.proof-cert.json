@@ -1,0 +1,779 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:49Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/settlement.mm",
+  "atoms": [
+    {
+      "name": "submit_transaction",
+      "z3_check_result": "unsat",
+      "content_hash": "95cd10edda3de1e2fa16f77a2f28fc42267fd55bdd8cd2765166aac80182cab7",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/settlement.mm"
+        },
+        "traceability_hash": "cf7938d1c4abc4dc6498e03a914d40d58d01f97d63a0693e74d88b1ae076b006",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "e3fe3b045e1707fa67cd97d11dff475b7402ea18e479f0f889773c820982615c",
+      "dependencies": [],
+      "dependency_hashes": {
+        "effect:Settlement": "68c4d727555fbfd9785eab2fa38e0a5aaea1f468d060851f168e6964d6f4f8a8",
+        "resource:ledger": "2613b85ad5ffb7ea2beef9dc6dfe6db0b1e65ba0aad6d6dc0da9f63c538d9c1f",
+        "resource:queue": "a7d0ddf24bf3659fda2e65f5b20abe8d16d72f62458f5215336b29beb4ddb774"
+      },
+      "effects": [
+        "Settlement"
+      ],
+      "requires": "sender >= 0 && receiver >= 0 && amount > 0 && sender != receiver",
+      "ensures": "result == amount",
+      "forall_constraints": [],
+      "body_expr": "{ perform Settlement.reject; amount }",
+      "body_summary": "{ perform Settlement.reject; amount }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "amount": "amount",
+        "receiver": "receiver",
+        "result": "result",
+        "sender": "sender"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "sender",
+            "lean_name": "sender",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "receiver",
+            "lean_name": "receiver",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "amount",
+            "lean_name": "amount",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(sender >= 0 && receiver >= 0 && amount > 0 && sender != receiver) -> (result == amount)",
+        "provenance_span": {
+          "file": "std/settlement.mm",
+          "line": 29,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "effect_state_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [
+        {
+          "symbol_name": "Settlement",
+          "source": "uninterpreted_function",
+          "location": null
+        }
+      ],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "09e599621e8564ce7217990c688fcb478cb22008539f5086eb33aae2bad7e633",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:49Z"
+      }
+    },
+    {
+      "name": "validate_transaction",
+      "z3_check_result": "unsat",
+      "content_hash": "9ebfa1bf9afb36233ea18c7c326a8953c32b08c97898a6748a7dfa14fa8f458d",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/settlement.mm"
+        },
+        "traceability_hash": "6acfbc4e58626e9ab8f8fbc856d277d377ba614f698239ad993e9bab6e4755c7",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "a04fd5285a7e8ece73b7fd459651baee4e4877a6f11222470b98041368684b5d",
+      "dependencies": [],
+      "dependency_hashes": {
+        "effect:Settlement": "68c4d727555fbfd9785eab2fa38e0a5aaea1f468d060851f168e6964d6f4f8a8",
+        "resource:ledger": "2613b85ad5ffb7ea2beef9dc6dfe6db0b1e65ba0aad6d6dc0da9f63c538d9c1f",
+        "resource:queue": "a7d0ddf24bf3659fda2e65f5b20abe8d16d72f62458f5215336b29beb4ddb774"
+      },
+      "effects": [
+        "Settlement"
+      ],
+      "requires": "sender_balance >= 0 && amount > 0 && sender_balance >= amount",
+      "ensures": "result == sender_balance - amount",
+      "forall_constraints": [],
+      "body_expr": "{ perform Settlement.validate; sender_balance - amount }",
+      "body_summary": "{ perform Settlement.validate; sender_balance - amount }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "amount": "amount",
+        "result": "result",
+        "sender_balance": "sender_balance"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "sender_balance",
+            "lean_name": "sender_balance",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "amount",
+            "lean_name": "amount",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(sender_balance >= 0 && amount > 0 && sender_balance >= amount) -> (result == sender_balance - amount)",
+        "provenance_span": {
+          "file": "std/settlement.mm",
+          "line": 42,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "effect_state_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [
+        {
+          "symbol_name": "Settlement",
+          "source": "uninterpreted_function",
+          "location": null
+        }
+      ],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "0d21c9f24c7cda9f893e63d4d34d95feac592b1422717ae59df8fbe961d2f420",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:49Z"
+      }
+    },
+    {
+      "name": "execute_settlement",
+      "z3_check_result": "unsat",
+      "content_hash": "f06a18f9b247318d7c755e66b9e96a6288fcb4a24f066484d27f1e752e7fa8c2",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/settlement.mm"
+        },
+        "traceability_hash": "28054b610dc0e34c87c310c5d00229f724aaf84639e4faa70464c33c0cfb5e0a",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "b4ca8b3661ffb84f8bdaa2430774685892306d69decfbfa4a96b6843c67113a9",
+      "dependencies": [],
+      "dependency_hashes": {
+        "effect:Settlement": "68c4d727555fbfd9785eab2fa38e0a5aaea1f468d060851f168e6964d6f4f8a8",
+        "resource:ledger": "2613b85ad5ffb7ea2beef9dc6dfe6db0b1e65ba0aad6d6dc0da9f63c538d9c1f",
+        "resource:queue": "a7d0ddf24bf3659fda2e65f5b20abe8d16d72f62458f5215336b29beb4ddb774"
+      },
+      "effects": [
+        "Settlement"
+      ],
+      "requires": "sender_balance >= 0 && receiver_balance >= 0 && amount > 0 && sender_balance >= amount",
+      "ensures": "result == sender_balance + receiver_balance",
+      "forall_constraints": [],
+      "body_expr": "{ perform Settlement.settle; let new_sender = sender_balance - amount; let new_receiver = receiver_balance + amount; new_sender + new_receiver }",
+      "body_summary": "{ perform Settlement.settle; let new_sender = sender_balance - amount; let new_receiver = receiver_balance + amount; new_sender + new_receiver }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "amount": "amount",
+        "receiver_balance": "receiver_balance",
+        "result": "result",
+        "sender_balance": "sender_balance"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "sender_balance",
+            "lean_name": "sender_balance",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "receiver_balance",
+            "lean_name": "receiver_balance",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "amount",
+            "lean_name": "amount",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(sender_balance >= 0 && receiver_balance >= 0 && amount > 0 && sender_balance >= amount) -> (result == sender_balance + receiver_balance)",
+        "provenance_span": {
+          "file": "std/settlement.mm",
+          "line": 55,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "effect_state_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [
+        {
+          "symbol_name": "Settlement",
+          "source": "uninterpreted_function",
+          "location": null
+        }
+      ],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "4b9b7b2da6d90643c38913b5bde5ea0089e5fa9a24f706180f4440a94b16a2d1",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:49Z"
+      }
+    },
+    {
+      "name": "full_settlement",
+      "z3_check_result": "unsat",
+      "content_hash": "c6f364e06c88f26e58af614ae68653580aef3ed5dfb4e280ba23a1a713d52410",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/settlement.mm"
+        },
+        "traceability_hash": "28054b610dc0e34c87c310c5d00229f724aaf84639e4faa70464c33c0cfb5e0a",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "ff1ea571a2cdc139522b02b85a29e0573a510b430d69fe761401b32ff7070c4d",
+      "dependencies": [
+        "execute_settlement",
+        "validate_transaction"
+      ],
+      "dependency_hashes": {
+        "atom:execute_settlement": "82627b6f13c02b8a40bd5f71f71bcdab922faf6ff6c5949489cc8d58a24a56e3",
+        "atom:validate_transaction": "74bf135c5cf1e8cfdd5250d51a49eb319e823ae80979c7085380d980171ce7c5",
+        "effect:Settlement": "68c4d727555fbfd9785eab2fa38e0a5aaea1f468d060851f168e6964d6f4f8a8",
+        "resource:ledger": "2613b85ad5ffb7ea2beef9dc6dfe6db0b1e65ba0aad6d6dc0da9f63c538d9c1f",
+        "resource:queue": "a7d0ddf24bf3659fda2e65f5b20abe8d16d72f62458f5215336b29beb4ddb774"
+      },
+      "effects": [
+        "Settlement"
+      ],
+      "requires": "sender_balance >= 0 && receiver_balance >= 0 && amount > 0 && sender_balance >= amount",
+      "ensures": "result == sender_balance + receiver_balance",
+      "forall_constraints": [],
+      "body_expr": "{ acquire ledger { acquire queue { validate_transaction(sender_balance, amount); execute_settlement(sender_balance, receiver_balance, amount) } } }",
+      "body_summary": "{ acquire ledger { acquire queue { validate_transaction(sender_balance, amount); execute_settlement(sender_balance, receiver_balance, amount) } } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "nested_aliasing"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "amount": "amount",
+        "receiver_balance": "receiver_balance",
+        "result": "result",
+        "sender_balance": "sender_balance"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "sender_balance",
+            "lean_name": "sender_balance",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "receiver_balance",
+            "lean_name": "receiver_balance",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "amount",
+            "lean_name": "amount",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(sender_balance >= 0 && receiver_balance >= 0 && amount > 0 && sender_balance >= amount) -> (result == sender_balance + receiver_balance)",
+        "provenance_span": {
+          "file": "std/settlement.mm",
+          "line": 71,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "effect_state_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "cee98c31bc81d3ee4a3b42b21b004596f16be36d9042d9dfe59c300220a29f02",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:49Z"
+      }
+    },
+    {
+      "name": "process_queue",
+      "z3_check_result": "unsat",
+      "content_hash": "1786e9683112e8ddaf60ae694466e3f3582fc27573691c601586f7637bf48dbf",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/settlement.mm"
+        },
+        "traceability_hash": "748ebfebcfeccfd6fc999cd4a81fafe79273a5b70195d6f7ad91596869221297",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "4a9c69f801a6d0b9bbd1e2bdb630d26b4d3a565b601527f2f9b0972a53b42a99",
+      "dependencies": [],
+      "dependency_hashes": {
+        "resource:ledger": "2613b85ad5ffb7ea2beef9dc6dfe6db0b1e65ba0aad6d6dc0da9f63c538d9c1f",
+        "resource:queue": "a7d0ddf24bf3659fda2e65f5b20abe8d16d72f62458f5215336b29beb4ddb774"
+      },
+      "effects": [],
+      "requires": "n >= 0 && total_balance >= 0",
+      "ensures": "result >= 0",
+      "forall_constraints": [],
+      "body_expr": "{ let processed = 0; let remaining = total_balance; let i = 0; while i < n invariant: i >= 0 && i <= n && processed >= 0 && processed <= i && remaining >= 0 decreases: n - i { processed = processed + 1; i = i + 1; }; processed }",
+      "body_summary": "{ let processed = 0; let remaining = total_balance; let i = 0; while i < n invariant: i >= 0 && i <= n && processed >= 0 && processed <= i && remaining >= 0 decreases: n - i { processed = processed + 1; i = i + 1; }; processed }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "temporal_state",
+      "logic_fragment_tags": [
+        "recursive_invariant"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "n": "n",
+        "result": "result",
+        "total_balance": "total_balance"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "loop_invariant",
+        "binders": [
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "total_balance",
+            "lean_name": "total_balance",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0 && total_balance >= 0) -> (result >= 0)",
+        "provenance_span": {
+          "file": "std/settlement.mm",
+          "line": 90,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "loop_invariant_recursion",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "7f7a081135b7049dc0523232306f0b7043b74d33a291555ecc277e0046e8f2db",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:49Z"
+      }
+    },
+    {
+      "name": "verify_all_balances_non_negative",
+      "z3_check_result": "unsat",
+      "content_hash": "000f7a7f43cd83061b37c9567880ed890dbe1769d5529d632f2887d7d2a39ad5",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/settlement.mm"
+        },
+        "traceability_hash": "ce672f1e36198ebee93c10f99429db4fd65bc197317ad95c9a0851b0c28830da",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "5184d497a441bc362786c9f88346d43fc7b775223585fed2cfa7016c3e0707ca",
+      "dependencies": [],
+      "dependency_hashes": {
+        "resource:ledger": "2613b85ad5ffb7ea2beef9dc6dfe6db0b1e65ba0aad6d6dc0da9f63c538d9c1f",
+        "resource:queue": "a7d0ddf24bf3659fda2e65f5b20abe8d16d72f62458f5215336b29beb4ddb774"
+      },
+      "effects": [],
+      "requires": "n >= 0 && true",
+      "ensures": "result == 1",
+      "forall_constraints": [
+        {
+          "q_type": "forall",
+          "var": "i",
+          "start": "0",
+          "end": "n",
+          "condition": "arr[i] >= 0"
+        }
+      ],
+      "body_expr": "{ 1 }",
+      "body_summary": "{ 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "quantifier_alternation",
+      "logic_fragment_tags": [
+        "trigger_sensitive_quantifier"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "arr": "arr",
+        "n": "n",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "arr",
+            "lean_name": "arr",
+            "mumei_type": "[i64]",
+            "lean_type": "List Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0 && true) -> (result == 1)",
+        "provenance_span": {
+          "file": "std/settlement.mm",
+          "line": 108,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "refinement_predicate_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "refinement_predicate_lowering: Quantifiers and refinement predicates are lowered to Lean dependent types."
+        ],
+        "proof_trace_hints": [
+          "carry subtype predicate witnesses through quantifier lowering"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_subtype_predicate_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "0790833d921bb81561f9bf80af2291e00cd0fc5d87e857b662fe2388a7625c0d",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:49Z"
+      }
+    },
+    {
+      "name": "safe_settlement",
+      "z3_check_result": "unsat",
+      "content_hash": "974925cdba208a8fce6a3acc139c8ab079cf61e7bcf4e819581eb5939f3ffc9e",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/settlement.mm"
+        },
+        "traceability_hash": "28054b610dc0e34c87c310c5d00229f724aaf84639e4faa70464c33c0cfb5e0a",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "27cf16642e3ed3e6632f971e01aebf739941cc257dda455b41d732a8016a608f",
+      "dependencies": [
+        "execute_settlement",
+        "validate_transaction"
+      ],
+      "dependency_hashes": {
+        "atom:execute_settlement": "82627b6f13c02b8a40bd5f71f71bcdab922faf6ff6c5949489cc8d58a24a56e3",
+        "atom:validate_transaction": "74bf135c5cf1e8cfdd5250d51a49eb319e823ae80979c7085380d980171ce7c5",
+        "effect:Settlement": "68c4d727555fbfd9785eab2fa38e0a5aaea1f468d060851f168e6964d6f4f8a8",
+        "resource:ledger": "2613b85ad5ffb7ea2beef9dc6dfe6db0b1e65ba0aad6d6dc0da9f63c538d9c1f",
+        "resource:queue": "a7d0ddf24bf3659fda2e65f5b20abe8d16d72f62458f5215336b29beb4ddb774"
+      },
+      "effects": [
+        "Settlement"
+      ],
+      "requires": "sender_balance >= 0 && receiver_balance >= 0 && amount > 0 && sender_balance >= amount",
+      "ensures": "result == sender_balance + receiver_balance",
+      "forall_constraints": [],
+      "body_expr": "{ validate_transaction(sender_balance, amount); execute_settlement(sender_balance, receiver_balance, amount) }",
+      "body_summary": "{ validate_transaction(sender_balance, amount); execute_settlement(sender_balance, receiver_balance, amount) }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "amount": "amount",
+        "receiver_balance": "receiver_balance",
+        "result": "result",
+        "sender_balance": "sender_balance"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "sender_balance",
+            "lean_name": "sender_balance",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "receiver_balance",
+            "lean_name": "receiver_balance",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "amount",
+            "lean_name": "amount",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(sender_balance >= 0 && receiver_balance >= 0 && amount > 0 && sender_balance >= amount) -> (result == sender_balance + receiver_balance)",
+        "provenance_span": {
+          "file": "std/settlement.mm",
+          "line": 118,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "effect_state_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "9eef003d421db59a18e225a99579a1f6ceb1a55aee0f5ec93bdb11653ef8393e",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:49Z"
+      }
+    }
+  ],
+  "certificate_hash": "51f7129a40e68be4066410f342d5c9043f743363724ce40cc4c05f94cf5d4b7e",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

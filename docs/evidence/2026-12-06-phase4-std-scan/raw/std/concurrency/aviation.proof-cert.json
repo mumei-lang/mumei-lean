@@ -1,0 +1,137 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:17Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/concurrency/aviation.mm",
+  "atoms": [
+    {
+      "name": "allocate_runway",
+      "z3_check_result": "unsat",
+      "content_hash": "a6ee68932c828f6321398202e7da16c14aca36c93faf91baeb42d9ee5ebbbf67",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/concurrency/aviation.mm"
+        },
+        "traceability_hash": "a6d9153076c5d75f6e14f5192b6906fc500cc4626036d9c238aac2de0f536b79",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": [
+          "ensures clause 2 implies clause 1 under requires"
+        ]
+      },
+      "proof_hash": "42fc38425f64d37065235b08368f3885dada314c996ce27a57fd01a8eec9b77e",
+      "dependencies": [],
+      "dependency_hashes": {
+        "effect:RunwayAllocation": "d39d5547fd6cb64990c227fb1f9dc5027bcf3d62a9b6d4b163e5808de20ae22c",
+        "resource:runway_primary": "1125cf12bd3157c53e567de3d32b645b307f202824e5dd88dfcd97ac7d0a8596",
+        "resource:runway_secondary": "637906c9cf2bc0d7a2798f44bc712c2db519d5828a23f8840c61911b31a6dc47"
+      },
+      "effects": [
+        "RunwayAllocation"
+      ],
+      "requires": "flight >= 0 && runway1 >= 0 && runway2 >= 0 && runway1 != runway2 && runway1 < runway2",
+      "ensures": "result != 0 && result == runway1 + runway2",
+      "forall_constraints": [],
+      "body_expr": "{ perform RunwayAllocation.order; acquire runway_primary { acquire runway_secondary { perform RunwayAllocation.allocate; runway1 + runway2 } } }",
+      "body_summary": "{ perform RunwayAllocation.order; acquire runway_primary { acquire runway_secondary { perform RunwayAllocation.allocate; runway1 + runway2 } } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "nested_aliasing"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "flight": "flight",
+        "lock_state": "lock_state",
+        "result": "result",
+        "runway1": "runway1",
+        "runway2": "runway2"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "flight",
+            "lean_name": "flight",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "runway1",
+            "lean_name": "runway1",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "runway2",
+            "lean_name": "runway2",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "lock_state",
+            "lean_name": "lock_state",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(flight >= 0 && runway1 >= 0 && runway2 >= 0 && runway1 != runway2 && runway1 < runway2) -> (result != 0 && result == runway1 + runway2)",
+        "provenance_span": {
+          "file": "std/concurrency/aviation.mm",
+          "line": 10,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "effect_state_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [
+        {
+          "symbol_name": "RunwayAllocation",
+          "source": "uninterpreted_function",
+          "location": null
+        }
+      ],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "31f0b663380fe8ef5c8959b5a025798787f22e997e7f413d1ea48fb7e476a69e",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:17Z"
+      }
+    }
+  ],
+  "certificate_hash": "2dabafee22f03c41ea2faf873135390f5da2f9ed02f85fa1cf9e009bb26b7775",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

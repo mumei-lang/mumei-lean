@@ -1,0 +1,755 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:18Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/container/safe_list.mm",
+  "atoms": [
+    {
+      "name": "safe_get",
+      "z3_check_result": "unsat",
+      "content_hash": "c34a53cf350481b8ea982708c72f3825b50b0dc0632940b4478dc9f5ea70dff3",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/container/safe_list.mm"
+        },
+        "traceability_hash": "4e6f8a24ac94094611e10eefbf4f7e86ac174db9eac0ab2459e1f06721f140a9",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "e4d1e4addc7dbd0d0108798207425e385bf4c7811814008f0ef52d8e8f38bc13",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:SafeList": "08b89541e398630209b73b61130aab75bd3a9aa3357d71373d14f11ea976af86"
+      },
+      "effects": [],
+      "requires": "list_len > 0 && index >= 0 && index < list_len",
+      "ensures": "result >= 0 && result < list_len",
+      "forall_constraints": [],
+      "body_expr": "{ index }",
+      "body_summary": "{ index }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "index": "index",
+        "list_len": "list_len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "list_len",
+            "lean_name": "list_len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "index",
+            "lean_name": "index",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(list_len > 0 && index >= 0 && index < list_len) -> (result >= 0 && result < list_len)",
+        "provenance_span": {
+          "file": "std/container/safe_list.mm",
+          "line": 19,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "fbe70c06e99d9da3808b65bacf8f32051dc3d63838916e571bfc1a9b352e4361",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:18Z"
+      }
+    },
+    {
+      "name": "safe_set",
+      "z3_check_result": "unsat",
+      "content_hash": "508aebd96474ec9ba1814a67d252dcad98ee5b8c033b649b9f8a09481f250f72",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/container/safe_list.mm"
+        },
+        "traceability_hash": "a42d8c29166969c5f86fc3d7ebb38abc8ea62976ae410ad56f4bb9211ada1a8f",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "0d4e04bab0923cb3b8057cd638a0c0e6058d51b82279734216889c5a5d15ea4d",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:SafeList": "08b89541e398630209b73b61130aab75bd3a9aa3357d71373d14f11ea976af86"
+      },
+      "effects": [],
+      "requires": "list_len > 0 && index >= 0 && index < list_len",
+      "ensures": "result == list_len",
+      "forall_constraints": [],
+      "body_expr": "{ list_len }",
+      "body_summary": "{ list_len }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "index": "index",
+        "list_len": "list_len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "list_len",
+            "lean_name": "list_len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "index",
+            "lean_name": "index",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(list_len > 0 && index >= 0 && index < list_len) -> (result == list_len)",
+        "provenance_span": {
+          "file": "std/container/safe_list.mm",
+          "line": 28,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "ef35139e8a67e772338ed5499edcdad04bc91416a8a9af7eee4fcf7b0a91cdc0",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:18Z"
+      }
+    },
+    {
+      "name": "safe_push",
+      "z3_check_result": "unsat",
+      "content_hash": "8ef07f434a84b3770def36fc4ef1e960997ad9b2fd21377a166fea8231c434e4",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/container/safe_list.mm"
+        },
+        "traceability_hash": "ca8a7f6ec22f9f1d91529bbead2e5b5257397149a2436549ec5df1308e85e41f",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 3,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 6,
+        "diagnostics": [
+          "ensures clause 3 implies clause 1 under requires",
+          "ensures clause 3 implies clause 2 under requires"
+        ]
+      },
+      "proof_hash": "28316ff386ff5f94492a392bc77cbe21406a990cc8b48c92c70786d6ff4c8915",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:SafeList": "08b89541e398630209b73b61130aab75bd3a9aa3357d71373d14f11ea976af86"
+      },
+      "effects": [],
+      "requires": "list_len >= 0 && list_cap > 0 && list_len < list_cap",
+      "ensures": "result >= 0 && result <= list_cap && result == list_len + 1",
+      "forall_constraints": [],
+      "body_expr": "{ list_len + 1 }",
+      "body_summary": "{ list_len + 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "list_cap": "list_cap",
+        "list_len": "list_len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "list_len",
+            "lean_name": "list_len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "list_cap",
+            "lean_name": "list_cap",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(list_len >= 0 && list_cap > 0 && list_len < list_cap) -> (result >= 0 && result <= list_cap && result == list_len + 1)",
+        "provenance_span": {
+          "file": "std/container/safe_list.mm",
+          "line": 37,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "b8871a4f005fd8c314508f7ba29b0f26b03b6a1db94e1d2255e7f5bbda4c2493",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:18Z"
+      }
+    },
+    {
+      "name": "safe_pop",
+      "z3_check_result": "unsat",
+      "content_hash": "2b1a8c1a5e44e5b5e69cc87e5b422fbc0f7851eac54a5a9b774c9c185bf42efe",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/container/safe_list.mm"
+        },
+        "traceability_hash": "4c81a052f17198d80599e07f3cb1295dec33e8b76dcf3c3893e7ccee1b37b88a",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": [
+          "ensures clause 2 implies clause 1 under requires"
+        ]
+      },
+      "proof_hash": "d5eefa364a89c5726e17eb5e11fde09e316bd424831641e7624f036d169dc403",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:SafeList": "08b89541e398630209b73b61130aab75bd3a9aa3357d71373d14f11ea976af86"
+      },
+      "effects": [],
+      "requires": "list_len > 0",
+      "ensures": "result >= 0 && result == list_len - 1",
+      "forall_constraints": [],
+      "body_expr": "{ list_len - 1 }",
+      "body_summary": "{ list_len - 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "list_len": "list_len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "list_len",
+            "lean_name": "list_len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(list_len > 0) -> (result >= 0 && result == list_len - 1)",
+        "provenance_span": {
+          "file": "std/container/safe_list.mm",
+          "line": 46,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "750dea9ea41fff87d44a5c3b7f0eba2969790ea35c5bb3df764618d4f1ef0ab4",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:18Z"
+      }
+    },
+    {
+      "name": "safe_list_is_empty",
+      "z3_check_result": "unsat",
+      "content_hash": "a9cfac07a1fe0c3c2aac4b91ddfde1438c86b89dfe9f48b60ff9ce2357ca4f7f",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/container/safe_list.mm"
+        },
+        "traceability_hash": "74faff3ca2992bbd6c2f8e26d214ee8a2fbb79842e4ac36ed4d7dfc25309e240",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "6b05c10cf1a6a697ee0b502740aa8ae34deb83269941a3db917faba8369a3b17",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:SafeList": "08b89541e398630209b73b61130aab75bd3a9aa3357d71373d14f11ea976af86"
+      },
+      "effects": [],
+      "requires": "list_len >= 0",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ if list_len == 0 { 1 } else { 0 } }",
+      "body_summary": "{ if list_len == 0 { 1 } else { 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "list_len": "list_len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "list_len",
+            "lean_name": "list_len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(list_len >= 0) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/container/safe_list.mm",
+          "line": 53,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "6c123001a11354068daac37e0bb586e34b14d585f423bb1191ec76144d0f1351",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:18Z"
+      }
+    },
+    {
+      "name": "safe_list_is_full",
+      "z3_check_result": "unsat",
+      "content_hash": "cea69f3aa5c845d71309a655a5bdafe5c0b2b6ee17301149f8fe53a020039d4e",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/container/safe_list.mm"
+        },
+        "traceability_hash": "f26e1681e6929294631a155450f035ab566fe2ecf6390e7c14a0fefa5ca9a444",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "277d8650add59c89e789fb2824840ab5c3156ea47ee7b66bab565b5d94ac7bde",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:SafeList": "08b89541e398630209b73b61130aab75bd3a9aa3357d71373d14f11ea976af86"
+      },
+      "effects": [],
+      "requires": "list_len >= 0 && list_cap > 0",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ if list_len == list_cap { 1 } else { 0 } }",
+      "body_summary": "{ if list_len == list_cap { 1 } else { 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "list_cap": "list_cap",
+        "list_len": "list_len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "list_len",
+            "lean_name": "list_len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "list_cap",
+            "lean_name": "list_cap",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(list_len >= 0 && list_cap > 0) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/container/safe_list.mm",
+          "line": 60,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "4a79b48e0fe48e8f228923f61c52abe1b258671b6bbd10acd3c623dc4679ea92",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:18Z"
+      }
+    },
+    {
+      "name": "safe_list_remaining",
+      "z3_check_result": "unsat",
+      "content_hash": "4f0805dab0ec2051402924cbdf9a115c849e1240a9922d779b332cf49bdf132d",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/container/safe_list.mm"
+        },
+        "traceability_hash": "af985be9ac363a252471074de4cc1f69ca882606c6d21776dce7e631221c31c7",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": [
+          "ensures clause 2 implies clause 1 under requires"
+        ]
+      },
+      "proof_hash": "baea45b2c14dc1f113f20035960258c39ec9bbaa6ebae45b7862d2578d8b0f24",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:SafeList": "08b89541e398630209b73b61130aab75bd3a9aa3357d71373d14f11ea976af86"
+      },
+      "effects": [],
+      "requires": "list_len >= 0 && list_cap > 0 && list_len <= list_cap",
+      "ensures": "result >= 0 && result == list_cap - list_len",
+      "forall_constraints": [],
+      "body_expr": "{ list_cap - list_len }",
+      "body_summary": "{ list_cap - list_len }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "list_cap": "list_cap",
+        "list_len": "list_len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "list_len",
+            "lean_name": "list_len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "list_cap",
+            "lean_name": "list_cap",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(list_len >= 0 && list_cap > 0 && list_len <= list_cap) -> (result >= 0 && result == list_cap - list_len)",
+        "provenance_span": {
+          "file": "std/container/safe_list.mm",
+          "line": 69,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "d27932052eeb7192b640e1140a959c4711b45c0ec3ea0e21fc5828a426bd4234",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:18Z"
+      }
+    },
+    {
+      "name": "safe_get_checked",
+      "z3_check_result": "unsat",
+      "content_hash": "9c93ff6430bd34d8da77b35afaf87f02f89ae0d7dd18f715821cbaa6ea6a62a3",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/container/safe_list.mm"
+        },
+        "traceability_hash": "74faff3ca2992bbd6c2f8e26d214ee8a2fbb79842e4ac36ed4d7dfc25309e240",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "a0ee040579decdd34e9e0f4187af2cdd93963ec61a82c9c3a63df8c703e6b10c",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:SafeList": "08b89541e398630209b73b61130aab75bd3a9aa3357d71373d14f11ea976af86"
+      },
+      "effects": [],
+      "requires": "list_len >= 0",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ if index >= 0 && index < list_len { 0 } else { 1 } }",
+      "body_summary": "{ if index >= 0 && index < list_len { 0 } else { 1 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "index": "index",
+        "list_len": "list_len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "list_len",
+            "lean_name": "list_len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "index",
+            "lean_name": "index",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(list_len >= 0) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/container/safe_list.mm",
+          "line": 76,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "7bb75247aa5b0b75013b145a073b399dae8399b7972138480a40b4fe34a4b278",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:18Z"
+      }
+    }
+  ],
+  "certificate_hash": "851093ffddc402743c4b817611a555cbafaef01e60ace1f32dbfa9d5839b1a6a",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

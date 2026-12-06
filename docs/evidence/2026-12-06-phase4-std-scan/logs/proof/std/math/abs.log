@@ -1,0 +1,28 @@
+🗡️  Mumei verify: verifying 'std/math/abs.mm'...
+  [metrics] atom 'abs_saturating' verification phases:
+    Phase 0-units: unit consistency: 0.005ms
+    Phase 0-nominal: nominal struct types: 0.034ms
+    Phase 0a: spec validation: 14.798ms
+    Phase 1a: resource hierarchy: 0.001ms
+    Phase 1f: effect containment: 0.016ms
+    Phase 1f-1: replayability: 0.007ms
+    Phase 1b: BMC resource safety: 0.002ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.046ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.010ms
+    Phase 1h: MIR move analysis: 0.605ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.003ms
+    Phase 4: body evaluation: 0.788ms
+    Phase 5: ensures verification: 1.426ms
+    Phase 6: final Z3 check: 0.269ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 20, z3_check: 0.269ms
+    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc
+  ⚖️  'abs_saturating': verified ✅
+  🔗 Cross-spec report written to: ./cross_spec.json
+  📜 Proof certificate written to: /home/ubuntu/phase4_std_measurement/raw/std/math/abs.proof-cert.json
+
+✅ Verification passed: 1 item(s) verified, 0 Lean escalation candidate(s)

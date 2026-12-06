@@ -1,0 +1,658 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:18Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/container/deque.mm",
+  "atoms": [
+    {
+      "name": "deque_push_front",
+      "z3_check_result": "unsat",
+      "content_hash": "a48b5771a7fbccbc49ec36d7b15e5a610f467604baf4fbeefb3cb6365c2b5dbd",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/container/deque.mm"
+        },
+        "traceability_hash": "9408d7d113d213ef89c95aa0dc6bee84622ac76754860549afb0f8ee926c01e8",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 3,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 6,
+        "diagnostics": [
+          "ensures clause 3 implies clause 1 under requires",
+          "ensures clause 3 implies clause 2 under requires"
+        ]
+      },
+      "proof_hash": "84edb92d16d913df125f9141182eb2bd9049ff418dd1a8051ba6fec1bc218052",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:Deque": "9f40c9f8f035369a20a38e9a449e417307cfc203ac4fac97824219e718cd4cf8"
+      },
+      "effects": [],
+      "requires": "cap > 0 && len >= 0 && len < cap",
+      "ensures": "result >= 1 && result <= cap && result == len + 1",
+      "forall_constraints": [],
+      "body_expr": "{ len + 1 }",
+      "body_summary": "{ len + 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "cap": "cap",
+        "len": "len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "len",
+            "lean_name": "len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "cap",
+            "lean_name": "cap",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(cap > 0 && len >= 0 && len < cap) -> (result >= 1 && result <= cap && result == len + 1)",
+        "provenance_span": {
+          "file": "std/container/deque.mm",
+          "line": 11,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "4bd885c7f12b9be9965921259207f9b4dd7e4e0ea36755a80f882460f1061b2a",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:18Z"
+      }
+    },
+    {
+      "name": "deque_push_back",
+      "z3_check_result": "unsat",
+      "content_hash": "ba5205b4e84be874ee626e3edd5f2d3f9aada44db7674795ebc142662ac6a01c",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/container/deque.mm"
+        },
+        "traceability_hash": "9408d7d113d213ef89c95aa0dc6bee84622ac76754860549afb0f8ee926c01e8",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 3,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 6,
+        "diagnostics": [
+          "ensures clause 3 implies clause 1 under requires",
+          "ensures clause 3 implies clause 2 under requires"
+        ]
+      },
+      "proof_hash": "0ef7c7941920b958366ad1c43846a67a166ff2e2a97711ee054a15f605fa5d52",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:Deque": "9f40c9f8f035369a20a38e9a449e417307cfc203ac4fac97824219e718cd4cf8"
+      },
+      "effects": [],
+      "requires": "cap > 0 && len >= 0 && len < cap",
+      "ensures": "result >= 1 && result <= cap && result == len + 1",
+      "forall_constraints": [],
+      "body_expr": "{ len + 1 }",
+      "body_summary": "{ len + 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "cap": "cap",
+        "len": "len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "len",
+            "lean_name": "len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "cap",
+            "lean_name": "cap",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(cap > 0 && len >= 0 && len < cap) -> (result >= 1 && result <= cap && result == len + 1)",
+        "provenance_span": {
+          "file": "std/container/deque.mm",
+          "line": 18,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "8df7a20bfd599d7d8e6e2ed013075111532b562f84ca7614b6d144232b7ad3be",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:18Z"
+      }
+    },
+    {
+      "name": "deque_pop_front",
+      "z3_check_result": "unsat",
+      "content_hash": "479bc8a91ccbbb0e134be2355bd6fc86f1bfd0c89ca4ee462306cab7a11bb84a",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/container/deque.mm"
+        },
+        "traceability_hash": "a961a0e84bc05801a7102a87ae96cdf6bcc57a7d489908cd1b7825a8b5f6d496",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": [
+          "ensures clause 2 implies clause 1 under requires"
+        ]
+      },
+      "proof_hash": "b3e36f30109a88f0dd8d11656fd40e889861f74baa1c2d8bebc4637b86718823",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:Deque": "9f40c9f8f035369a20a38e9a449e417307cfc203ac4fac97824219e718cd4cf8"
+      },
+      "effects": [],
+      "requires": "len > 0",
+      "ensures": "result >= 0 && result == len - 1",
+      "forall_constraints": [],
+      "body_expr": "{ len - 1 }",
+      "body_summary": "{ len - 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "len": "len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "len",
+            "lean_name": "len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(len > 0) -> (result >= 0 && result == len - 1)",
+        "provenance_span": {
+          "file": "std/container/deque.mm",
+          "line": 25,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "05687770e0d706b1cd3e63ff6ba38d62fce9e84e9c17607ae6f21d3876bea8fc",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:18Z"
+      }
+    },
+    {
+      "name": "deque_pop_back",
+      "z3_check_result": "unsat",
+      "content_hash": "443960d39f96575fab392f936c9d8992470bbc3d068f67cda92fcbdfc4c972b1",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/container/deque.mm"
+        },
+        "traceability_hash": "a961a0e84bc05801a7102a87ae96cdf6bcc57a7d489908cd1b7825a8b5f6d496",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": [
+          "ensures clause 2 implies clause 1 under requires"
+        ]
+      },
+      "proof_hash": "375f3e83779413ea6664a1b56d1113255b048087b61562c1f9359ec37bf43703",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:Deque": "9f40c9f8f035369a20a38e9a449e417307cfc203ac4fac97824219e718cd4cf8"
+      },
+      "effects": [],
+      "requires": "len > 0",
+      "ensures": "result >= 0 && result == len - 1",
+      "forall_constraints": [],
+      "body_expr": "{ len - 1 }",
+      "body_summary": "{ len - 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "len": "len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "len",
+            "lean_name": "len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(len > 0) -> (result >= 0 && result == len - 1)",
+        "provenance_span": {
+          "file": "std/container/deque.mm",
+          "line": 32,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "eda09429e3c769cae6898e4cb5ff5efb747c391195cf0226ca8fd65a1d7e85e3",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:18Z"
+      }
+    },
+    {
+      "name": "deque_is_empty",
+      "z3_check_result": "unsat",
+      "content_hash": "cd3561acb68eaa0139c6d22ce4fec7290947ad7d0ae3fc61439ac30bfb1f362b",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/container/deque.mm"
+        },
+        "traceability_hash": "e912e493168a18c6bf01feebc194aa4fe5b168dd1d5d7ec40e88ba2cf613a6c8",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "9e868921d6f8c721dda3cb0d1fae5144af427a95bdf6ada197a04f2de8bae814",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:Deque": "9f40c9f8f035369a20a38e9a449e417307cfc203ac4fac97824219e718cd4cf8"
+      },
+      "effects": [],
+      "requires": "len >= 0",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ if len == 0 { 1 } else { 0 } }",
+      "body_summary": "{ if len == 0 { 1 } else { 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "len": "len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "len",
+            "lean_name": "len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(len >= 0) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/container/deque.mm",
+          "line": 39,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "4a824ed28501d7c576a987b2a176669c6c17620c338a5a1fb4c8dcf5f6200fa1",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:18Z"
+      }
+    },
+    {
+      "name": "deque_is_full",
+      "z3_check_result": "unsat",
+      "content_hash": "d40819bb9c2d5a20d7d93499dad34374616e6bc555546997b70b67cc2a46dd7a",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/container/deque.mm"
+        },
+        "traceability_hash": "4f4bb87aa345cf0dfcfeac35bf868aaaa0b5616516d9ef50a8d49dd01cc8ecb7",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "c821736125acc936fb36a8f7f9e71a77a2553a47353d0389accab4330cb7e563",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:Deque": "9f40c9f8f035369a20a38e9a449e417307cfc203ac4fac97824219e718cd4cf8"
+      },
+      "effects": [],
+      "requires": "cap > 0 && len >= 0 && len <= cap",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ if len == cap { 1 } else { 0 } }",
+      "body_summary": "{ if len == cap { 1 } else { 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "cap": "cap",
+        "len": "len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "len",
+            "lean_name": "len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "cap",
+            "lean_name": "cap",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(cap > 0 && len >= 0 && len <= cap) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/container/deque.mm",
+          "line": 46,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "771687cb6b775cf884a7f2e0fcd5f65552ec543a8184b3c825caa65c367106ba",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:18Z"
+      }
+    },
+    {
+      "name": "deque_remaining",
+      "z3_check_result": "unsat",
+      "content_hash": "e59776dba9bb5b3a0e1d9a5719875dae7feb4241e975f186b8122d3617ac04df",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/container/deque.mm"
+        },
+        "traceability_hash": "234765827c77e5de794364e5730cffc4cd8ae5c448ab0c81e36ba25208b1bb48",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": [
+          "ensures clause 2 implies clause 1 under requires"
+        ]
+      },
+      "proof_hash": "007cef5ff57db338e5fec8311e0b830f36617774f7a13304f92533ce1025e617",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:Deque": "9f40c9f8f035369a20a38e9a449e417307cfc203ac4fac97824219e718cd4cf8"
+      },
+      "effects": [],
+      "requires": "cap > 0 && len >= 0 && len <= cap",
+      "ensures": "result >= 0 && result == cap - len",
+      "forall_constraints": [],
+      "body_expr": "{ cap - len }",
+      "body_summary": "{ cap - len }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "cap": "cap",
+        "len": "len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "len",
+            "lean_name": "len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "cap",
+            "lean_name": "cap",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(cap > 0 && len >= 0 && len <= cap) -> (result >= 0 && result == cap - len)",
+        "provenance_span": {
+          "file": "std/container/deque.mm",
+          "line": 53,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "b2e9398da0d52a932aaf0fc55be41ffc56fde21d03bbf2f75a9e0c49bb5b962f",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:18Z"
+      }
+    }
+  ],
+  "certificate_hash": "c734f761fccd652a3ee889455fca8f847e96023ec5364cf6b489662b2c7ea865",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

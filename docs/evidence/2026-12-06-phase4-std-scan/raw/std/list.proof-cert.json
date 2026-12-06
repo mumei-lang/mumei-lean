@@ -1,0 +1,2660 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:28Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/list.mm",
+  "atoms": [
+    {
+      "name": "is_empty",
+      "z3_check_result": "unsat",
+      "content_hash": "6177a53034f9186af745766e7efec86ea30f841a1e382df640142cae5d07bc93",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "ca858f6a10a8a4d366ff433ef26592336a9a15d742dee3e9ec691c158686a94a",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "f3e517a109b986cf0333ff61d8fa6c9b3424ec55259ae6f5398219e997f9a4bd",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "list >= 0 && list <= 1",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ match list { 0 => 1, 1 => 0, _ => 1 } }",
+      "body_summary": "{ match list { 0 => 1, 1 => 0, _ => 1 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "inductive_data_type"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "list": "list",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+      "translator_ir": {
+        "sort": "inductive_obligation",
+        "binders": [
+          {
+            "mumei_name": "list",
+            "lean_name": "list",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(list >= 0 && list <= 1) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 18,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "924766b39e67eef56cb10afa8f9f810e91a93eac132651118faa905feec7ba3e",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "head_or",
+      "z3_check_result": "unsat",
+      "content_hash": "6100a9cab7245a27f2a03c6f23f4e97296d0dc00d94a63367e3d477bd2e57386",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "f0db418d2bbf9d538184d7745c4b6fe0211900785979c157197f62df6674ef4e",
+        "traceability_coverage": 0.5,
+        "checked_requires": true,
+        "checked_ensures": 0,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "fc5a35f26500166427b07623e4ab3030ef2c5966bb6d795fa50479f09aad0f84",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "list >= 0 && list <= 1",
+      "ensures": "true",
+      "forall_constraints": [],
+      "body_expr": "{ match list { 0 => default_val, _ => default_val } }",
+      "body_summary": "{ match list { 0 => default_val, _ => default_val } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "inductive_data_type"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "default_val": "default_val",
+        "list": "list",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+      "translator_ir": {
+        "sort": "inductive_obligation",
+        "binders": [
+          {
+            "mumei_name": "list",
+            "lean_name": "list",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "default_val",
+            "lean_name": "default_val",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(list >= 0 && list <= 1) -> (true)",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 30,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "9f476dc8cd2797b392dea13545a1ff85c7c97dc095b94e1b6fb1934e228ab46d",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "is_sorted_pair",
+      "z3_check_result": "unsat",
+      "content_hash": "a5cc8d6be719616a92908fd7f5731fae25ee788c3e6e3be9434aa6a35b0255d0",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "d5347e69ccdeea87981f7d2f48404b4d4536fd4064ff2da8bf011ef282226b98",
+        "traceability_coverage": 0.5,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "a83a50891e850ce7fdb8017e5f67096035baa9734824c347da5b9f0c8e5b46e2",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "true",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ if a <= b { 1 } else { 0 } }",
+      "body_summary": "{ if a <= b { 1 } else { 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "a": "a",
+        "b": "b",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "a",
+            "lean_name": "a",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "b",
+            "lean_name": "b",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(true) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 41,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "add2f2c16027fc4eeb39fe0a34d7509dba3c38f554e02e802eee16730f2e625a",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "insert_sorted",
+      "z3_check_result": "unsat",
+      "content_hash": "373fc1e32b72c31263a323a04e36a234fb4c993f41383d2dfbfd582db4ca44df",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "2029272a05c3532bedbce012441075d02c5b684fd14286131ad230551b9c7e1f",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "8618cc68386fea7236c983562c1ebfd9b6d8c072d2ba4b31a0c37364be46ffdd",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "sorted_tag >= 0 && sorted_tag <= 1",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ match sorted_tag { 0 => 1, _ => 1 } }",
+      "body_summary": "{ match sorted_tag { 0 => 1, _ => 1 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "inductive_data_type"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "result": "result",
+        "sorted_tag": "sorted_tag",
+        "val": "val"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+      "translator_ir": {
+        "sort": "inductive_obligation",
+        "binders": [
+          {
+            "mumei_name": "val",
+            "lean_name": "val",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "sorted_tag",
+            "lean_name": "sorted_tag",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(sorted_tag >= 0 && sorted_tag <= 1) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 50,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "c9c770c596b168d5b5736e77ad5b315dac35a634c9cdc16ae292644b0be69f55",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "list_head",
+      "z3_check_result": "unsat",
+      "content_hash": "56555a9439d5df46345289760b0eef4a68b68ad0dc8026ea801f24f4337c36fe",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "ca858f6a10a8a4d366ff433ef26592336a9a15d742dee3e9ec691c158686a94a",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "6f120082f18debac285ea0069678ed2a3c5286b2a92d4612a99a13743e469129",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "list >= 0 && list <= 1",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ match list { 0 => 0, _ => 1 } }",
+      "body_summary": "{ match list { 0 => 0, _ => 1 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "inductive_data_type"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "list": "list",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+      "translator_ir": {
+        "sort": "inductive_obligation",
+        "binders": [
+          {
+            "mumei_name": "list",
+            "lean_name": "list",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(list >= 0 && list <= 1) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 74,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "b44222619e30dddd640c463e9696b18f1380e990ff2d5de6e6fe8c9e1670fc40",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "list_tail",
+      "z3_check_result": "unsat",
+      "content_hash": "f3c6fe71488533bef88d21e5edd8ff4839c6cb1ef767d916bfab0ee267663c51",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "ca858f6a10a8a4d366ff433ef26592336a9a15d742dee3e9ec691c158686a94a",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "254e8844ccd80c41d77ac69d5fb450ef3725366c843fadd0e3c01b7bac7d18d6",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "list >= 0 && list <= 1",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ match list { 0 => 0, _ => 0 } }",
+      "body_summary": "{ match list { 0 => 0, _ => 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "inductive_data_type"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "list": "list",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+      "translator_ir": {
+        "sort": "inductive_obligation",
+        "binders": [
+          {
+            "mumei_name": "list",
+            "lean_name": "list",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(list >= 0 && list <= 1) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 88,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "8ec1d8a54eb885298d88d7d2579fa0f4384015a59e7bd3d76f87cdd30dab42df",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "list_append",
+      "z3_check_result": "unsat",
+      "content_hash": "23f8356f44d190ee615fd6c7db1e81882a91c8567fd84b18abd45e28c3b170ec",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "ae3d15d08fb8800997e5519250c1f78b5a7adadc962fda68077ddf1c52051fb9",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "a86c5754ecd55a7cd3e9c8ec9e57fd97b268f9c25ce83c8b96cadf81fb8d5a78",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "list >= 0 && list <= 1",
+      "ensures": "result == 1",
+      "forall_constraints": [],
+      "body_expr": "{ 1 }",
+      "body_summary": "{ 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "list": "list",
+        "result": "result",
+        "value": "value"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "list",
+            "lean_name": "list",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "value",
+            "lean_name": "value",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(list >= 0 && list <= 1) -> (result == 1)",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 102,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "e206bdc2573308a8e2eea7018c54d04c323ef25de2bbf22c2d277a39a06202f1",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "list_prepend",
+      "z3_check_result": "unsat",
+      "content_hash": "b8cec4f0a8bf01d63dba80111f4857eb7d3cdf6a6f8f19a1c50bdc40f5921de3",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "ae3d15d08fb8800997e5519250c1f78b5a7adadc962fda68077ddf1c52051fb9",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "594f7f09d35f5d5fc99d1a9d685a4d694bf4896527d46df4d6fffee68aa180d0",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "list >= 0 && list <= 1",
+      "ensures": "result == 1",
+      "forall_constraints": [],
+      "body_expr": "{ 1 }",
+      "body_summary": "{ 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "list": "list",
+        "result": "result",
+        "value": "value"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "list",
+            "lean_name": "list",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "value",
+            "lean_name": "value",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(list >= 0 && list <= 1) -> (result == 1)",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 112,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "9982ff6ef9dd319decd1f0dc46d15d811dc27ae3c792927e485eb1a84122e2f7",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "list_length",
+      "z3_check_result": "unsat",
+      "content_hash": "28d8168bab2fcff5db1540b43e7394321b21bb89095a11c6ab7e594facc19fdd",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "51d09f4c761fe352739452d575f6a1bc0b171c640f7ee8db815287eb85666e53",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "6baf1ab7ca76a06f72e4202d803c063e5cbf8f9e231204e4a30cee40bd72befa",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "list >= 0 && list <= 1",
+      "ensures": "result >= 0",
+      "forall_constraints": [],
+      "body_expr": "{ match list { 0 => 0, _ => 1 } }",
+      "body_summary": "{ match list { 0 => 0, _ => 1 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "inductive_data_type"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "list": "list",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+      "translator_ir": {
+        "sort": "inductive_obligation",
+        "binders": [
+          {
+            "mumei_name": "list",
+            "lean_name": "list",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(list >= 0 && list <= 1) -> (result >= 0)",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 122,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "858cad29da095588fd9649976e185da3408e1b1e089f3d5b30bde55cbca0f6d0",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "list_reverse",
+      "z3_check_result": "unsat",
+      "content_hash": "ea32b5dd9492ff7137cfff4ef4dfe14011b96ade62102fe8a97b4635178fca6b",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "0af9fb943c542134c4fa8a9987c0034e152dd54ffc82861243315d2e4acd19cf",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 3,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 6,
+        "diagnostics": [
+          "ensures clause 3 implies clause 1 under requires",
+          "ensures clause 3 implies clause 2 under requires"
+        ]
+      },
+      "proof_hash": "e00aef1c14fc5aa1f21c069f74c969001ac630f059a9c76b198033f96b10a825",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "list >= 0 && list <= 1",
+      "ensures": "result >= 0 && result <= 1 && result == list",
+      "forall_constraints": [],
+      "body_expr": "{ list }",
+      "body_summary": "{ list }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "list": "list",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "list",
+            "lean_name": "list",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(list >= 0 && list <= 1) -> (result >= 0 && result <= 1 && result == list)",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 135,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "e9513fa418a67446827690ea8f5553da07c8fbdc298fbf3a7e915cf070c9e8cf",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "fold_left",
+      "z3_check_result": "unsat",
+      "content_hash": "259d5b713eb68f5f1b896059faf7e49fea1d66d97052c435613d9d96e361bf73",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "7a2170ad2c54ae8db1d97dae413ae00a204619d15d3c2143aacd0d02d4c82ed4",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "747adfd6e32ed3555c3c26e0fb3b5dc73ddfb97c05d13381ad532bd6cc726d1f",
+      "dependencies": [
+        "len"
+      ],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "n >= 0 && init >= 0 && len(arr) >= n",
+      "ensures": "result >= 0",
+      "forall_constraints": [],
+      "body_expr": "{ let acc = init; let i = 0; while i < n invariant: i >= 0 && i <= n && acc >= 0 decreases: n - i { acc = call(f, acc, arr[i]); i = i + 1; }; acc }",
+      "body_summary": "{ let acc = init; let i = 0; while i < n invariant: i >= 0 && i <= n && acc >= 0 decreases: n - i { acc = call(f, acc, arr[i]); i = i + 1; }; acc }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "temporal_state",
+      "logic_fragment_tags": [
+        "recursive_invariant"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "arr": "arr",
+        "f": "f",
+        "init": "init",
+        "n": "n",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "loop_invariant",
+        "binders": [
+          {
+            "mumei_name": "arr",
+            "lean_name": "arr",
+            "mumei_type": "[i64]",
+            "lean_type": "List Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "init",
+            "lean_name": "init",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "f",
+            "lean_name": "f",
+            "mumei_type": "atom_ref(i64, i64) -> i64",
+            "lean_type": "atom_ref(i64, i64) -> i64",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0 && init >= 0 && len(arr) >= n) -> (result >= 0)",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 160,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "loop_invariant_recursion",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [
+        {
+          "symbol_name": "call_ref",
+          "source": "uninterpreted_function",
+          "location": null
+        }
+      ],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "b00fa428de68d8b753fdab451bcd61acce61801992a446aaba2247fb3101703d",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "list_map",
+      "z3_check_result": "unsat",
+      "content_hash": "da4aab8079273b9b2bbe6e0db34c19725ff217347df325802055368ae990da30",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "08d082afd23a18cb53bbd12d1b247194a9a155dc2eb0856dbe0e1c681195d682",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "ca8eb2813e4ed58b3720d98e5fb42f72311b798c0b963efb3ca657525002bf5f",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "n >= 0",
+      "ensures": "result == n",
+      "forall_constraints": [],
+      "body_expr": "{ let i = 0; while i < n invariant: i >= 0 && i <= n decreases: n - i { i = i + 1; }; n }",
+      "body_summary": "{ let i = 0; while i < n invariant: i >= 0 && i <= n decreases: n - i { i = i + 1; }; n }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "temporal_state",
+      "logic_fragment_tags": [
+        "recursive_invariant"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "f": "f",
+        "n": "n",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "loop_invariant",
+        "binders": [
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "f",
+            "lean_name": "f",
+            "mumei_type": "atom_ref(i64) -> i64",
+            "lean_type": "atom_ref(i64) -> i64",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0) -> (result == n)",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 181,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "loop_invariant_recursion",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "341f79b44f5ba49bf219eedea987391124375c8a130807bc7411ce2e598e9153",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "fold_sum",
+      "z3_check_result": "unsat",
+      "content_hash": "cb396b58d07f7b78252543c9bbd5330e8ecd560686a6831930c0d174544d27b5",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "f77de7ac5abf303402f05df0ecc4bb926ac0e82385979cb5d1b7b73e9fc4fdde",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 4,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 12,
+        "diagnostics": []
+      },
+      "proof_hash": "c8b6d9597a037a4fed681e362139263882f845cb519e6b133489fae7f5958ae7",
+      "dependencies": [
+        "forall"
+      ],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "n >= 0 && true",
+      "ensures": "result >= 0 && forall(k, 0, n, arr[k] <= result) &&(n == 0 => result == 0) &&(n == 1 => result == arr[0])",
+      "forall_constraints": [
+        {
+          "q_type": "forall",
+          "var": "i",
+          "start": "0",
+          "end": "n",
+          "condition": "arr[i] >= 0"
+        }
+      ],
+      "body_expr": "{ let acc = 0; let i = 0; while i < n invariant: i >= 0 && i <= n && acc >= 0 && forall(k, 0, i, arr[k] <= acc) &&(i == 0 => acc == 0) &&(i == 1 => acc == arr[0]) decreases: n - i { acc = acc + arr[i]; i = i + 1; }; acc }",
+      "body_summary": "{ let acc = 0; let i = 0; while i < n invariant: i >= 0 && i <= n && acc >= 0 && forall(k, 0, i, arr[k] <= acc) &&(i == 0 => acc == 0) &&(i == 1 => acc == arr[0]) decreases: n - i { acc = acc + arr[i]; i = i + 1; }; acc }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "quantifier_alternation",
+      "logic_fragment_tag": "quantifier_alternation",
+      "logic_fragment_tags": [
+        "recursive_invariant",
+        "array_without_bounds",
+        "trigger_sensitive_quantifier"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "arr": "arr",
+        "n": "n",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "loop_invariant",
+        "binders": [
+          {
+            "mumei_name": "arr",
+            "lean_name": "arr",
+            "mumei_type": "[i64]",
+            "lean_type": "List Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0 && true) -> (result >= 0 && forall(k, 0, n, arr[k] <= result) &&(n == 0 => result == 0) &&(n == 1 => result == arr[0]))",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 198,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "array_bounds_bridge",
+          "contract_lowering",
+          "loop_invariant_recursion",
+          "refinement_predicate_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "array_bounds_bridge: Mumei requires explicit bounds checking, Lean 4 guarded List access requires bounds evidence.",
+          "refinement_predicate_lowering: Quantifiers and refinement predicates are lowered to Lean dependent types."
+        ],
+        "proof_trace_hints": [
+          "preserve i < arr.length evidence before guarded List access",
+          "carry subtype predicate witnesses through quantifier lowering"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_array_bounds_bridge",
+          "mumei_array_get_bridge",
+          "mumei_subtype_predicate_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "b625bf9ffb48a3a8470fa6721b49d4f6d8e30dbb9bb728b466cc376ee085050c",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "fold_count_gte",
+      "z3_check_result": "unsat",
+      "content_hash": "7c5acb113f996434c4826802b500b33764a7a169219e6c3f3daa3d678dc1ab3a",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "8871bb08c2610bd75d526eab1009cf7e5a6a52a36cc7ea74b240590b7ba420e0",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 4,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 12,
+        "diagnostics": []
+      },
+      "proof_hash": "5d2f67f8dec3aa374ab4d486cb19ae6cfe925d56b6f371d4e592c5286c438c29",
+      "dependencies": [
+        "exists",
+        "len"
+      ],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "n >= 0 && len(arr) >= n",
+      "ensures": "result >= 0 && result <= n &&(result == n || exists(k, 0, n, arr[k] < threshold)) &&(result == 0 || exists(k, 0, n, arr[k] >= threshold))",
+      "forall_constraints": [],
+      "body_expr": "{ let count = 0; let i = 0; while i < n invariant: i >= 0 && i <= n && count >= 0 && count <= i &&(count == i || exists(k, 0, i, arr[k] < threshold)) &&(count == 0 || exists(k, 0, i, arr[k] >= threshold)) decreases: n - i { if arr[i] >= threshold { count = count + 1 } else { count = count }; i = i + 1; }; count }",
+      "body_summary": "{ let count = 0; let i = 0; while i < n invariant: i >= 0 && i <= n && count >= 0 && count <= i &&(count == i || exists(k, 0, i, arr[k] < threshold)) &&(count == 0 || exists(k, 0, i, arr[k] >= threshold)) decreases: n - i { if arr[i] >= threshold { count = count + 1 } else { count = count }; i = i + 1; }; count }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "array_access",
+      "logic_fragment_tags": [
+        "recursive_invariant",
+        "array_without_bounds"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "arr": "arr",
+        "n": "n",
+        "result": "result",
+        "threshold": "threshold"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "loop_invariant",
+        "binders": [
+          {
+            "mumei_name": "arr",
+            "lean_name": "arr",
+            "mumei_type": "[i64]",
+            "lean_type": "List Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "threshold",
+            "lean_name": "threshold",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0 && len(arr) >= n) -> (result >= 0 && result <= n &&(result == n || exists(k, 0, n, arr[k] < threshold)) &&(result == 0 || exists(k, 0, n, arr[k] >= threshold)))",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 218,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "array_bounds_bridge",
+          "contract_lowering",
+          "loop_invariant_recursion",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "array_bounds_bridge: Mumei requires explicit bounds checking, Lean 4 guarded List access requires bounds evidence."
+        ],
+        "proof_trace_hints": [
+          "preserve i < arr.length evidence before guarded List access"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_array_bounds_bridge",
+          "mumei_array_get_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "606a6792878880c1ccc905e00ace10a1cb401517df88401878141af1ba3167f8",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "fold_min_index",
+      "z3_check_result": "unsat",
+      "content_hash": "4ec77373c0e9ad16d42b44df833285fb96aa260fe5b10ed10a394d81f2ea6fae",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "54b841740f613377aba1aa6841d81ae4fee49a8cb26b0b748ac122d35eb396c0",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "c37fdc03bff98f6953025c3d0ac7feaf981a0d4161b48a6afa0bec1bf8eddccc",
+      "dependencies": [
+        "forall",
+        "len"
+      ],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "n >= 0 && len(arr) >= n",
+      "ensures": "(n == 0 => result == 0 - 1) &&(n > 0 => result >= 0 && result < n && forall(k, 0, n, arr[result] <= arr[k]) && forall(k, 0, result, arr[k] > arr[result]))",
+      "forall_constraints": [],
+      "body_expr": "{ if n == 0 { 0 - 1 } else { let min_idx = 0; let i = 1; while i < n invariant: i >= 1 && i <= n && min_idx >= 0 && min_idx < i && forall(k, 0, i, arr[min_idx] <= arr[k]) && forall(k, 0, min_idx, arr[k] > arr[min_idx]) decreases: n - i { if arr[i] < arr[min_idx] { min_idx = i } else { min_idx = min_idx }; i = i + 1; }; min_idx } }",
+      "body_summary": "{ if n == 0 { 0 - 1 } else { let min_idx = 0; let i = 1; while i < n invariant: i >= 1 && i <= n && min_idx >= 0 && min_idx < i && forall(k, 0, i, arr[min_idx] <= arr[k]) && forall(k, 0, min_idx, arr[k] > arr[min_idx]) decreases: n - i { if arr[i] < arr[min_idx] { min_idx = i } else { min_idx = min_idx }; i = i + 1; }; min_idx } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "quantifier_alternation",
+      "logic_fragment_tag": "quantifier_alternation",
+      "logic_fragment_tags": [
+        "recursive_invariant",
+        "array_without_bounds",
+        "trigger_sensitive_quantifier"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "arr": "arr",
+        "n": "n",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "loop_invariant",
+        "binders": [
+          {
+            "mumei_name": "arr",
+            "lean_name": "arr",
+            "mumei_type": "[i64]",
+            "lean_type": "List Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0 && len(arr) >= n) -> ((n == 0 => result == 0 - 1) &&(n > 0 => result >= 0 && result < n && forall(k, 0, n, arr[result] <= arr[k]) && forall(k, 0, result, arr[k] > arr[result])))",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 240,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "array_bounds_bridge",
+          "contract_lowering",
+          "loop_invariant_recursion",
+          "refinement_predicate_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "array_bounds_bridge: Mumei requires explicit bounds checking, Lean 4 guarded List access requires bounds evidence.",
+          "refinement_predicate_lowering: Quantifiers and refinement predicates are lowered to Lean dependent types."
+        ],
+        "proof_trace_hints": [
+          "preserve i < arr.length evidence before guarded List access",
+          "carry subtype predicate witnesses through quantifier lowering"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_array_bounds_bridge",
+          "mumei_array_get_bridge",
+          "mumei_subtype_predicate_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "1a01b4a737a326f95977d94500402f8bd7d17ada5571d08cc2d27837a97139d8",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "fold_max_index",
+      "z3_check_result": "unsat",
+      "content_hash": "44be00ed55ad10ec1757b789f8bc2ad2b77471144d2b01067e201e02bbb5a698",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "ef8e2394247802805f675cf8648321a50037f08d2c9f7ae07d37760ed1d8a292",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "63a66c0e96a26e4a88ffc8cc67438c59a92eb2b8e6ed59aa0be17500456f7192",
+      "dependencies": [
+        "forall",
+        "len"
+      ],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "n >= 0 && len(arr) >= n",
+      "ensures": "(n == 0 => result == 0 - 1) &&(n > 0 => result >= 0 && result < n && forall(k, 0, n, arr[result] >= arr[k]) && forall(k, 0, result, arr[k] < arr[result]))",
+      "forall_constraints": [],
+      "body_expr": "{ if n == 0 { 0 - 1 } else { let max_idx = 0; let i = 1; while i < n invariant: i >= 1 && i <= n && max_idx >= 0 && max_idx < i && forall(k, 0, i, arr[max_idx] >= arr[k]) && forall(k, 0, max_idx, arr[k] < arr[max_idx]) decreases: n - i { if arr[i] > arr[max_idx] { max_idx = i } else { max_idx = max_idx }; i = i + 1; }; max_idx } }",
+      "body_summary": "{ if n == 0 { 0 - 1 } else { let max_idx = 0; let i = 1; while i < n invariant: i >= 1 && i <= n && max_idx >= 0 && max_idx < i && forall(k, 0, i, arr[max_idx] >= arr[k]) && forall(k, 0, max_idx, arr[k] < arr[max_idx]) decreases: n - i { if arr[i] > arr[max_idx] { max_idx = i } else { max_idx = max_idx }; i = i + 1; }; max_idx } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "quantifier_alternation",
+      "logic_fragment_tag": "quantifier_alternation",
+      "logic_fragment_tags": [
+        "recursive_invariant",
+        "array_without_bounds",
+        "trigger_sensitive_quantifier"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "arr": "arr",
+        "n": "n",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "loop_invariant",
+        "binders": [
+          {
+            "mumei_name": "arr",
+            "lean_name": "arr",
+            "mumei_type": "[i64]",
+            "lean_type": "List Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0 && len(arr) >= n) -> ((n == 0 => result == 0 - 1) &&(n > 0 => result >= 0 && result < n && forall(k, 0, n, arr[result] >= arr[k]) && forall(k, 0, result, arr[k] < arr[result])))",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 264,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "array_bounds_bridge",
+          "contract_lowering",
+          "loop_invariant_recursion",
+          "refinement_predicate_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "array_bounds_bridge: Mumei requires explicit bounds checking, Lean 4 guarded List access requires bounds evidence.",
+          "refinement_predicate_lowering: Quantifiers and refinement predicates are lowered to Lean dependent types."
+        ],
+        "proof_trace_hints": [
+          "preserve i < arr.length evidence before guarded List access",
+          "carry subtype predicate witnesses through quantifier lowering"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_array_bounds_bridge",
+          "mumei_array_get_bridge",
+          "mumei_subtype_predicate_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "2452451902896abbca67cd2c86832f559d66e6ac2402ac3ee1d170f2ffc15073",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "fold_all_gte",
+      "z3_check_result": "unsat",
+      "content_hash": "19ac14eff3a39932aa27ae03c458f8c2d8440e84e9b7e6ac03639e708c6625a6",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "2b62b5ae9623c817d91783399117c34614128fb821d0d0e5e55da51b7242e928",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 4,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 12,
+        "diagnostics": []
+      },
+      "proof_hash": "aab4dd035bcc6f3de8f4d629cc914f0cc06ee7aeb3e9289fd6bc04292460951d",
+      "dependencies": [
+        "exists",
+        "forall",
+        "len"
+      ],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "n >= 0 && len(arr) >= n",
+      "ensures": "result >= 0 && result <= 1 &&(result == 1 => forall(k, 0, n, arr[k] >= threshold)) &&(result == 0 => exists(k, 0, n, arr[k] < threshold))",
+      "forall_constraints": [],
+      "body_expr": "{ let all = 1; let i = 0; while i < n invariant: i >= 0 && i <= n && all >= 0 && all <= 1 &&(all == 1 => forall(k, 0, i, arr[k] >= threshold)) &&(all == 0 => exists(k, 0, i, arr[k] < threshold)) decreases: n - i { if arr[i] >= threshold { all = all } else { all = 0 }; i = i + 1; }; all }",
+      "body_summary": "{ let all = 1; let i = 0; while i < n invariant: i >= 0 && i <= n && all >= 0 && all <= 1 &&(all == 1 => forall(k, 0, i, arr[k] >= threshold)) &&(all == 0 => exists(k, 0, i, arr[k] < threshold)) decreases: n - i { if arr[i] >= threshold { all = all } else { all = 0 }; i = i + 1; }; all }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "quantifier_alternation",
+      "logic_fragment_tag": "quantifier_alternation",
+      "logic_fragment_tags": [
+        "recursive_invariant",
+        "array_without_bounds",
+        "quantifier_alternation",
+        "trigger_sensitive_quantifier"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "arr": "arr",
+        "n": "n",
+        "result": "result",
+        "threshold": "threshold"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "loop_invariant",
+        "binders": [
+          {
+            "mumei_name": "arr",
+            "lean_name": "arr",
+            "mumei_type": "[i64]",
+            "lean_type": "List Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "threshold",
+            "lean_name": "threshold",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0 && len(arr) >= n) -> (result >= 0 && result <= 1 &&(result == 1 => forall(k, 0, n, arr[k] >= threshold)) &&(result == 0 => exists(k, 0, n, arr[k] < threshold)))",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 285,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "array_bounds_bridge",
+          "contract_lowering",
+          "loop_invariant_recursion",
+          "refinement_predicate_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "array_bounds_bridge: Mumei requires explicit bounds checking, Lean 4 guarded List access requires bounds evidence.",
+          "refinement_predicate_lowering: Quantifiers and refinement predicates are lowered to Lean dependent types."
+        ],
+        "proof_trace_hints": [
+          "preserve i < arr.length evidence before guarded List access",
+          "carry subtype predicate witnesses through quantifier lowering"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_array_bounds_bridge",
+          "mumei_array_get_bridge",
+          "mumei_subtype_predicate_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "a3fe98641bc57f7d20830cb46844ec7bfec4f0d7f4496a6787d4195a9a7bfd8b",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "fold_any_gte",
+      "z3_check_result": "unsat",
+      "content_hash": "bdb4b2c94c96018a1fcc338cab9fea6b0d4431a0bd4121cbaa61c00da777f44f",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "eded4e1bbf7ab58fe0bd18453e76335f02f7da9c82916e7c9657dc2f00b76e93",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 4,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 12,
+        "diagnostics": []
+      },
+      "proof_hash": "8e91abf910ff99a7a83e8944312aeff9295a31b8dcb002cadb310d74cb64bbbe",
+      "dependencies": [
+        "exists",
+        "forall",
+        "len"
+      ],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "n >= 0 && len(arr) >= n",
+      "ensures": "result >= 0 && result <= 1 &&(result == 1 => exists(k, 0, n, arr[k] >= threshold)) &&(result == 0 => forall(k, 0, n, arr[k] < threshold))",
+      "forall_constraints": [],
+      "body_expr": "{ let any = 0; let i = 0; while i < n invariant: i >= 0 && i <= n && any >= 0 && any <= 1 &&(any == 1 => exists(k, 0, i, arr[k] >= threshold)) &&(any == 0 => forall(k, 0, i, arr[k] < threshold)) decreases: n - i { if arr[i] >= threshold { any = 1 } else { any = any }; i = i + 1; }; any }",
+      "body_summary": "{ let any = 0; let i = 0; while i < n invariant: i >= 0 && i <= n && any >= 0 && any <= 1 &&(any == 1 => exists(k, 0, i, arr[k] >= threshold)) &&(any == 0 => forall(k, 0, i, arr[k] < threshold)) decreases: n - i { if arr[i] >= threshold { any = 1 } else { any = any }; i = i + 1; }; any }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "quantifier_alternation",
+      "logic_fragment_tag": "quantifier_alternation",
+      "logic_fragment_tags": [
+        "recursive_invariant",
+        "array_without_bounds",
+        "quantifier_alternation",
+        "trigger_sensitive_quantifier"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "arr": "arr",
+        "n": "n",
+        "result": "result",
+        "threshold": "threshold"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "loop_invariant",
+        "binders": [
+          {
+            "mumei_name": "arr",
+            "lean_name": "arr",
+            "mumei_type": "[i64]",
+            "lean_type": "List Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "threshold",
+            "lean_name": "threshold",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0 && len(arr) >= n) -> (result >= 0 && result <= 1 &&(result == 1 => exists(k, 0, n, arr[k] >= threshold)) &&(result == 0 => forall(k, 0, n, arr[k] < threshold)))",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 304,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "array_bounds_bridge",
+          "contract_lowering",
+          "loop_invariant_recursion",
+          "refinement_predicate_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "array_bounds_bridge: Mumei requires explicit bounds checking, Lean 4 guarded List access requires bounds evidence.",
+          "refinement_predicate_lowering: Quantifiers and refinement predicates are lowered to Lean dependent types."
+        ],
+        "proof_trace_hints": [
+          "preserve i < arr.length evidence before guarded List access",
+          "carry subtype predicate witnesses through quantifier lowering"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_array_bounds_bridge",
+          "mumei_array_get_bridge",
+          "mumei_subtype_predicate_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "72951861a14802765a577f716aa13db6e3451549870e46ed40d8c046eabdb2db",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "insertion_sort",
+      "z3_check_result": "unsat",
+      "content_hash": "eabe033ee2973dec9a5136b3dda120c9ef8183ef8fcd3f0de27d640fc0a7b461",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "08d082afd23a18cb53bbd12d1b247194a9a155dc2eb0856dbe0e1c681195d682",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "494926b13fa161f50305f0fd49a27e6d013d86a040883ba44cc46247bb413e4d",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "n >= 0",
+      "ensures": "result == n",
+      "forall_constraints": [],
+      "body_expr": "{ if n <= 1 { n } else { let i = 1; while i < n invariant: i >= 1 && i <= n decreases: n - i { let j = i; while j > 0 invariant: j >= 0 && j <= i decreases: j { j = j - 1; }; i = i + 1; }; n } }",
+      "body_summary": "{ if n <= 1 { n } else { let i = 1; while i < n invariant: i >= 1 && i <= n decreases: n - i { let j = i; while j > 0 invariant: j >= 0 && j <= i decreases: j { j = j - 1; }; i = i + 1; }; n } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "temporal_state",
+      "logic_fragment_tags": [
+        "recursive_invariant"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "n": "n",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "loop_invariant",
+        "binders": [
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0) -> (result == n)",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 337,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "loop_invariant_recursion",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "a5c2ca530fda25782c2127476216274ee982aeee97793cbf8a808fe436948de8",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "merge_sort",
+      "z3_check_result": "unsat",
+      "content_hash": "30adef4aaecec4cec7fdc56d73d97b659619873ab67dd6ecb78315c0b751afb4",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "08d082afd23a18cb53bbd12d1b247194a9a155dc2eb0856dbe0e1c681195d682",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "a456476b3d6357c682efbe93766b1cbb5913b39f4753716866e702f11c30b726",
+      "dependencies": [
+        "merge_sort"
+      ],
+      "dependency_hashes": {
+        "atom:merge_sort": "8ed85fff88958cb065b9f53b7c6a02e28bddef0a4ece1256580fc57dd16d794f"
+      },
+      "effects": [],
+      "requires": "n >= 0",
+      "ensures": "result == n",
+      "forall_constraints": [],
+      "body_expr": "{ if n <= 1 { n } else { let mid = n / 2; let left = merge_sort(mid); let right = merge_sort(n - mid); left + right } }",
+      "body_summary": "{ if n <= 1 { n } else { let mid = n / 2; let left = merge_sort(mid); let right = merge_sort(n - mid); left + right } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "temporal_state",
+      "logic_fragment_tags": [
+        "recursive_invariant"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "n": "n",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "loop_invariant",
+        "binders": [
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0) -> (result == n)",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 373,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "loop_invariant_recursion",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "deb7aadba1700b89d9728f42cbcfe7471447d4a83f5960db7d475b9502cb070d",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "verified_insertion_sort",
+      "z3_check_result": "unsat",
+      "content_hash": "66815ea994e34b4c878a1d348e84d852a2d2aa9eb429e5061e60b94c76f0f6db",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "82bc37915264487be5e2912a1fa3a6fe39d12e8851293b61e58564ec3714e659",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "69c5afffdf313b348b2a1bcb12dbe59b5c0465f78c73ad249a1bf0745e7258a6",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "n >= 0 && true",
+      "ensures": "result == n",
+      "forall_constraints": [
+        {
+          "q_type": "forall",
+          "var": "i",
+          "start": "0",
+          "end": "n",
+          "condition": "arr[i] >= 0"
+        }
+      ],
+      "body_expr": "{ if n <= 1 { n } else { let i = 1; while i < n invariant: i >= 1 && i <= n decreases: n - i { let key = arr[i]; let j = i; while j > 0 invariant: j >= 0 && j <= i decreases: j { if arr[j - 1] > key { arr[j] = arr[j - 1]; j = j - 1 } else { j = 0 } }; arr[j] = key; i = i + 1 }; n } }",
+      "body_summary": "{ if n <= 1 { n } else { let i = 1; while i < n invariant: i >= 1 && i <= n decreases: n - i { let key = arr[i]; let j = i; while j > 0 invariant: j >= 0 && j <= i decreases: j { if arr[j - 1] > key { arr[j] = arr[j - 1]; j = j - 1 } else { j = 0 } }; arr[j] = key; i = i + 1 }; n } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "quantifier_alternation",
+      "logic_fragment_tags": [
+        "recursive_invariant",
+        "trigger_sensitive_quantifier"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "arr": "arr",
+        "n": "n",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "loop_invariant",
+        "binders": [
+          {
+            "mumei_name": "arr",
+            "lean_name": "arr",
+            "mumei_type": "[i64]",
+            "lean_type": "List Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0 && true) -> (result == n)",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 413,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "loop_invariant_recursion",
+          "refinement_predicate_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "refinement_predicate_lowering: Quantifiers and refinement predicates are lowered to Lean dependent types."
+        ],
+        "proof_trace_hints": [
+          "carry subtype predicate witnesses through quantifier lowering"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_subtype_predicate_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "bac6c4f9c9ceeed5b32d4a9501bcad990bbc0c3299f94dcf61782b425ca0187c",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "verified_insertion_sort_identity",
+      "z3_check_result": "unsat",
+      "content_hash": "7b67bf34825cfaadbdefd9a748723bb81d9fdfdf73bbb8489d684326d9fe5894",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "4ce4cbabe34f99d493f7d2f1e868c7b311f67bc4e3497cc5a1de64258b73d2f2",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "6532b1e95689f4143c798b44a010e412508368f657f1840a3cb3cb32b3fd1831",
+      "dependencies": [
+        "forall"
+      ],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "n >= 0 && true",
+      "ensures": "result == n && forall(i, 0, result - 1, arr[i] <= arr[i + 1])",
+      "forall_constraints": [
+        {
+          "q_type": "forall",
+          "var": "i",
+          "start": "0",
+          "end": "n - 1",
+          "condition": "arr[i] <= arr[i + 1]"
+        }
+      ],
+      "body_expr": "n",
+      "body_summary": "n",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "quantifier_alternation",
+      "logic_fragment_tags": [
+        "trigger_sensitive_quantifier"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "arr": "arr",
+        "n": "n",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "arr",
+            "lean_name": "arr",
+            "mumei_type": "[i64]",
+            "lean_type": "List Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0 && true) -> (result == n && forall(i, 0, result - 1, arr[i] <= arr[i + 1]))",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 449,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "refinement_predicate_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "refinement_predicate_lowering: Quantifiers and refinement predicates are lowered to Lean dependent types."
+        ],
+        "proof_trace_hints": [
+          "carry subtype predicate witnesses through quantifier lowering"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_subtype_predicate_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "b9ac538f302f559f5f8940b151c09f47242b065abbd11cb29de459386ae8e152",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "verified_merge_sort",
+      "z3_check_result": "unsat",
+      "content_hash": "a05b907d3eac56eb5e6cd2aac3ddbceb2347e2b9e759db890505d1f06f513040",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "08d082afd23a18cb53bbd12d1b247194a9a155dc2eb0856dbe0e1c681195d682",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "9631050376b8ed47083ab1ac72b9f0dc9b1d18360ada0e8f37aa1f3fd945f291",
+      "dependencies": [
+        "verified_merge_sort"
+      ],
+      "dependency_hashes": {
+        "atom:verified_merge_sort": "373f29406ee7120a5f407ea9260f726f2ef825c500a3763e7ab3a16712db2c3b"
+      },
+      "effects": [],
+      "requires": "n >= 0",
+      "ensures": "result == n",
+      "forall_constraints": [],
+      "body_expr": "{ if n <= 1 { n } else { let mid = n / 2; let left = verified_merge_sort(mid); let right = verified_merge_sort(n - mid); left + right } }",
+      "body_summary": "{ if n <= 1 { n } else { let mid = n / 2; let left = verified_merge_sort(mid); let right = verified_merge_sort(n - mid); left + right } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "n": "n",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0) -> (result == n)",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 491,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "a9c54841203f0ac3f13ba54cda8c85943acb27b7de5279f66eb12cb9f7188041",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "verified_merge_sort_identity",
+      "z3_check_result": "unsat",
+      "content_hash": "cbe71a5d81a9d8a9979e040b67815d6070b8ee98ce5f4ce488ccc8347b588d76",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "4ce4cbabe34f99d493f7d2f1e868c7b311f67bc4e3497cc5a1de64258b73d2f2",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "74b7a827f24b9ff48cdf6b0584c46a8269b35fe59877dda2e2802b8da4941a76",
+      "dependencies": [
+        "forall"
+      ],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "n >= 0 && true",
+      "ensures": "result == n && forall(i, 0, result - 1, arr[i] <= arr[i + 1])",
+      "forall_constraints": [
+        {
+          "q_type": "forall",
+          "var": "i",
+          "start": "0",
+          "end": "n - 1",
+          "condition": "arr[i] <= arr[i + 1]"
+        }
+      ],
+      "body_expr": "n",
+      "body_summary": "n",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "quantifier_alternation",
+      "logic_fragment_tags": [
+        "trigger_sensitive_quantifier"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "arr": "arr",
+        "n": "n",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "arr",
+            "lean_name": "arr",
+            "mumei_type": "[i64]",
+            "lean_type": "List Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0 && true) -> (result == n && forall(i, 0, result - 1, arr[i] <= arr[i + 1]))",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 508,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "refinement_predicate_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "refinement_predicate_lowering: Quantifiers and refinement predicates are lowered to Lean dependent types."
+        ],
+        "proof_trace_hints": [
+          "carry subtype predicate witnesses through quantifier lowering"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_subtype_predicate_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "46a3ff8a3bc9580cfc8883d24a51bc05ed1d38407d5faef0543700f244a48ec3",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "binary_search",
+      "z3_check_result": "unsat",
+      "content_hash": "c13bac21e7909b73ab125926e6039cd87600127437042b244f3543fe65c72725",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "5769e514f988e45858d760244b51bfe79a565fbe6ec16cf2e712926265a81a83",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "82364f77ae99bef6ef84c657e6e1442e989362ae195a0a1e151ff1a44d8094cd",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "n >= 0",
+      "ensures": "result >= 0 - 1 && result < n",
+      "forall_constraints": [],
+      "body_expr": "{ let low = 0; let high = n; while low < high invariant: low >= 0 && high <= n && low <= high decreases: high - low { let mid = low +(high - low) / 2; low = mid + 1; }; 0 - 1 }",
+      "body_summary": "{ let low = 0; let high = n; while low < high invariant: low >= 0 && high <= n && low <= high decreases: high - low { let mid = low +(high - low) / 2; low = mid + 1; }; 0 - 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "temporal_state",
+      "logic_fragment_tags": [
+        "recursive_invariant"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "n": "n",
+        "result": "result",
+        "target": "target"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "loop_invariant",
+        "binders": [
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "target",
+            "lean_name": "target",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0) -> (result >= 0 - 1 && result < n)",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 519,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "loop_invariant_recursion",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "51fd33cd90cfdfc17067f4ba62fb357022daf7dbc3c14828afff1772d57cda38",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "binary_search_sorted",
+      "z3_check_result": "unsat",
+      "content_hash": "070167c23fcb8d8e8c9654bb0fe265916bcdbfa171bfd046886383f1347404d1",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/list.mm"
+        },
+        "traceability_hash": "338d2014f5f498e67aaaab849511d68ac08fbc763071af70cf71ab102e84366b",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "c981d5953cbc0d44343eb0bcbe97caf54201a5abd455a236912f0cb25da5799f",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "n >= 0 && true",
+      "ensures": "result >= 0 - 1 && result < n",
+      "forall_constraints": [
+        {
+          "q_type": "forall",
+          "var": "i",
+          "start": "0",
+          "end": "n - 1",
+          "condition": "arr[i] <= arr[i + 1]"
+        }
+      ],
+      "body_expr": "{ let low = 0; let high = n; while low < high invariant: low >= 0 && high <= n && low <= high decreases: high - low { let mid = low +(high - low) / 2; low = mid + 1; }; 0 - 1 }",
+      "body_summary": "{ let low = 0; let high = n; while low < high invariant: low >= 0 && high <= n && low <= high decreases: high - low { let mid = low +(high - low) / 2; low = mid + 1; }; 0 - 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "quantifier_alternation",
+      "logic_fragment_tags": [
+        "recursive_invariant",
+        "trigger_sensitive_quantifier"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "arr": "arr",
+        "n": "n",
+        "result": "result",
+        "target": "target"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "loop_invariant",
+        "binders": [
+          {
+            "mumei_name": "arr",
+            "lean_name": "arr",
+            "mumei_type": "[i64]",
+            "lean_type": "List Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "target",
+            "lean_name": "target",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0 && true) -> (result >= 0 - 1 && result < n)",
+        "provenance_span": {
+          "file": "std/list.mm",
+          "line": 538,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "loop_invariant_recursion",
+          "refinement_predicate_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "refinement_predicate_lowering: Quantifiers and refinement predicates are lowered to Lean dependent types."
+        ],
+        "proof_trace_hints": [
+          "carry subtype predicate witnesses through quantifier lowering"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_subtype_predicate_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "1ee05555bfbdeecc0c636d8a55eb44cbe77c055fac6ae81ab2810ceb4eef1f6e",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    }
+  ],
+  "certificate_hash": "f3d4b3c232ad8850ad0517890aa3d67c1f2e10675fb1ec4a099b565ee6fcbf16",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

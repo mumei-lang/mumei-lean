@@ -1,0 +1,222 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:40Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/math/safe_div.mm",
+  "atoms": [
+    {
+      "name": "safe_div",
+      "z3_check_result": "unsat",
+      "content_hash": "81b6e2fbaaea7bf1583ccf75ae4c179fc784768963e67a76ae6ab1b2362058ce",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/safe_div.mm"
+        },
+        "traceability_hash": "1c06f5fa053c36cb95f4a4588f59c73b3ec5517a654aa26e6136e66017ebbad4",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 3,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 6,
+        "diagnostics": [
+          "ensures clause 3 implies clause 2 under requires"
+        ]
+      },
+      "proof_hash": "e33c8dff40f446a7120aaf0351ee85ba12847c7b919d6a1ce0097a6fa0be8895",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "a >= 0 && b > 0",
+      "ensures": "result >= 0 && result <= a && result * b <= a",
+      "forall_constraints": [],
+      "body_expr": "{ a / b }",
+      "body_summary": "{ a / b }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "nonlinear_arithmetic",
+      "logic_fragment_tags": [
+        "nonlinear_arithmetic"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "a": "a",
+        "b": "b",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "a",
+            "lean_name": "a",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "b",
+            "lean_name": "b",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(a >= 0 && b > 0) -> (result >= 0 && result <= a && result * b <= a)",
+        "provenance_span": {
+          "file": "std/math/safe_div.mm",
+          "line": 7,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "integer_overflow_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior."
+        ],
+        "proof_trace_hints": [
+          "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_i64_overflow_bridge",
+          "mumei_i64_add_overflow_bridge",
+          "mumei_div_by_zero_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "ade50b8f6f10184be40c28033b516a35c04783342860c56282d24dcc0eb8b343",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:40Z"
+      }
+    },
+    {
+      "name": "safe_mod",
+      "z3_check_result": "unsat",
+      "content_hash": "eae274047c7caed5762153ce41d3c789a62a0bcb0374b071a4df5b7a838e2906",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/safe_div.mm"
+        },
+        "traceability_hash": "381af7bef909620f56cd1ebca4eb70277885325e469d74639b8021e35e7a0223",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "56f5d00bdca98ffc2e8c0a339ae33e3c7aa18d9acd5273b42cc3225b91a084de",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "a >= 0 && b > 0",
+      "ensures": "result >= 0 && result < b",
+      "forall_constraints": [],
+      "body_expr": "{ a -(a / b) * b }",
+      "body_summary": "{ a -(a / b) * b }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "nonlinear_arithmetic",
+      "logic_fragment_tags": [
+        "nonlinear_arithmetic"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "a": "a",
+        "b": "b",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "a",
+            "lean_name": "a",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "b",
+            "lean_name": "b",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(a >= 0 && b > 0) -> (result >= 0 && result < b)",
+        "provenance_span": {
+          "file": "std/math/safe_div.mm",
+          "line": 15,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "integer_overflow_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior."
+        ],
+        "proof_trace_hints": [
+          "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_i64_overflow_bridge",
+          "mumei_i64_add_overflow_bridge",
+          "mumei_div_by_zero_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "5e2963edb829cd006eae0e6c369a74fcfb2c1ac8352f5e96f98e991d45f61d27",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:40Z"
+      }
+    }
+  ],
+  "certificate_hash": "841dcefccbbb3f78dde3f8419f288f5aa2ced812a1403d9abafdf44e2a627b53",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

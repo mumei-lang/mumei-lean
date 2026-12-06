@@ -1,0 +1,281 @@
+{
+  "version": "1.0",
+  "bundle_schema_version": 2,
+  "timestamp": "2026-12-06T09:05:50Z",
+  "file": "std/algebra/finite_field.mm",
+  "mumei_version": "0.7.3",
+  "summary": {
+    "total_atoms": 3,
+    "candidate_count": 3,
+    "by_reason": {
+      "nonlinear_arithmetic": 1,
+      "z3_unknown": 2
+    },
+    "by_logic_fragment": {
+      "finite_field": 3,
+      "nonlinear_arithmetic": 1
+    },
+    "by_z3_result_class": {
+      "unknown": 3
+    },
+    "by_encoding": {
+      "int": 3
+    }
+  },
+  "candidates": [
+    {
+      "name": "ff_zero_eq_zero",
+      "z3_check_result": "unknown",
+      "z3_result_class": "unknown",
+      "status": "unknown",
+      "content_hash": "0e35c0c0e989b9dcbcadc98cb1448ae9513bcaf09db4fd0522bd576a8805b952",
+      "proof_hash": "8dad6224dc6c8bea641ab092db5f644b3fe2ddb46f9d2e4bf3543590f7ea89e5",
+      "dependencies": [
+        "ff_eq",
+        "ff_zero"
+      ],
+      "effects": [],
+      "requires": "p > 0",
+      "ensures": "ff_eq(result, 0, p)",
+      "body_expr": "{ ff_zero(p) }",
+      "body_summary": "{ ff_zero(p) }",
+      "encoding": "int",
+      "escalation_reason": "z3_unknown",
+      "logic_fragment_tag": "finite_field",
+      "logic_fragment_tags": [
+        "finite_field"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "p": "p",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "p",
+            "lean_name": "p",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(p > 0) -> (ff_eq(result, 0, p))",
+        "provenance_span": {
+          "file": "std/algebra/finite_field.mm",
+          "line": 6,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "finite_field_lowering",
+          "mathlib4_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers."
+        ],
+        "proof_trace_hints": [
+          "try finite-field equality helpers before falling back to manual proof"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_finite_field_bridge"
+        ]
+      },
+      "obligation_kind": "postcondition"
+    },
+    {
+      "name": "ff_mul_add_distributive",
+      "z3_check_result": "unknown",
+      "z3_result_class": "unknown",
+      "status": "unknown",
+      "content_hash": "8ad52d7d5ea7f6ba24c53f09ae0aa32004510416a4e7c161ad3aaeb7d81f904b",
+      "proof_hash": "615d1a5ca314267175d41944d78cbc81f740e13075faffd0d4adff9184685270",
+      "dependencies": [
+        "ff_add",
+        "ff_eq",
+        "ff_mul"
+      ],
+      "effects": [],
+      "requires": "p > 0",
+      "ensures": "ff_eq(result, ff_add(ff_mul(a, b, p), ff_mul(a, c, p), p), p)",
+      "body_expr": "{ ff_mul(a, ff_add(b, c, p), p) }",
+      "body_summary": "{ ff_mul(a, ff_add(b, c, p), p) }",
+      "encoding": "int",
+      "escalation_reason": "z3_unknown",
+      "logic_fragment_tag": "finite_field",
+      "logic_fragment_tags": [
+        "finite_field"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "a": "a",
+        "b": "b",
+        "c": "c",
+        "p": "p",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "a",
+            "lean_name": "a",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "b",
+            "lean_name": "b",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "c",
+            "lean_name": "c",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "p",
+            "lean_name": "p",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(p > 0) -> (ff_eq(result, ff_add(ff_mul(a, b, p), ff_mul(a, c, p), p), p))",
+        "provenance_span": {
+          "file": "std/algebra/finite_field.mm",
+          "line": 17,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "finite_field_lowering",
+          "mathlib4_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers."
+        ],
+        "proof_trace_hints": [
+          "try finite-field equality helpers before falling back to manual proof"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_finite_field_bridge"
+        ]
+      },
+      "obligation_kind": "postcondition"
+    },
+    {
+      "name": "ff_pow_square_expands",
+      "z3_check_result": "unknown",
+      "z3_result_class": "unknown",
+      "status": "unknown",
+      "content_hash": "6728bf55348ade045105610154efa21839d379525107b11fa17b7977276b3b83",
+      "proof_hash": "f5ee24d389fd602edd9bef7c20ac55be92d7b2c8bedea7ff38c1e7da08890a4f",
+      "dependencies": [
+        "ff_eq",
+        "ff_mul",
+        "ff_pow"
+      ],
+      "effects": [],
+      "requires": "p > 0",
+      "ensures": "ff_eq(result, ff_mul(a, a, p), p)",
+      "body_expr": "{ ff_pow(a, 2, p) }",
+      "body_summary": "{ ff_pow(a, 2, p) }",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "nonlinear_arithmetic",
+      "logic_fragment_tags": [
+        "nonlinear_arithmetic",
+        "finite_field"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "a": "a",
+        "p": "p",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "a",
+            "lean_name": "a",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "p",
+            "lean_name": "p",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(p > 0) -> (ff_eq(result, ff_mul(a, a, p), p))",
+        "provenance_span": {
+          "file": "std/algebra/finite_field.mm",
+          "line": 29,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "finite_field_lowering",
+          "integer_overflow_bridge",
+          "mathlib4_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior.",
+          "finite_field_lowering: GF(p)-style helpers are lowered through MumeiLean.Algebra helpers."
+        ],
+        "proof_trace_hints": [
+          "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas",
+          "try finite-field equality helpers before falling back to manual proof"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_i64_overflow_bridge",
+          "mumei_i64_add_overflow_bridge",
+          "mumei_div_by_zero_bridge",
+          "mumei_finite_field_bridge"
+        ]
+      },
+      "obligation_kind": "postcondition"
+    }
+  ]
+}

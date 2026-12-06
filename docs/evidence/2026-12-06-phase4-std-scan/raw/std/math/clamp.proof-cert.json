@@ -1,0 +1,396 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:28Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/math/clamp.mm",
+  "atoms": [
+    {
+      "name": "clamp_i64",
+      "z3_check_result": "unsat",
+      "content_hash": "240037c2576573fb73b560749ffa7cbba04526cef0f6c30d6990a0917118844a",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/clamp.mm"
+        },
+        "traceability_hash": "2fc09ac89baf545b164dc9753550b801c23e31a196839eb0737473c16af14913",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "15211e812973f0354b3be6fda6f13e621f53bf21bb0ba07e9fb244e321d3c316",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "min_val <= max_val",
+      "ensures": "result >= min_val && result <= max_val",
+      "forall_constraints": [],
+      "body_expr": "{ if val < min_val { min_val } else { if val > max_val { max_val } else { val } } }",
+      "body_summary": "{ if val < min_val { min_val } else { if val > max_val { max_val } else { val } } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "max_val": "max_val",
+        "min_val": "min_val",
+        "result": "result",
+        "val": "val"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "val",
+            "lean_name": "val",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "min_val",
+            "lean_name": "min_val",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "max_val",
+            "lean_name": "max_val",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(min_val <= max_val) -> (result >= min_val && result <= max_val)",
+        "provenance_span": {
+          "file": "std/math/clamp.mm",
+          "line": 6,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "43417b3416448c87941463a728f7abc1dfe47b318976a6e8738a77e3c3797b9a",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "clamp_nonneg",
+      "z3_check_result": "unsat",
+      "content_hash": "554ed27aa2a3348c5c1980741445262fa9c1282e79aef7f9bd0fafb7809b2503",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/clamp.mm"
+        },
+        "traceability_hash": "b3ae818d32583b8e8c69496ebb35d52ce71c9215402aefe102f073066453b13d",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "276d168f673fa8848d547e60e72e1573edb262bb272d6bbb9ae1c4ed8f56b334",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "max_val >= 0",
+      "ensures": "result >= 0 && result <= max_val",
+      "forall_constraints": [],
+      "body_expr": "{ if val < 0 { 0 } else { if val > max_val { max_val } else { val } } }",
+      "body_summary": "{ if val < 0 { 0 } else { if val > max_val { max_val } else { val } } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "max_val": "max_val",
+        "result": "result",
+        "val": "val"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "val",
+            "lean_name": "val",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "max_val",
+            "lean_name": "max_val",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(max_val >= 0) -> (result >= 0 && result <= max_val)",
+        "provenance_span": {
+          "file": "std/math/clamp.mm",
+          "line": 13,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "2c61cc49d688d43f87da19518366696d7f733a46cb95d56d0840166d8be78f07",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "clamp_symmetric",
+      "z3_check_result": "unsat",
+      "content_hash": "91a3cd943d913dc30f8172945e9c8e2f9d713cd12e63e141e323803a1fae9375",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/clamp.mm"
+        },
+        "traceability_hash": "698fcebcdb2d52140b664fd2ac9105ec76686bb5e8e9c586ab06f851387b6671",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "a86529ea992a09959855c17681071412d4383ccaf6c31a2c7a4e92c42cb8022e",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "bound >= 0",
+      "ensures": "result >= 0 - bound && result <= bound",
+      "forall_constraints": [],
+      "body_expr": "{ if val < 0 - bound { 0 - bound } else { if val > bound { bound } else { val } } }",
+      "body_summary": "{ if val < 0 - bound { 0 - bound } else { if val > bound { bound } else { val } } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "bound": "bound",
+        "result": "result",
+        "val": "val"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "val",
+            "lean_name": "val",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "bound",
+            "lean_name": "bound",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(bound >= 0) -> (result >= 0 - bound && result <= bound)",
+        "provenance_span": {
+          "file": "std/math/clamp.mm",
+          "line": 20,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "abc70018e711be7fef45e5525e078396d9a9eb6d174b431dc6497d4fa5e04410",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    },
+    {
+      "name": "clamp_saturating",
+      "z3_check_result": "unsat",
+      "content_hash": "9a77eda3dd55e7e1713ffa601328444c3a64c6222a994876da9508f96981047d",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/clamp.mm"
+        },
+        "traceability_hash": "ae7e36c6af6713d694c31885f3bffbb2bb01ca1099bf13ee2e0218023b2bf7e6",
+        "traceability_coverage": 0.25,
+        "checked_requires": true,
+        "checked_ensures": 0,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "f79c9f586c7740a87eb5d18aba53c7f9283b97fad8cda428e52c90a2280d315c",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "true",
+      "ensures": "true",
+      "forall_constraints": [],
+      "body_expr": "{ if min_val > max_val { min_val } else { if val < min_val { min_val } else { if val > max_val { max_val } else { val } } } }",
+      "body_summary": "{ if min_val > max_val { min_val } else { if val < min_val { min_val } else { if val > max_val { max_val } else { val } } } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "max_val": "max_val",
+        "min_val": "min_val",
+        "result": "result",
+        "val": "val"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "val",
+            "lean_name": "val",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "min_val",
+            "lean_name": "min_val",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "max_val",
+            "lean_name": "max_val",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(true) -> (true)",
+        "provenance_span": {
+          "file": "std/math/clamp.mm",
+          "line": 27,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "6295d4f0c4548b8ff1ee294900a6a5ba6e653c2b0bdf0d73351d874ace0c27d3",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:28Z"
+      }
+    }
+  ],
+  "certificate_hash": "b81df07257b56ea4def4f7dbc2d02c7f444e96d8fa4067b6ffbc214adc24b525",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

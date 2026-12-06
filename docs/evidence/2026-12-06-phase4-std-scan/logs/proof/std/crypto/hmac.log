@@ -1,0 +1,74 @@
+🗡️  Mumei verify: verifying 'std/crypto/hmac.mm'...
+  [metrics] atom 'hmac_sha256' verification phases:
+    Phase 0-units: unit consistency: 0.001ms
+    Phase 0-nominal: nominal struct types: 0.022ms
+    Phase 0a: spec validation: 17.125ms
+    Phase 1a: resource hierarchy: 0.001ms
+    Phase 1f: effect containment: 0.024ms
+    Phase 1f-1: replayability: 0.009ms
+    Phase 1b: BMC resource safety: 0.001ms
+    Phase 1c: async recursion depth: 0.001ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.038ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.007ms
+    Phase 1h: MIR move analysis: 0.399ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.004ms
+    Phase 4: body evaluation: 1.130ms
+    Phase 5: ensures verification: 0.141ms
+    Phase 6: final Z3 check: 0.062ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 6, z3_check: 0.062ms
+    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc
+  ⚖️  'hmac_sha256': verified ✅
+  [metrics] atom 'hmac_key_is_valid' verification phases:
+    Phase 0-units: unit consistency: 0.001ms
+    Phase 0-nominal: nominal struct types: 0.008ms
+    Phase 0a: spec validation: 7.111ms
+    Phase 1a: resource hierarchy: 0.001ms
+    Phase 1f: effect containment: 0.014ms
+    Phase 1f-1: replayability: 0.008ms
+    Phase 1b: BMC resource safety: 0.001ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.019ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.007ms
+    Phase 1h: MIR move analysis: 0.214ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.003ms
+    Phase 4: body evaluation: 0.004ms
+    Phase 5: ensures verification: 0.257ms
+    Phase 6: final Z3 check: 0.065ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 4, z3_check: 0.065ms
+    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc
+  ⚖️  'hmac_key_is_valid': verified ✅
+  [metrics] atom 'hmac_sha256_deterministic' verification phases:
+    Phase 0-units: unit consistency: 0.001ms
+    Phase 0-nominal: nominal struct types: 0.029ms
+    Phase 0a: spec validation: 10.837ms
+    Phase 1a: resource hierarchy: 0.000ms
+    Phase 1f: effect containment: 0.020ms
+    Phase 1f-1: replayability: 0.007ms
+    Phase 1b: BMC resource safety: 0.002ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.080ms
+    Phase 1g: effect params: 0.001ms
+    Phase 1h-2: structured concurrency ownership: 0.011ms
+    Phase 1h: MIR move analysis: 0.413ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.003ms
+    Phase 4: body evaluation: 2.040ms
+    Phase 5: ensures verification: 0.209ms
+    Phase 6: final Z3 check: 0.056ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 20, z3_check: 0.056ms
+    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc
+  ⚖️  'hmac_sha256_deterministic': verified ✅
+  🔗 Cross-spec report written to: ./cross_spec.json
+  📜 Proof certificate written to: /home/ubuntu/phase4_std_measurement/raw/std/crypto/hmac.proof-cert.json
+
+✅ Verification passed: 3 item(s) verified, 0 Lean escalation candidate(s)

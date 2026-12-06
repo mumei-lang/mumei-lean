@@ -1,0 +1,513 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:27Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/http_server.mm",
+  "atoms": [
+    {
+      "name": "bind_server",
+      "z3_check_result": "unsat",
+      "content_hash": "377699f6839ceb4723cf54fc66eede04f53166e914556f05cb3d661cc2e81835",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/http_server.mm"
+        },
+        "traceability_hash": "be4ff4d444b0e9f4065ce97da0801aa68db6112fb40aa2e1056fbe99b738c99a",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 2,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "d116f3b1e301c8d5622d3f7d6d50d6cdb30194c9938ac93178f80ccded7bafd0",
+      "dependencies": [
+        "bind",
+        "contains",
+        "http_server_bind",
+        "not_contains",
+        "server_bound"
+      ],
+      "dependency_hashes": {
+        "atom:http_server_bind": "39e6c83e071e9bc586e1c279fc67d7ab4f010ad7f7c26f0686cfe99ae4100b8b",
+        "effect:HttpServer": "25e18f1b7d959d681d87e93c93607d5d7484970cb911b7acba8819bb0e7cf9cb",
+        "type:RequestHandle": "27bf7f3db01f7173b53b0cf9d08aee3f772183721047d817652ad64c08caa0db",
+        "type:ServerHandle": "b6e2a734ed742229ddb07fa04defd70241fda6ad8f49a5f4b3f557d2605a7ff0"
+      },
+      "effects": [
+        "HttpServer"
+      ],
+      "requires": "contains(addr, \":\") && not_contains(addr, \"\\n\") && not_contains(addr, \"\\\\r\")",
+      "ensures": "result >= 0 &&(result == 0 || server_bound(result))",
+      "forall_constraints": [],
+      "body_expr": "{ perform HttpServer.bind(addr); http_server_bind(addr) }",
+      "body_summary": "{ perform HttpServer.bind(addr); http_server_bind(addr) }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "addr": "addr",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "addr",
+            "lean_name": "addr",
+            "mumei_type": "Str",
+            "lean_type": "String",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(contains(addr, \":\") && not_contains(addr, \"\\n\") && not_contains(addr, \"\\\\r\")) -> (result >= 0 &&(result == 0 || server_bound(result)))",
+        "provenance_span": {
+          "file": "std/http_server.mm",
+          "line": 67,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "effect_state_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [
+        {
+          "symbol_name": "server_bound",
+          "source": "uninterpreted_function",
+          "location": null
+        },
+        {
+          "symbol_name": "HttpServer",
+          "source": "uninterpreted_function",
+          "location": null
+        },
+        {
+          "symbol_name": "http_server_bind",
+          "source": "trusted_atom",
+          "location": {
+            "file": "std/http_server.mm",
+            "line": 36,
+            "col": 5,
+            "len": 2
+          }
+        }
+      ],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "db475dfe69659091e3ba26aed4812a76ba839a204bf018e9b2164d48846955ec",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:27Z"
+      }
+    },
+    {
+      "name": "listen_server",
+      "z3_check_result": "unsat",
+      "content_hash": "bcfd3c4ad99708de7ba6283e1caab6705e718b62c2204ca3cd862fdc2ae3974e",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/http_server.mm"
+        },
+        "traceability_hash": "b7e6fa86492ed7ab66ee97963931f1f4b1803221fc7b3d97ad03de88affe3da5",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 3,
+        "checked_refinements": 2,
+        "ensures_implication_checks": 6,
+        "diagnostics": []
+      },
+      "proof_hash": "3a1689615a74df89c3a032def41029d806db66cf6c611a6946efea8adead3c33",
+      "dependencies": [
+        "http_server_listen",
+        "listen",
+        "server_bound",
+        "server_listening"
+      ],
+      "dependency_hashes": {
+        "atom:http_server_listen": "f4ae0a2f8c6cfdb622fdb58cac8a290d12415340358f9385ecccdb9726b7e84c",
+        "effect:HttpServer": "25e18f1b7d959d681d87e93c93607d5d7484970cb911b7acba8819bb0e7cf9cb",
+        "type:RequestHandle": "27bf7f3db01f7173b53b0cf9d08aee3f772183721047d817652ad64c08caa0db",
+        "type:ServerHandle": "b6e2a734ed742229ddb07fa04defd70241fda6ad8f49a5f4b3f557d2605a7ff0"
+      },
+      "effects": [
+        "HttpServer"
+      ],
+      "requires": "server_handle > 0 && server_bound(server_handle)",
+      "ensures": "result >= 0 && result <= 1 && server_listening(server_handle)",
+      "forall_constraints": [],
+      "body_expr": "{ perform HttpServer.listen(server_handle); http_server_listen(server_handle) }",
+      "body_summary": "{ perform HttpServer.listen(server_handle); http_server_listen(server_handle) }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "result": "result",
+        "server_handle": "server_handle"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "refinement_predicate",
+        "binders": [
+          {
+            "mumei_name": "server_handle",
+            "lean_name": "server_handle",
+            "mumei_type": "ServerHandle",
+            "lean_type": "ServerHandle",
+            "role": "param",
+            "refinement": "server_handle > 0"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(server_handle > 0 && server_bound(server_handle)) -> (result >= 0 && result <= 1 && server_listening(server_handle))",
+        "provenance_span": {
+          "file": "std/http_server.mm",
+          "line": 82,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "effect_state_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [
+        {
+          "symbol_name": "server_bound",
+          "source": "uninterpreted_function",
+          "location": null
+        },
+        {
+          "symbol_name": "server_listening",
+          "source": "uninterpreted_function",
+          "location": null
+        },
+        {
+          "symbol_name": "HttpServer",
+          "source": "uninterpreted_function",
+          "location": null
+        },
+        {
+          "symbol_name": "http_server_listen",
+          "source": "trusted_atom",
+          "location": {
+            "file": "std/http_server.mm",
+            "line": 39,
+            "col": 5,
+            "len": 2
+          }
+        }
+      ],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "a85c259b02c197c826e202db7bc36ffe57b02ec26bfa09a5b0a9bb7eb85e4aba",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:27Z"
+      }
+    },
+    {
+      "name": "accept_request",
+      "z3_check_result": "unsat",
+      "content_hash": "85e333996bf6aab3efe174ac4ef424f8b0a60ebbb87abde601d0afd10920f4ee",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/http_server.mm"
+        },
+        "traceability_hash": "ed2c032385240c7a96c83b9b1080ff0ea9eee5631c92df421231b8e4d9d7a889",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 2,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "fe1bc5a8db4e5af1f428ceb8834b9b8a2e82df37017c26ab58efae5172b49631",
+      "dependencies": [
+        "accept",
+        "http_server_accept",
+        "request_live",
+        "server_listening"
+      ],
+      "dependency_hashes": {
+        "atom:http_server_accept": "901abbe6c80b17941df9ea76a754cb171f7212bd9bf05973faf77a5bce3c25a1",
+        "effect:HttpServer": "25e18f1b7d959d681d87e93c93607d5d7484970cb911b7acba8819bb0e7cf9cb",
+        "type:RequestHandle": "27bf7f3db01f7173b53b0cf9d08aee3f772183721047d817652ad64c08caa0db",
+        "type:ServerHandle": "b6e2a734ed742229ddb07fa04defd70241fda6ad8f49a5f4b3f557d2605a7ff0"
+      },
+      "effects": [
+        "HttpServer"
+      ],
+      "requires": "server_handle > 0 && server_listening(server_handle)",
+      "ensures": "result >= 0 &&(result == 0 || request_live(result))",
+      "forall_constraints": [],
+      "body_expr": "{ perform HttpServer.accept(server_handle); http_server_accept(server_handle) }",
+      "body_summary": "{ perform HttpServer.accept(server_handle); http_server_accept(server_handle) }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "result": "result",
+        "server_handle": "server_handle"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "refinement_predicate",
+        "binders": [
+          {
+            "mumei_name": "server_handle",
+            "lean_name": "server_handle",
+            "mumei_type": "ServerHandle",
+            "lean_type": "ServerHandle",
+            "role": "param",
+            "refinement": "server_handle > 0"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(server_handle > 0 && server_listening(server_handle)) -> (result >= 0 &&(result == 0 || request_live(result)))",
+        "provenance_span": {
+          "file": "std/http_server.mm",
+          "line": 94,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "effect_state_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [
+        {
+          "symbol_name": "server_listening",
+          "source": "uninterpreted_function",
+          "location": null
+        },
+        {
+          "symbol_name": "request_live",
+          "source": "uninterpreted_function",
+          "location": null
+        },
+        {
+          "symbol_name": "HttpServer",
+          "source": "uninterpreted_function",
+          "location": null
+        },
+        {
+          "symbol_name": "http_server_accept",
+          "source": "trusted_atom",
+          "location": {
+            "file": "std/http_server.mm",
+            "line": 42,
+            "col": 5,
+            "len": 2
+          }
+        }
+      ],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "db05d513fce33c1ff4a5144e5a5d85d45a53b1311daed1079ae4d9d3d0c69ae7",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:27Z"
+      }
+    },
+    {
+      "name": "send_response",
+      "z3_check_result": "unsat",
+      "content_hash": "6747c5a8a9d2e0cf2fe8937162f0ffe21897bf695c51fc58099551fed3174281",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/http_server.mm"
+        },
+        "traceability_hash": "dfe40cafb12c65523a29fc60cd247a0da876fc6822a072e9b251c464d689eda4",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 2,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "89100cb914321729b595f94dd39b88f3dc3abe65ebd7b172e8855eded1ccfca4",
+      "dependencies": [
+        "http_server_respond",
+        "request_live",
+        "respond"
+      ],
+      "dependency_hashes": {
+        "atom:http_server_respond": "6b18a20b9975c7ff477c44e347a60cbc17be2630947167120216cb9f834eeca1",
+        "effect:HttpServer": "25e18f1b7d959d681d87e93c93607d5d7484970cb911b7acba8819bb0e7cf9cb",
+        "type:RequestHandle": "27bf7f3db01f7173b53b0cf9d08aee3f772183721047d817652ad64c08caa0db",
+        "type:ServerHandle": "b6e2a734ed742229ddb07fa04defd70241fda6ad8f49a5f4b3f557d2605a7ff0"
+      },
+      "effects": [
+        "HttpServer"
+      ],
+      "requires": "req_handle > 0 && request_live(req_handle) && status >= 100 && status <= 599",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ perform HttpServer.respond(req_handle); http_server_respond(req_handle, status, body) }",
+      "body_summary": "{ perform HttpServer.respond(req_handle); http_server_respond(req_handle, status, body) }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "body": "body",
+        "req_handle": "req_handle",
+        "result": "result",
+        "status": "status"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "refinement_predicate",
+        "binders": [
+          {
+            "mumei_name": "req_handle",
+            "lean_name": "req_handle",
+            "mumei_type": "RequestHandle",
+            "lean_type": "RequestHandle",
+            "role": "param",
+            "refinement": "req_handle > 0"
+          },
+          {
+            "mumei_name": "status",
+            "lean_name": "status",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "body",
+            "lean_name": "body",
+            "mumei_type": "Str",
+            "lean_type": "String",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(req_handle > 0 && request_live(req_handle) && status >= 100 && status <= 599) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/http_server.mm",
+          "line": 107,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "effect_state_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [
+        {
+          "symbol_name": "request_live",
+          "source": "uninterpreted_function",
+          "location": null
+        },
+        {
+          "symbol_name": "HttpServer",
+          "source": "uninterpreted_function",
+          "location": null
+        },
+        {
+          "symbol_name": "http_server_respond",
+          "source": "trusted_atom",
+          "location": {
+            "file": "std/http_server.mm",
+            "line": 51,
+            "col": 5,
+            "len": 2
+          }
+        }
+      ],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "242926a527449f7249433dc63baf0b4270048317dc31502630ec06a85289c574",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:27Z"
+      }
+    }
+  ],
+  "certificate_hash": "ceaddd3a835c3a5b12cd57f68aa3ab62c6b0e99e9f2ad1750910b3aa64273d2a",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

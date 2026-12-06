@@ -1,0 +1,193 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:49Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/string/validator.mm",
+  "atoms": [
+    {
+      "name": "is_numeric_ascii_code",
+      "z3_check_result": "unsat",
+      "content_hash": "779395c4a8002b672423780805fba1ad09ae470792424fffe9db59d39f8f8a7b",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/string/validator.mm"
+        },
+        "traceability_hash": "f330cfda6137a49a3127ca1429c3f35c470a78fdece2b9bdc37859d4d36758a6",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 8,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "a9898e08097414c1b9f7a7f80bab2e69d07b43e535db1c8bcfdb0973e82af502",
+      "dependencies": [],
+      "dependency_hashes": {
+        "type:BoundedIndex": "e9951a1ef425b8a15bc65bab266be667be8de9d9e919f407ca3f10ba0d2210a5",
+        "type:Index": "e9951a1ef425b8a15bc65bab266be667be8de9d9e919f407ca3f10ba0d2210a5",
+        "type:NonZero": "183a49158299aef2f9fa42d8cdfbc70d8041deec379ebed46b44f4c2b9434319",
+        "type:Size": "e9951a1ef425b8a15bc65bab266be667be8de9d9e919f407ca3f10ba0d2210a5"
+      },
+      "effects": [],
+      "requires": "code >= 0 && code <= 127",
+      "ensures": "result == 0 || result == 1",
+      "forall_constraints": [],
+      "body_expr": "{ if code >= 48 && code <= 57 { 1 } else { 0 } }",
+      "body_summary": "{ if code >= 48 && code <= 57 { 1 } else { 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "code": "code",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "code",
+            "lean_name": "code",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(code >= 0 && code <= 127) -> (result == 0 || result == 1)",
+        "provenance_span": {
+          "file": "std/string/validator.mm",
+          "line": 15,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "fbb9bc454a7e2945d9fe340f52f7a3164148809603dc95c84379807b8221bb5a",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:49Z"
+      }
+    },
+    {
+      "name": "is_alphanumeric_ascii_code",
+      "z3_check_result": "unsat",
+      "content_hash": "115ba818dc3aa89768ffb81dc8fd976e343bf75ced1e9dacf92c0af876c4512c",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/string/validator.mm"
+        },
+        "traceability_hash": "f330cfda6137a49a3127ca1429c3f35c470a78fdece2b9bdc37859d4d36758a6",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 8,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "df3cb470ad00bd0a633558dc94c4aa5f89d37d45a5d0b384e0bb8fbc2cb843ad",
+      "dependencies": [
+        "is_numeric_ascii_code"
+      ],
+      "dependency_hashes": {
+        "atom:is_numeric_ascii_code": "44fae5a2e04e985f89a18f9832c742583308a838d4a4117b25f157216c032c3f",
+        "type:BoundedIndex": "e9951a1ef425b8a15bc65bab266be667be8de9d9e919f407ca3f10ba0d2210a5",
+        "type:Index": "e9951a1ef425b8a15bc65bab266be667be8de9d9e919f407ca3f10ba0d2210a5",
+        "type:NonZero": "183a49158299aef2f9fa42d8cdfbc70d8041deec379ebed46b44f4c2b9434319",
+        "type:Size": "e9951a1ef425b8a15bc65bab266be667be8de9d9e919f407ca3f10ba0d2210a5"
+      },
+      "effects": [],
+      "requires": "code >= 0 && code <= 127",
+      "ensures": "result == 0 || result == 1",
+      "forall_constraints": [],
+      "body_expr": "{ let numeric_result = is_numeric_ascii_code(code); let is_lower_alpha = if code >= 97 && code <= 122 { 1 } else { 0 }; let is_upper_alpha = if code >= 65 && code <= 90 { 1 } else { 0 }; if numeric_result == 1 || is_lower_alpha == 1 || is_upper_alpha == 1 { 1 } else { 0 } }",
+      "body_summary": "{ let numeric_result = is_numeric_ascii_code(code); let is_lower_alpha = if code >= 97 && code <= 122 { 1 } else { 0 }; let is_upper_alpha = if code >= 65 && code <= 90 { 1 } else { 0 }; if numeric_result == 1 || is_lower_alpha == 1 || is_upper_alpha == 1 { 1 } else { 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "code": "code",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "code",
+            "lean_name": "code",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(code >= 0 && code <= 127) -> (result == 0 || result == 1)",
+        "provenance_span": {
+          "file": "std/string/validator.mm",
+          "line": 25,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "f1b37456eeb3946309f19cba613fa54c21b2663b355c65847524704ece383e2f",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:49Z"
+      }
+    }
+  ],
+  "certificate_hash": "907deec32f1d7690a5aa8f0bfe72192795c8b630e20f9c670f9bccb628f31894",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

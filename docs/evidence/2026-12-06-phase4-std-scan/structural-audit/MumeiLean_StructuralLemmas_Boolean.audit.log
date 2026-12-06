@@ -1,0 +1,8 @@
+'MumeiLean.StructuralLemmas.Boolean.subst_eval_bool_invariant' depends on axioms: [propext]
+'MumeiLean.StructuralLemmas.Boolean.subst_bool_congr' depends on axioms: [propext]
+'MumeiLean.StructuralLemmas.Boolean.subst_eval_if_invariant' depends on axioms: [propext]
+'MumeiLean.StructuralLemmas.Boolean.renderA_injective' depends on axioms: [propext]
+'MumeiLean.StructuralLemmas.Boolean.renderB_injective' depends on axioms: [propext]
+'MumeiLean.StructuralLemmas.Boolean.render_if_injective' depends on axioms: [propext]
+'MumeiLean.StructuralLemmas.Boolean.render_add_compositional' depends on axioms: [propext]
+'MumeiLean.StructuralLemmas.Boolean.render_mul_compositional' depends on axioms: [propext]

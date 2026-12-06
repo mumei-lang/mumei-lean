@@ -1,0 +1,485 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:49Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/ownership.mm",
+  "atoms": [
+    {
+      "name": "propose_transfer",
+      "z3_check_result": "unsat",
+      "content_hash": "654a49b8b1204fdee2b940b421d5e9d41aa9ed7116db23460d5ef47808e341de",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/ownership.mm"
+        },
+        "traceability_hash": "1219a110ef650b191661787e8b9f5919d90b2916cab571deb33c5fcc3f0501d9",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "f7a5041948737fb13544c4d9fb0578673c07a244a658f4cb4ccc9c93a899eefc",
+      "dependencies": [],
+      "dependency_hashes": {
+        "effect:Ownership": "07c51c12ff3f39fccd1cbd5447dcc77d535122d20ddcb7df61bb9c5df32c3d45"
+      },
+      "effects": [
+        "Ownership"
+      ],
+      "requires": "new_owner >= 0",
+      "ensures": "result == new_owner",
+      "forall_constraints": [],
+      "body_expr": "{ perform Ownership.propose; new_owner }",
+      "body_summary": "{ perform Ownership.propose; new_owner }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "new_owner": "new_owner",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "new_owner",
+            "lean_name": "new_owner",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(new_owner >= 0) -> (result == new_owner)",
+        "provenance_span": {
+          "file": "std/ownership.mm",
+          "line": 19,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "effect_state_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [
+        {
+          "symbol_name": "Ownership",
+          "source": "uninterpreted_function",
+          "location": null
+        }
+      ],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "9880c95b62f985c33dfe4a71ab672128b207b441e336301c0edcbd9c6eb90d55",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:49Z"
+      }
+    },
+    {
+      "name": "accept_transfer",
+      "z3_check_result": "unsat",
+      "content_hash": "e6367a2a94823c7ddb75448069a512ec431db076a4aa73b877db1b23acc5cad2",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/ownership.mm"
+        },
+        "traceability_hash": "1219a110ef650b191661787e8b9f5919d90b2916cab571deb33c5fcc3f0501d9",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "fd38411853cc7ddf7f5d1c094fcb0184a68e94870feda280a21d50bce561f005",
+      "dependencies": [],
+      "dependency_hashes": {
+        "effect:Ownership": "07c51c12ff3f39fccd1cbd5447dcc77d535122d20ddcb7df61bb9c5df32c3d45"
+      },
+      "effects": [
+        "Ownership"
+      ],
+      "requires": "new_owner >= 0",
+      "ensures": "result == new_owner",
+      "forall_constraints": [],
+      "body_expr": "{ perform Ownership.accept; new_owner }",
+      "body_summary": "{ perform Ownership.accept; new_owner }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "new_owner": "new_owner",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "new_owner",
+            "lean_name": "new_owner",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(new_owner >= 0) -> (result == new_owner)",
+        "provenance_span": {
+          "file": "std/ownership.mm",
+          "line": 31,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "effect_state_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [
+        {
+          "symbol_name": "Ownership",
+          "source": "uninterpreted_function",
+          "location": null
+        }
+      ],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "5b41215305670ea79117e5e8c5ca8d2420a66f24961a3ce63ec366f763d11a85",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:49Z"
+      }
+    },
+    {
+      "name": "cancel_transfer",
+      "z3_check_result": "unsat",
+      "content_hash": "ed6b54273f942d40ad973cf0fe3fa1924cdb58cc7b4357541ab638718182586d",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/ownership.mm"
+        },
+        "traceability_hash": "19dd95813681f88ee53d02565673898ba2cf715d6e9d44b7972a5d7499bdb264",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "dd8ae6ab1c404b1da2bd26595d10ebbf7f7eca74402286faccc3194abd59c5da",
+      "dependencies": [],
+      "dependency_hashes": {
+        "effect:Ownership": "07c51c12ff3f39fccd1cbd5447dcc77d535122d20ddcb7df61bb9c5df32c3d45"
+      },
+      "effects": [
+        "Ownership"
+      ],
+      "requires": "current_owner >= 0",
+      "ensures": "result == current_owner",
+      "forall_constraints": [],
+      "body_expr": "{ perform Ownership.cancel; current_owner }",
+      "body_summary": "{ perform Ownership.cancel; current_owner }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "current_owner": "current_owner",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "current_owner",
+            "lean_name": "current_owner",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(current_owner >= 0) -> (result == current_owner)",
+        "provenance_span": {
+          "file": "std/ownership.mm",
+          "line": 43,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "effect_state_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [
+        {
+          "symbol_name": "Ownership",
+          "source": "uninterpreted_function",
+          "location": null
+        }
+      ],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "22d96bba724ce8f2764ea811598f097ff23a41383e10489c11529e702df15154",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:49Z"
+      }
+    },
+    {
+      "name": "full_transfer",
+      "z3_check_result": "unsat",
+      "content_hash": "aae4d5972cc5a687f15828569582169cb4293b42c3ddf55a4f1adb92c02dffe4",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/ownership.mm"
+        },
+        "traceability_hash": "1219a110ef650b191661787e8b9f5919d90b2916cab571deb33c5fcc3f0501d9",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "2d20e3a4c9b9f0e56193878c7b60d2fe59a0e553b3f50e815d9a195226970495",
+      "dependencies": [
+        "accept_transfer",
+        "propose_transfer"
+      ],
+      "dependency_hashes": {
+        "atom:accept_transfer": "841b06b72245950ef62b5dea9a426ff499ed538a31458c06a739efbcdfa01d18",
+        "atom:propose_transfer": "7e7e37d4d4a31606284ca526bfde5be5b41663c03e484f68fdf6d082c07afeb8",
+        "effect:Ownership": "07c51c12ff3f39fccd1cbd5447dcc77d535122d20ddcb7df61bb9c5df32c3d45"
+      },
+      "effects": [
+        "Ownership"
+      ],
+      "requires": "new_owner >= 0",
+      "ensures": "result == new_owner",
+      "forall_constraints": [],
+      "body_expr": "{ propose_transfer(new_owner); accept_transfer(new_owner); new_owner }",
+      "body_summary": "{ propose_transfer(new_owner); accept_transfer(new_owner); new_owner }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "new_owner": "new_owner",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "new_owner",
+            "lean_name": "new_owner",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(new_owner >= 0) -> (result == new_owner)",
+        "provenance_span": {
+          "file": "std/ownership.mm",
+          "line": 55,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "effect_state_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "b51bad735206b4d4506b79e4520a33c8a3f7c82a8f78d2333e96ee37bf194c22",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:49Z"
+      }
+    },
+    {
+      "name": "propose_and_cancel",
+      "z3_check_result": "unsat",
+      "content_hash": "a6d1eb02036ee9dff2b414b59b55d9ac689a9829f3b234e60f9cbba6361cf6f6",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/ownership.mm"
+        },
+        "traceability_hash": "384e676802963b12756d19dbd4f68df66891adee9e65782af632e036889b151f",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "9c0fa053b95a2cc3d54be3462ef99df304074d62d31754816c1ff7dcf73c829e",
+      "dependencies": [
+        "cancel_transfer",
+        "propose_transfer"
+      ],
+      "dependency_hashes": {
+        "atom:cancel_transfer": "135510ea2abf4edd9323a0c23131bb7ca5287ab209650b62615b40fc1fe0d333",
+        "atom:propose_transfer": "7e7e37d4d4a31606284ca526bfde5be5b41663c03e484f68fdf6d082c07afeb8",
+        "effect:Ownership": "07c51c12ff3f39fccd1cbd5447dcc77d535122d20ddcb7df61bb9c5df32c3d45"
+      },
+      "effects": [
+        "Ownership"
+      ],
+      "requires": "owner >= 0",
+      "ensures": "result == owner",
+      "forall_constraints": [],
+      "body_expr": "{ propose_transfer(owner); cancel_transfer(owner); owner }",
+      "body_summary": "{ propose_transfer(owner); cancel_transfer(owner); owner }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "owner": "owner",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "owner",
+            "lean_name": "owner",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(owner >= 0) -> (result == owner)",
+        "provenance_span": {
+          "file": "std/ownership.mm",
+          "line": 68,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "effect_state_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "8b3e78f9d067a6b013b39272f2f6b95fd0751065a3ff72f0262b46da2ff58fb8",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:49Z"
+      }
+    }
+  ],
+  "certificate_hash": "9513f2344c19561d8dd440425b5e208e89bc11345b34b268daf35a0711d5fa89",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

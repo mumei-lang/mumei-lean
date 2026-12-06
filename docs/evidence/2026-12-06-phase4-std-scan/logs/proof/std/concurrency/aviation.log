@@ -1,0 +1,28 @@
+🗡️  Mumei verify: verifying 'std/concurrency/aviation.mm'...
+  [metrics] atom 'allocate_runway' verification phases:
+    Phase 0-units: unit consistency: 0.001ms
+    Phase 0-nominal: nominal struct types: 0.032ms
+    Phase 0a: spec validation: 24.759ms
+    Phase 1a: resource hierarchy: 8.287ms
+    Phase 1f: effect containment: 0.024ms
+    Phase 1f-1: replayability: 0.023ms
+    Phase 1b: BMC resource safety: 0.004ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.039ms
+    Phase 1g: effect params: 0.001ms
+    Phase 1h-2: structured concurrency ownership: 0.012ms
+    Phase 1h: MIR move analysis: 0.328ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.036ms
+    Phase 4: body evaluation: 0.249ms
+    Phase 5: ensures verification: 0.475ms
+    Phase 6: final Z3 check: 0.043ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 13, z3_check: 0.043ms
+    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc
+  ⚖️  'allocate_runway': verified ✅
+  🔗 Cross-spec report written to: ./cross_spec.json
+  📜 Proof certificate written to: /home/ubuntu/phase4_std_measurement/raw/std/concurrency/aviation.proof-cert.json
+
+✅ Verification passed: 1 item(s) verified, 0 Lean escalation candidate(s)

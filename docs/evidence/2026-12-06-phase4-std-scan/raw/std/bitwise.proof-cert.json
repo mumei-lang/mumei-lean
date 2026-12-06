@@ -1,0 +1,517 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:17Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/bitwise.mm",
+  "atoms": [
+    {
+      "name": "bit_and",
+      "z3_check_result": "unsat",
+      "content_hash": "8d0423888eb6c0a1628a54f3cfcc9a34b209164ffbf97de5774e318248e0d040",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/bitwise.mm"
+        },
+        "traceability_hash": "018ee698cc975d1c6aac6c06b57c0eca2b655838f97d8e853825794506f14832",
+        "traceability_coverage": 0.5,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "e14210be4df8aa0acf1ff15d4092633482f2f429e114705bd68641c640551c41",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "true",
+      "ensures": "result == a & b",
+      "forall_constraints": [],
+      "body_expr": "{ a & b }",
+      "body_summary": "{ a & b }",
+      "z3_result_class": "unsat",
+      "encoding": "bv64",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "bitvector_semantics"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "a": "a",
+        "b": "b",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "a",
+            "lean_name": "a",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "b",
+            "lean_name": "b",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(true) -> (result == a & b)",
+        "provenance_span": {
+          "file": "std/bitwise.mm",
+          "line": 9,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "bitvector_semantics_bridge",
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "bitvector_semantics_bridge: Mumei `i64` bit operations are verified as Z3 BV(64) under --bitvec-i64; Lean 4 Int has no bit width, so a BitVec 64 bridge is required when such a goal escalates."
+        ],
+        "proof_trace_hints": [
+          "keep the goal inside QF_BV (bvand/bvor/bvxor/bvshl/bvashr with 0 <= shift < 64) so Z3 can decide it without escalation"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_bitvec_i64_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "e004dd89556c6f0c96ea8c0b988190c4dff2a4ae95ccf633c9188310305f7aa3",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:17Z"
+      }
+    },
+    {
+      "name": "bit_or",
+      "z3_check_result": "unsat",
+      "content_hash": "371d27610efa3eafcd0376e850ba4334e8c53f63111ea213321c1fccccb94e88",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/bitwise.mm"
+        },
+        "traceability_hash": "87f68dfebcad90d56c9e0d888568671f8ef26eab76f484173e2de1ce09c201d3",
+        "traceability_coverage": 0.5,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "8fb585b1a52cb0efdfb9757c275b1919ad8599e130b5b658e8d724f9bfd2bc6c",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "true",
+      "ensures": "result == a | b",
+      "forall_constraints": [],
+      "body_expr": "{ a | b }",
+      "body_summary": "{ a | b }",
+      "z3_result_class": "unsat",
+      "encoding": "bv64",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "bitvector_semantics"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "a": "a",
+        "b": "b",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "a",
+            "lean_name": "a",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "b",
+            "lean_name": "b",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(true) -> (result == a | b)",
+        "provenance_span": {
+          "file": "std/bitwise.mm",
+          "line": 15,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "bitvector_semantics_bridge",
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "bitvector_semantics_bridge: Mumei `i64` bit operations are verified as Z3 BV(64) under --bitvec-i64; Lean 4 Int has no bit width, so a BitVec 64 bridge is required when such a goal escalates."
+        ],
+        "proof_trace_hints": [
+          "keep the goal inside QF_BV (bvand/bvor/bvxor/bvshl/bvashr with 0 <= shift < 64) so Z3 can decide it without escalation"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_bitvec_i64_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "95c08f362671ad2f7d7e8b3f338d409639865fb4c9978dd2697b3ec7f0e9bedc",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:17Z"
+      }
+    },
+    {
+      "name": "bit_xor",
+      "z3_check_result": "unsat",
+      "content_hash": "670dcf3de03c9063e4900c13b3b4b1d79ed0ce84a704a1d37e4932666cf9e84d",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/bitwise.mm"
+        },
+        "traceability_hash": "c6ecc61c8a18e7e778e87e4d9c0bea3ea0c8610e04ba803426ce8aa761273d26",
+        "traceability_coverage": 0.5,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "3a08126e8a7e81428a4ea1d3cc59f4bea53b96d51d3cacbfb5e7300204144b60",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "true",
+      "ensures": "result == a ^ b",
+      "forall_constraints": [],
+      "body_expr": "{ a ^ b }",
+      "body_summary": "{ a ^ b }",
+      "z3_result_class": "unsat",
+      "encoding": "bv64",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "bitvector_semantics"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "a": "a",
+        "b": "b",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "a",
+            "lean_name": "a",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "b",
+            "lean_name": "b",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(true) -> (result == a ^ b)",
+        "provenance_span": {
+          "file": "std/bitwise.mm",
+          "line": 21,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "bitvector_semantics_bridge",
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "bitvector_semantics_bridge: Mumei `i64` bit operations are verified as Z3 BV(64) under --bitvec-i64; Lean 4 Int has no bit width, so a BitVec 64 bridge is required when such a goal escalates."
+        ],
+        "proof_trace_hints": [
+          "keep the goal inside QF_BV (bvand/bvor/bvxor/bvshl/bvashr with 0 <= shift < 64) so Z3 can decide it without escalation"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_bitvec_i64_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "3b8d6ddcdc25b55d5a7102a06b033f672338203ddfbe10a8fc0ff494d45fc1c8",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:17Z"
+      }
+    },
+    {
+      "name": "bit_shift_left",
+      "z3_check_result": "unsat",
+      "content_hash": "e356ea4c15ace43c7ef912c790df09f77ab693cc3ad5907a95bd313c5536c382",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/bitwise.mm"
+        },
+        "traceability_hash": "c9bc56967d3f12767764b782131fb353fceaed6f8dcb4b4e297944bf918ad22e",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "a1cbdd1b62ef88298fc7fe8884ed63fcff11648a21eef5d6a575e021cfe80427",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "n >= 0 && n < 64",
+      "ensures": "result == x << n",
+      "forall_constraints": [],
+      "body_expr": "{ x << n }",
+      "body_summary": "{ x << n }",
+      "z3_result_class": "unsat",
+      "encoding": "bv64",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "bitvector_semantics"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "n": "n",
+        "result": "result",
+        "x": "x"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "x",
+            "lean_name": "x",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0 && n < 64) -> (result == x << n)",
+        "provenance_span": {
+          "file": "std/bitwise.mm",
+          "line": 29,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "bitvector_semantics_bridge",
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "bitvector_semantics_bridge: Mumei `i64` bit operations are verified as Z3 BV(64) under --bitvec-i64; Lean 4 Int has no bit width, so a BitVec 64 bridge is required when such a goal escalates."
+        ],
+        "proof_trace_hints": [
+          "keep the goal inside QF_BV (bvand/bvor/bvxor/bvshl/bvashr with 0 <= shift < 64) so Z3 can decide it without escalation"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_bitvec_i64_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "376d01cb0ff39c72b397a5d3fc775452d77fec0a1daa310caca6b68e1fbe3839",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:17Z"
+      }
+    },
+    {
+      "name": "bit_shift_right",
+      "z3_check_result": "unsat",
+      "content_hash": "4885b67c12ce6b0c5cb8d41923d0946f6c43f23c2978fb8588207e6496ebd2f9",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/bitwise.mm"
+        },
+        "traceability_hash": "392b17f77e4167f86550ce5903f98631f88bd2f5e7b18d0c07b294c1daf5155e",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "6f526661d2b7efd287a9ad1b3a4e2b996d662a2b4646c529c4e4d4e481eaf383",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "n >= 0 && n < 64",
+      "ensures": "result == x >> n",
+      "forall_constraints": [],
+      "body_expr": "{ x >> n }",
+      "body_summary": "{ x >> n }",
+      "z3_result_class": "unsat",
+      "encoding": "bv64",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "bitvector_semantics"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "n": "n",
+        "result": "result",
+        "x": "x"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "x",
+            "lean_name": "x",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0 && n < 64) -> (result == x >> n)",
+        "provenance_span": {
+          "file": "std/bitwise.mm",
+          "line": 37,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "bitvector_semantics_bridge",
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "bitvector_semantics_bridge: Mumei `i64` bit operations are verified as Z3 BV(64) under --bitvec-i64; Lean 4 Int has no bit width, so a BitVec 64 bridge is required when such a goal escalates."
+        ],
+        "proof_trace_hints": [
+          "keep the goal inside QF_BV (bvand/bvor/bvxor/bvshl/bvashr with 0 <= shift < 64) so Z3 can decide it without escalation"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_bitvec_i64_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "ecaf1be4512239c1d020555d84ac4ff0a3adf901cc25fac331fb5b159ce2f43a",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:17Z"
+      }
+    }
+  ],
+  "certificate_hash": "fcc81fcabf235018c033dea32dc294170629f80ec756e10bf11b82c8c76d5945",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

@@ -1,0 +1,1142 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:33Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/math/fixed_point.mm",
+  "atoms": [
+    {
+      "name": "fp_add",
+      "z3_check_result": "unsat",
+      "content_hash": "2ebc7eff86b83cea2403991211b0b9e8079e9f91af242c462d2abb263feaf83c",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/fixed_point.mm"
+        },
+        "traceability_hash": "17b4f085b11b160576b45abf7491e14e528f43ff6ee1bf8fcd38603db057db79",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 3,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 6,
+        "diagnostics": [
+          "ensures clause 3 implies clause 1 under requires",
+          "ensures clause 3 implies clause 2 under requires"
+        ]
+      },
+      "proof_hash": "ca4dd3f70a16f05e9d46e28a2bd07e25c1be92dee386e491385f519e32b6cbac",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:FixedPoint": "e354c27f0c6d28853bbc73ef8efb47343e9d83cdbf6b07216a3ade9950baebca"
+      },
+      "effects": [],
+      "requires": "a >= - 999999999999 && a <= 999999999999 && b >= - 999999999999 && b <= 999999999999 && a + b >= - 999999999999 && a + b <= 999999999999",
+      "ensures": "result >= - 999999999999 && result <= 999999999999 && result == a + b",
+      "forall_constraints": [],
+      "body_expr": "{ a + b }",
+      "body_summary": "{ a + b }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "a": "a",
+        "b": "b",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "a",
+            "lean_name": "a",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "b",
+            "lean_name": "b",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(a >= - 999999999999 && a <= 999999999999 && b >= - 999999999999 && b <= 999999999999 && a + b >= - 999999999999 && a + b <= 999999999999) -> (result >= - 999999999999 && result <= 999999999999 && result == a + b)",
+        "provenance_span": {
+          "file": "std/math/fixed_point.mm",
+          "line": 19,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "c803664f9750dcc58669c4727780b392b16439a22df2f4e188ac8945bae5c775",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:33Z"
+      }
+    },
+    {
+      "name": "fp_sub",
+      "z3_check_result": "unsat",
+      "content_hash": "67f2e857b0943dd7ebba402e83c6cf2f5e8db444f62170b2d4d3ce91d1eff8bb",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/fixed_point.mm"
+        },
+        "traceability_hash": "953b7eaf1d6569cb0bd51a6acbfef1ac08049e9f41769748b93274f9ef06cfa1",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 3,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 6,
+        "diagnostics": [
+          "ensures clause 3 implies clause 1 under requires",
+          "ensures clause 3 implies clause 2 under requires"
+        ]
+      },
+      "proof_hash": "929c43ae5cc89578820dd13eabd41341691add9913b315e5d19385e98dccf2eb",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:FixedPoint": "e354c27f0c6d28853bbc73ef8efb47343e9d83cdbf6b07216a3ade9950baebca"
+      },
+      "effects": [],
+      "requires": "a >= - 999999999999 && a <= 999999999999 && b >= - 999999999999 && b <= 999999999999 && a - b >= - 999999999999 && a - b <= 999999999999",
+      "ensures": "result >= - 999999999999 && result <= 999999999999 && result == a - b",
+      "forall_constraints": [],
+      "body_expr": "{ a - b }",
+      "body_summary": "{ a - b }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "a": "a",
+        "b": "b",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "a",
+            "lean_name": "a",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "b",
+            "lean_name": "b",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(a >= - 999999999999 && a <= 999999999999 && b >= - 999999999999 && b <= 999999999999 && a - b >= - 999999999999 && a - b <= 999999999999) -> (result >= - 999999999999 && result <= 999999999999 && result == a - b)",
+        "provenance_span": {
+          "file": "std/math/fixed_point.mm",
+          "line": 30,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "be8714abf0a8eafd21b119449d06692002db4cff8f6f3b2c9554ac12cad79712",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:33Z"
+      }
+    },
+    {
+      "name": "fp_mul",
+      "z3_check_result": "unsat",
+      "content_hash": "f78145462ea43192efd7e1f6b34be7c33475409a5711a50234396039ddcd00ec",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/fixed_point.mm",
+          "semantics": "bitvec"
+        },
+        "traceability_hash": "b0352e265dc0d64593238d80c563038b58661b69fbaa1b74a967c90c9aaae3f1",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "b89e5cedc54b3e458c580c958924f41a279ff65e5ec5049fe2d54dce5bbed2bf",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:FixedPoint": "e354c27f0c6d28853bbc73ef8efb47343e9d83cdbf6b07216a3ade9950baebca"
+      },
+      "effects": [],
+      "requires": "a >= - 999999999999 && a <= 999999999999 && b >= - 999999999999 && b <= 999999999999 &&(a == 0 || b == 0 ||((a * b) / a == b &&(a * b) / b == a))",
+      "ensures": "result ==(a * b) / 10000",
+      "forall_constraints": [],
+      "body_expr": "{(a * b) / 10000 }",
+      "body_summary": "{(a * b) / 10000 }",
+      "z3_result_class": "unsat",
+      "encoding": "bv64",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "nonlinear_arithmetic",
+      "logic_fragment_tags": [
+        "nonlinear_arithmetic"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "a": "a",
+        "b": "b",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "a",
+            "lean_name": "a",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "b",
+            "lean_name": "b",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(a >= - 999999999999 && a <= 999999999999 && b >= - 999999999999 && b <= 999999999999 &&(a == 0 || b == 0 ||((a * b) / a == b &&(a * b) / b == a))) -> (result ==(a * b) / 10000)",
+        "provenance_span": {
+          "file": "std/math/fixed_point.mm",
+          "line": 45,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "integer_overflow_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior."
+        ],
+        "proof_trace_hints": [
+          "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_i64_overflow_bridge",
+          "mumei_i64_add_overflow_bridge",
+          "mumei_div_by_zero_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "67b0fe47a58e049f6ff8ae2fd044fc7b9d79cce00d91101398074cf1568feb5a",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:36Z"
+      }
+    },
+    {
+      "name": "fp_div",
+      "z3_check_result": "unsat",
+      "content_hash": "d0d9d2f6c626d42b3666b9b62ab51dde1dc76c13b866aab35d9e5e78d127a254",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/fixed_point.mm"
+        },
+        "traceability_hash": "a93028e66baf4a7752a64885636d722ec7b3d018a501ca218bc91ec730e1e9be",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "8b38fad9148791f826abc3034b4ccf863c673db81d6fe6727f833fcb4c407419",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:FixedPoint": "e354c27f0c6d28853bbc73ef8efb47343e9d83cdbf6b07216a3ade9950baebca"
+      },
+      "effects": [],
+      "requires": "a >= - 999999999999 && a <= 999999999999 && b != 0",
+      "ensures": "result ==(a * 10000) / b",
+      "forall_constraints": [],
+      "body_expr": "{(a * 10000) / b }",
+      "body_summary": "{(a * 10000) / b }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "nonlinear_arithmetic",
+      "logic_fragment_tags": [
+        "nonlinear_arithmetic"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "a": "a",
+        "b": "b",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "a",
+            "lean_name": "a",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "b",
+            "lean_name": "b",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(a >= - 999999999999 && a <= 999999999999 && b != 0) -> (result ==(a * 10000) / b)",
+        "provenance_span": {
+          "file": "std/math/fixed_point.mm",
+          "line": 58,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "integer_overflow_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior."
+        ],
+        "proof_trace_hints": [
+          "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_i64_overflow_bridge",
+          "mumei_i64_add_overflow_bridge",
+          "mumei_div_by_zero_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "315d710803da996ca2ae73b01d8338eeed08b398958686cfe0ba0559403251f8",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:36Z"
+      }
+    },
+    {
+      "name": "fp_from_int",
+      "z3_check_result": "unsat",
+      "content_hash": "09cae2aeb88c6258d17cf8877ac19330a734b035a5548e1d8ab1c8fe7a9eadbc",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/fixed_point.mm"
+        },
+        "traceability_hash": "f30f687142f45db0a937a3ee11742f225228796f3c94d8d8a8e3cc713eda3ba5",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "e3af9501001915c708fc1bb1d9ccb16c36db7b09070a74781f03dd2b8751744b",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:FixedPoint": "e354c27f0c6d28853bbc73ef8efb47343e9d83cdbf6b07216a3ade9950baebca"
+      },
+      "effects": [],
+      "requires": "n >= - 99999999 && n <= 99999999",
+      "ensures": "result == n * 10000",
+      "forall_constraints": [],
+      "body_expr": "{ n * 10000 }",
+      "body_summary": "{ n * 10000 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "n": "n",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= - 99999999 && n <= 99999999) -> (result == n * 10000)",
+        "provenance_span": {
+          "file": "std/math/fixed_point.mm",
+          "line": 71,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "6c8d11bd2d8cd2990d9c3e723032cf6ce8a212cfff413e34f5c35a246a6be4a8",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:36Z"
+      }
+    },
+    {
+      "name": "fp_to_int",
+      "z3_check_result": "unsat",
+      "content_hash": "27b5d45d3294494eb379a0fbae8016053f016141383db8021f68c815de24be7f",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/fixed_point.mm"
+        },
+        "traceability_hash": "dcbc9188f617895cd10acd6633037f4a670feb7b7ae0d61f9b61c9dcf5f2cfc7",
+        "traceability_coverage": 0.5,
+        "checked_requires": true,
+        "checked_ensures": 0,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "1ab0a4990be09043e5c25cd380e6a3bbcf3c92011ffa27587fb30eff05c18801",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:FixedPoint": "e354c27f0c6d28853bbc73ef8efb47343e9d83cdbf6b07216a3ade9950baebca"
+      },
+      "effects": [],
+      "requires": "fp_val >= - 999999999999 && fp_val <= 999999999999",
+      "ensures": "true",
+      "forall_constraints": [],
+      "body_expr": "{ fp_val / 10000 }",
+      "body_summary": "{ fp_val / 10000 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "fp_val": "fp_val",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "fp_val",
+            "lean_name": "fp_val",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(fp_val >= - 999999999999 && fp_val <= 999999999999) -> (true)",
+        "provenance_span": {
+          "file": "std/math/fixed_point.mm",
+          "line": 79,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "18407ea810458694f900fbeb06f03b135172fd2b5f228732578cd786958345c3",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:36Z"
+      }
+    },
+    {
+      "name": "fp_is_positive",
+      "z3_check_result": "unsat",
+      "content_hash": "ed2aff01fa7925f9025af1cc5cbc0f74beaace89fde5bedfee78bc58358124eb",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/fixed_point.mm"
+        },
+        "traceability_hash": "cd4685fff74598900b67942cd1ef55296892c06695c41f2dcc744e8415010255",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "f1e20137c5cd29f2696aac43ae891a7b4b1fa77b399a3fffab719e0313a644ca",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:FixedPoint": "e354c27f0c6d28853bbc73ef8efb47343e9d83cdbf6b07216a3ade9950baebca"
+      },
+      "effects": [],
+      "requires": "fp_val >= - 999999999999 && fp_val <= 999999999999",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ if fp_val > 0 { 1 } else { 0 } }",
+      "body_summary": "{ if fp_val > 0 { 1 } else { 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "fp_val": "fp_val",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "fp_val",
+            "lean_name": "fp_val",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(fp_val >= - 999999999999 && fp_val <= 999999999999) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/math/fixed_point.mm",
+          "line": 91,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "2b14000deb5f02f28aa2e91edd672285ab645f85548fd02079471977c2eeecbb",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:36Z"
+      }
+    },
+    {
+      "name": "fp_abs",
+      "z3_check_result": "unsat",
+      "content_hash": "d51ef0a40b62938bf6ed3cf96b589cbcdf123e3b1b51b4d48fc95cd86f619845",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/fixed_point.mm"
+        },
+        "traceability_hash": "314a35e130b38a7bdf046aac43f9c1fbae7c24e1f39e345685ae28bdc8b7eace",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "94780eb1cf3714823d619cd446909da5cc962582a9a7c06d3942f00da21cf694",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:FixedPoint": "e354c27f0c6d28853bbc73ef8efb47343e9d83cdbf6b07216a3ade9950baebca"
+      },
+      "effects": [],
+      "requires": "fp_val >= - 999999999999 && fp_val <= 999999999999",
+      "ensures": "result >= 0",
+      "forall_constraints": [],
+      "body_expr": "{ if fp_val >= 0 { fp_val } else { 0 - fp_val } }",
+      "body_summary": "{ if fp_val >= 0 { fp_val } else { 0 - fp_val } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "fp_val": "fp_val",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "fp_val",
+            "lean_name": "fp_val",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(fp_val >= - 999999999999 && fp_val <= 999999999999) -> (result >= 0)",
+        "provenance_span": {
+          "file": "std/math/fixed_point.mm",
+          "line": 99,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "ac81c9978af5a967c0d4cd549065ba8def67858ad760b17e360290e06620cb9f",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:36Z"
+      }
+    },
+    {
+      "name": "fp_negate",
+      "z3_check_result": "unsat",
+      "content_hash": "1e1c0325caac9f03f42d93cee5aa8d4b5927845e0839e8aec2ebf69e3bea154e",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/fixed_point.mm"
+        },
+        "traceability_hash": "85480f79ca82d370bf215dc0bb0c993c364ce1681d19427f25479a8385eac51a",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 3,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 6,
+        "diagnostics": [
+          "ensures clause 3 implies clause 1 under requires",
+          "ensures clause 3 implies clause 2 under requires"
+        ]
+      },
+      "proof_hash": "2c4da44fffb1539a1a437c0a7c8e6357c1e0a11f704a80643c3a8488ba02e6b7",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:FixedPoint": "e354c27f0c6d28853bbc73ef8efb47343e9d83cdbf6b07216a3ade9950baebca"
+      },
+      "effects": [],
+      "requires": "fp_val >= - 999999999999 && fp_val <= 999999999999",
+      "ensures": "result >= - 999999999999 && result <= 999999999999 && result == 0 - fp_val",
+      "forall_constraints": [],
+      "body_expr": "{ 0 - fp_val }",
+      "body_summary": "{ 0 - fp_val }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "fp_val": "fp_val",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "fp_val",
+            "lean_name": "fp_val",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(fp_val >= - 999999999999 && fp_val <= 999999999999) -> (result >= - 999999999999 && result <= 999999999999 && result == 0 - fp_val)",
+        "provenance_span": {
+          "file": "std/math/fixed_point.mm",
+          "line": 107,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "af0f0e919605500b4155130dbe396de39252f943f43971bebbe36d2a3bf78e9f",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:36Z"
+      }
+    },
+    {
+      "name": "fp_min",
+      "z3_check_result": "unsat",
+      "content_hash": "a54c3347ab7c9910015f816d13b2905945a0e938b23895180eee0e5483ac6737",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/fixed_point.mm"
+        },
+        "traceability_hash": "b4ab4677cdac48bc85e2d0444707e30f55160c7b45bf90b481aa08ebac52b200",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "e85c4f36adb3bd4ddfc36581ba2a2c19c04f672a94a18659592baab6ffa13587",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:FixedPoint": "e354c27f0c6d28853bbc73ef8efb47343e9d83cdbf6b07216a3ade9950baebca"
+      },
+      "effects": [],
+      "requires": "a >= - 999999999999 && a <= 999999999999 && b >= - 999999999999 && b <= 999999999999",
+      "ensures": "result <= a && result <= b",
+      "forall_constraints": [],
+      "body_expr": "{ if a <= b { a } else { b } }",
+      "body_summary": "{ if a <= b { a } else { b } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "a": "a",
+        "b": "b",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "a",
+            "lean_name": "a",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "b",
+            "lean_name": "b",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(a >= - 999999999999 && a <= 999999999999 && b >= - 999999999999 && b <= 999999999999) -> (result <= a && result <= b)",
+        "provenance_span": {
+          "file": "std/math/fixed_point.mm",
+          "line": 116,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "adfb80294b0a108178f56c6aad124e18a41ff196da54adc4635f23b8e7853536",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:36Z"
+      }
+    },
+    {
+      "name": "fp_max",
+      "z3_check_result": "unsat",
+      "content_hash": "fb15b9f710340561a651ef5a1a78a9fa469209f337bd13536f62d57f7549640c",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/fixed_point.mm"
+        },
+        "traceability_hash": "bddbffc9b79dc28a9fdfbc939f6fe07b7ec2b21961b0a11ce0d15da99fadb071",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "de50d28121e6f2f268f81f3c1cd39abef7800f54aca0af92d112ee92e75feccb",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:FixedPoint": "e354c27f0c6d28853bbc73ef8efb47343e9d83cdbf6b07216a3ade9950baebca"
+      },
+      "effects": [],
+      "requires": "a >= - 999999999999 && a <= 999999999999 && b >= - 999999999999 && b <= 999999999999",
+      "ensures": "result >= a && result >= b",
+      "forall_constraints": [],
+      "body_expr": "{ if a >= b { a } else { b } }",
+      "body_summary": "{ if a >= b { a } else { b } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "a": "a",
+        "b": "b",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "a",
+            "lean_name": "a",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "b",
+            "lean_name": "b",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(a >= - 999999999999 && a <= 999999999999 && b >= - 999999999999 && b <= 999999999999) -> (result >= a && result >= b)",
+        "provenance_span": {
+          "file": "std/math/fixed_point.mm",
+          "line": 125,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "26cdbe3b94797c9bab6e8a6ca7f691a125191247ab19dc0fba0ce85dcb9f5df4",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:36Z"
+      }
+    },
+    {
+      "name": "fp_clamp",
+      "z3_check_result": "unsat",
+      "content_hash": "4d94361d31f59ad0f91e0ada0e0da4b76672bb54dc9b7330fa63d5bebd9519c9",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/fixed_point.mm"
+        },
+        "traceability_hash": "e2bff8ac3d885beb2fc2fd47cdffc187b83168bc4d85f0b8da44c6465334517e",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "f133c9ae6d38aa955b9851dfefd33bc408b57a75c6b6b701352f34f7913f5617",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:FixedPoint": "e354c27f0c6d28853bbc73ef8efb47343e9d83cdbf6b07216a3ade9950baebca"
+      },
+      "effects": [],
+      "requires": "fp_val >= - 999999999999 && fp_val <= 999999999999 && min_val >= - 999999999999 && min_val <= 999999999999 && max_val >= - 999999999999 && max_val <= 999999999999 && min_val <= max_val",
+      "ensures": "result >= min_val && result <= max_val",
+      "forall_constraints": [],
+      "body_expr": "{ if fp_val < min_val { min_val } else { if fp_val > max_val { max_val } else { fp_val } } }",
+      "body_summary": "{ if fp_val < min_val { min_val } else { if fp_val > max_val { max_val } else { fp_val } } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "fp_val": "fp_val",
+        "max_val": "max_val",
+        "min_val": "min_val",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "fp_val",
+            "lean_name": "fp_val",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "min_val",
+            "lean_name": "min_val",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "max_val",
+            "lean_name": "max_val",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(fp_val >= - 999999999999 && fp_val <= 999999999999 && min_val >= - 999999999999 && min_val <= 999999999999 && max_val >= - 999999999999 && max_val <= 999999999999 && min_val <= max_val) -> (result >= min_val && result <= max_val)",
+        "provenance_span": {
+          "file": "std/math/fixed_point.mm",
+          "line": 134,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "f3911ddb486fdac578c910d2f798e06a1cf7bf7d15501e0445ddc547e7aa92a9",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:36Z"
+      }
+    }
+  ],
+  "certificate_hash": "dadcb47f68701eaec1bc969afc3466ca506576631a50770142596c73eba9e2ad",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

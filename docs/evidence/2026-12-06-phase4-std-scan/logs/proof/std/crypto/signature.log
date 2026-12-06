@@ -1,0 +1,74 @@
+🗡️  Mumei verify: verifying 'std/crypto/signature.mm'...
+  [metrics] atom 'verify_signature' verification phases:
+    Phase 0-units: unit consistency: 0.005ms
+    Phase 0-nominal: nominal struct types: 0.020ms
+    Phase 0a: spec validation: 21.271ms
+    Phase 1a: resource hierarchy: 0.001ms
+    Phase 1f: effect containment: 0.020ms
+    Phase 1f-1: replayability: 0.008ms
+    Phase 1b: BMC resource safety: 0.001ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.034ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.007ms
+    Phase 1h: MIR move analysis: 0.385ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.003ms
+    Phase 4: body evaluation: 1.257ms
+    Phase 5: ensures verification: 0.228ms
+    Phase 6: final Z3 check: 0.068ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 10, z3_check: 0.068ms
+    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc
+  ⚖️  'verify_signature': verified ✅
+  [metrics] atom 'signature_integrity' verification phases:
+    Phase 0-units: unit consistency: 0.001ms
+    Phase 0-nominal: nominal struct types: 0.020ms
+    Phase 0a: spec validation: 10.683ms
+    Phase 1a: resource hierarchy: 0.001ms
+    Phase 1f: effect containment: 0.018ms
+    Phase 1f-1: replayability: 0.007ms
+    Phase 1b: BMC resource safety: 0.001ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.047ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.007ms
+    Phase 1h: MIR move analysis: 0.299ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.003ms
+    Phase 4: body evaluation: 1.004ms
+    Phase 5: ensures verification: 0.267ms
+    Phase 6: final Z3 check: 0.088ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 10, z3_check: 0.087ms
+    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc
+  ⚖️  'signature_integrity': verified ✅
+  [metrics] atom 'signature_inputs_valid' verification phases:
+    Phase 0-units: unit consistency: 0.001ms
+    Phase 0-nominal: nominal struct types: 0.007ms
+    Phase 0a: spec validation: 7.336ms
+    Phase 1a: resource hierarchy: 0.000ms
+    Phase 1f: effect containment: 0.012ms
+    Phase 1f-1: replayability: 0.006ms
+    Phase 1b: BMC resource safety: 0.001ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.018ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.008ms
+    Phase 1h: MIR move analysis: 0.233ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.002ms
+    Phase 4: body evaluation: 0.004ms
+    Phase 5: ensures verification: 0.282ms
+    Phase 6: final Z3 check: 0.070ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 4, z3_check: 0.070ms
+    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc
+  ⚖️  'signature_inputs_valid': verified ✅
+  🔗 Cross-spec report written to: ./cross_spec.json
+  📜 Proof certificate written to: /home/ubuntu/phase4_std_measurement/raw/std/crypto/signature.proof-cert.json
+
+✅ Verification passed: 3 item(s) verified, 0 Lean escalation candidate(s)

@@ -1,0 +1,285 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:50Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/trait/iterable.mm",
+  "atoms": [
+    {
+      "name": "iterable_len_nonneg",
+      "z3_check_result": "unsat",
+      "content_hash": "3d1a6d14fcaa2857f19abcd3503560edaf978b97f3df6583578f2320d7377636",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/trait/iterable.mm"
+        },
+        "traceability_hash": "d08d3d74bf71230041a64324201d36be61a14273f873586a2c5f192d71f672e1",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": [
+          "ensures clause 1 implies clause 2 under requires"
+        ]
+      },
+      "proof_hash": "d3625f79bef44ae3866c0808203e1d46a65070923a4e7c85a8c310e8d757d2ff",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "len >= 0",
+      "ensures": "result == len && result >= 0",
+      "forall_constraints": [],
+      "body_expr": "{ len }",
+      "body_summary": "{ len }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "len": "len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "len",
+            "lean_name": "len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(len >= 0) -> (result == len && result >= 0)",
+        "provenance_span": {
+          "file": "std/trait/iterable.mm",
+          "line": 7,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "5a2a5de3b0b8df3ec7292d975db9cef098f0208176ceec85961e6cd06379a141",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:50Z"
+      }
+    },
+    {
+      "name": "iterable_in_bounds",
+      "z3_check_result": "unsat",
+      "content_hash": "1a97bc42dd08113b5d3e32e2eeaae0f5fffbb2f9c7497c176a655b149428538c",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/trait/iterable.mm"
+        },
+        "traceability_hash": "e3e3bac5e77aba02a1600a202a783dc115fbfe0d9ccd56805f2f1af19b8a24e6",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "1b003f139afffe8a3ac969d1c32f8cc5ff50e04bd7bb225eb3bb55c0aca7b6d4",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "len >= 0",
+      "ensures": "result == 0 || result == 1",
+      "forall_constraints": [],
+      "body_expr": "{ if idx >= 0 && idx < len { 1 } else { 0 } }",
+      "body_summary": "{ if idx >= 0 && idx < len { 1 } else { 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "idx": "idx",
+        "len": "len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "idx",
+            "lean_name": "idx",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "len",
+            "lean_name": "len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(len >= 0) -> (result == 0 || result == 1)",
+        "provenance_span": {
+          "file": "std/trait/iterable.mm",
+          "line": 15,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "37958e448d4ef960e2937063584ea7559fbfb10771d4a80b72d6009649691da0",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:50Z"
+      }
+    },
+    {
+      "name": "iterable_advance",
+      "z3_check_result": "unsat",
+      "content_hash": "0fdc9fb74d2c1066bc8bbf7f0227126caca96965ee9f1d69055082499010a9b9",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/trait/iterable.mm"
+        },
+        "traceability_hash": "758781ec44715afb715a3fac94faea19aa78f089c298b682b83b31b95f9ce224",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 3,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 6,
+        "diagnostics": [
+          "ensures clause 1 implies clause 2 under requires",
+          "ensures clause 1 implies clause 3 under requires"
+        ]
+      },
+      "proof_hash": "fa62b278cb6e4e3bb50c97b430c741b168eafb781e827b2a9ddc3752d187c8f0",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "len >= 0 && idx >= 0 && idx < len",
+      "ensures": "result == idx + 1 && result >= 1 && result <= len",
+      "forall_constraints": [],
+      "body_expr": "{ idx + 1 }",
+      "body_summary": "{ idx + 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "idx": "idx",
+        "len": "len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "idx",
+            "lean_name": "idx",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "len",
+            "lean_name": "len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(len >= 0 && idx >= 0 && idx < len) -> (result == idx + 1 && result >= 1 && result <= len)",
+        "provenance_span": {
+          "file": "std/trait/iterable.mm",
+          "line": 23,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "2d526080f614d99f076f63d156b2d49669608959b2bdd97b61de0fa52102699c",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:50Z"
+      }
+    }
+  ],
+  "certificate_hash": "61558029aedbba19ecc4ea56c0d00ce0d8872d0f59efa29a4988d85f959d7c35",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

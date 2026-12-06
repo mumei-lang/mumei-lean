@@ -1,0 +1,236 @@
+🗡️  Mumei verify: verifying 'std/container/sorted_map.mm'...
+  [metrics] atom 'sorted_map_insert_position' verification phases:
+    Phase 0-units: unit consistency: 0.005ms
+    Phase 0-nominal: nominal struct types: 0.026ms
+    Phase 0a: spec validation: 42.979ms
+    Phase 1a: resource hierarchy: 0.000ms
+    Phase 1f: effect containment: 0.025ms
+    Phase 1f-1: replayability: 0.006ms
+    Phase 1b: BMC resource safety: 0.001ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.018ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.007ms
+    Phase 1h: MIR move analysis: 0.426ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.003ms
+    Phase 4: body evaluation: 0.012ms
+    Phase 5: ensures verification: 0.444ms
+    Phase 6: final Z3 check: 0.047ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 10, z3_check: 0.047ms
+    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc
+  ⚖️  'sorted_map_insert_position': verified ✅
+  [metrics] atom 'sorted_map_insert_len' verification phases:
+    Phase 0-units: unit consistency: 0.001ms
+    Phase 0-nominal: nominal struct types: 0.013ms
+    Phase 0a: spec validation: 27.516ms
+    Phase 1a: resource hierarchy: 0.000ms
+    Phase 1f: effect containment: 0.011ms
+    Phase 1f-1: replayability: 0.006ms
+    Phase 1b: BMC resource safety: 0.001ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.020ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.007ms
+    Phase 1h: MIR move analysis: 0.364ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.002ms
+    Phase 4: body evaluation: 0.034ms
+    Phase 5: ensures verification: 0.407ms
+    Phase 6: final Z3 check: 0.044ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 14, z3_check: 0.044ms
+    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc
+  ⚖️  'sorted_map_insert_len': verified ✅
+  [metrics] atom 'sorted_map_key_ordered' verification phases:
+    Phase 0-units: unit consistency: 0.001ms
+    Phase 0-nominal: nominal struct types: 0.014ms
+    Phase 0a: spec validation: 13.468ms
+    Phase 1a: resource hierarchy: 0.000ms
+    Phase 1f: effect containment: 0.011ms
+    Phase 1f-1: replayability: 0.005ms
+    Phase 1b: BMC resource safety: 0.001ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.026ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.009ms
+    Phase 1h: MIR move analysis: 0.375ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.002ms
+    Phase 4: body evaluation: 0.055ms
+    Phase 5: ensures verification: 0.239ms
+    Phase 6: final Z3 check: 0.039ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 13, z3_check: 0.038ms
+    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc
+  ⚖️  'sorted_map_key_ordered': verified ✅
+  [metrics] atom 'sorted_map_new' verification phases:
+    Phase 0-units: unit consistency: 0.001ms
+    Phase 0-nominal: nominal struct types: 0.005ms
+    Phase 0a: spec validation: 27.579ms
+    Phase 1a: resource hierarchy: 0.000ms
+    Phase 1f: effect containment: 0.011ms
+    Phase 1f-1: replayability: 0.006ms
+    Phase 1b: BMC resource safety: 0.001ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.017ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.007ms
+    Phase 1h: MIR move analysis: 0.332ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.002ms
+    Phase 4: body evaluation: 0.003ms
+    Phase 5: ensures verification: 0.626ms
+    Phase 6: final Z3 check: 0.046ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 8, z3_check: 0.046ms
+    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc
+  ⚖️  'sorted_map_new': verified ✅
+  [metrics] atom 'sorted_map_insert' verification phases:
+    Phase 0-units: unit consistency: 0.001ms
+    Phase 0-nominal: nominal struct types: 0.019ms
+    Phase 0a: spec validation: 31.941ms
+    Phase 1a: resource hierarchy: 0.000ms
+    Phase 1f: effect containment: 0.018ms
+    Phase 1f-1: replayability: 0.006ms
+    Phase 1b: BMC resource safety: 0.001ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.051ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.013ms
+    Phase 1h: MIR move analysis: 0.811ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.003ms
+    Phase 4: body evaluation: 1.887ms
+    Phase 5: ensures verification: 1.529ms
+    Phase 6: final Z3 check: 0.477ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 17, z3_check: 0.477ms
+    task_id: None, timeout_ms: 30000, solver_config_fingerprint: 36afca5358cdd57f52772616d25ad3a8278f18a38f9ded649e2c0ebace22eb9f
+  ⚖️  'sorted_map_insert': verified ✅
+  [metrics] atom 'sorted_map_get' verification phases:
+    Phase 0-units: unit consistency: 0.001ms
+    Phase 0-nominal: nominal struct types: 0.035ms
+    Phase 0a: spec validation: 16.067ms
+    Phase 1a: resource hierarchy: 0.000ms
+    Phase 1f: effect containment: 0.014ms
+    Phase 1f-1: replayability: 0.006ms
+    Phase 1b: BMC resource safety: 0.002ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.117ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.021ms
+    Phase 1h: MIR move analysis: 1.368ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.002ms
+    Phase 4: body evaluation: 4.986ms
+    Phase 5: ensures verification: 0.562ms
+    Phase 6: final Z3 check: 0.278ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 65, z3_check: 0.278ms
+    task_id: None, timeout_ms: 30000, solver_config_fingerprint: 36afca5358cdd57f52772616d25ad3a8278f18a38f9ded649e2c0ebace22eb9f
+  ⚖️  'sorted_map_get': verified ✅
+  [metrics] atom 'sorted_map_len_after_insert' verification phases:
+    Phase 0-units: unit consistency: 0.001ms
+    Phase 0-nominal: nominal struct types: 0.014ms
+    Phase 0a: spec validation: 26.649ms
+    Phase 1a: resource hierarchy: 0.001ms
+    Phase 1f: effect containment: 0.016ms
+    Phase 1f-1: replayability: 0.006ms
+    Phase 1b: BMC resource safety: 0.001ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.038ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.006ms
+    Phase 1h: MIR move analysis: 0.356ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.002ms
+    Phase 4: body evaluation: 0.687ms
+    Phase 5: ensures verification: 0.314ms
+    Phase 6: final Z3 check: 0.047ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 14, z3_check: 0.047ms
+    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc
+  ⚖️  'sorted_map_len_after_insert': verified ✅
+  [metrics] atom 'sorted_map_remove' verification phases:
+    Phase 0-units: unit consistency: 0.001ms
+    Phase 0-nominal: nominal struct types: 0.018ms
+    Phase 0a: spec validation: 27.845ms
+    Phase 1a: resource hierarchy: 0.000ms
+    Phase 1f: effect containment: 0.018ms
+    Phase 1f-1: replayability: 0.007ms
+    Phase 1b: BMC resource safety: 0.001ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.063ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.009ms
+    Phase 1h: MIR move analysis: 0.633ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.002ms
+    Phase 4: body evaluation: 0.859ms
+    Phase 5: ensures verification: 1.908ms
+    Phase 6: final Z3 check: 0.266ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 17, z3_check: 0.266ms
+    task_id: None, timeout_ms: 30000, solver_config_fingerprint: 36afca5358cdd57f52772616d25ad3a8278f18a38f9ded649e2c0ebace22eb9f
+  ⚖️  'sorted_map_remove': verified ✅
+  [metrics] atom 'sorted_map_remaining_capacity' verification phases:
+    Phase 0-units: unit consistency: 0.001ms
+    Phase 0-nominal: nominal struct types: 0.006ms
+    Phase 0a: spec validation: 18.896ms
+    Phase 1a: resource hierarchy: 0.000ms
+    Phase 1f: effect containment: 0.011ms
+    Phase 1f-1: replayability: 0.008ms
+    Phase 1b: BMC resource safety: 0.001ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.025ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.008ms
+    Phase 1h: MIR move analysis: 0.367ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.002ms
+    Phase 4: body evaluation: 0.032ms
+    Phase 5: ensures verification: 0.354ms
+    Phase 6: final Z3 check: 0.046ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 11, z3_check: 0.046ms
+    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc
+  ⚖️  'sorted_map_remaining_capacity': verified ✅
+  [metrics] atom 'sorted_map_is_sorted' verification phases:
+    Phase 0-units: unit consistency: 0.001ms
+    Phase 0-nominal: nominal struct types: 0.006ms
+    Phase 0a: spec validation: 14.196ms
+    Phase 1a: resource hierarchy: 0.000ms
+    Phase 1f: effect containment: 0.011ms
+    Phase 1f-1: replayability: 0.006ms
+    Phase 1b: BMC resource safety: 0.001ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.016ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.006ms
+    Phase 1h: MIR move analysis: 0.413ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.003ms
+    Phase 4: body evaluation: 0.003ms
+    Phase 5: ensures verification: 0.307ms
+    Phase 6: final Z3 check: 0.447ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 4, z3_check: 0.447ms
+    task_id: None, timeout_ms: 30000, solver_config_fingerprint: 36afca5358cdd57f52772616d25ad3a8278f18a38f9ded649e2c0ebace22eb9f
+  ⚖️  'sorted_map_is_sorted': verified ✅
+  🔗 Cross-spec report written to: ./cross_spec.json
+Warning: 3 global invariant conflicts detected
+  📜 Proof certificate written to: /home/ubuntu/phase4_std_measurement/raw/std/container/sorted_map.proof-cert.json
+
+✅ Verification passed: 10 item(s) verified, 0 Lean escalation candidate(s)

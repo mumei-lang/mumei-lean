@@ -1,0 +1,293 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:18Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/container/priority_queue.mm",
+  "atoms": [
+    {
+      "name": "pq_push",
+      "z3_check_result": "unsat",
+      "content_hash": "481b0b6c92c35f247d231da5928a966d6a0c9fa9ffce4100bc796e3905c43f57",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/container/priority_queue.mm"
+        },
+        "traceability_hash": "46a1b46a4da277d0c8496af1020e430f362168fae2e0eff1b6d1137f804fc4e3",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 3,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 6,
+        "diagnostics": [
+          "ensures clause 1 implies clause 2 under requires",
+          "ensures clause 1 implies clause 3 under requires"
+        ]
+      },
+      "proof_hash": "699cf4ee488c5e6f78bdeab22acd31ca392e311dc1ecb4881d4f0c81512b95ac",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:PriorityQueue": "451a566ffdacd1d35a5ef5a54741820e25060a43a9367f75732c88ce50ec9351"
+      },
+      "effects": [],
+      "requires": "cap > 0 && len >= 0 && len < cap && priority >= 0",
+      "ensures": "result == len + 1 && result >= 1 && result <= cap",
+      "forall_constraints": [],
+      "body_expr": "{ len + 1 }",
+      "body_summary": "{ len + 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "cap": "cap",
+        "len": "len",
+        "priority": "priority",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "len",
+            "lean_name": "len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "cap",
+            "lean_name": "cap",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "priority",
+            "lean_name": "priority",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(cap > 0 && len >= 0 && len < cap && priority >= 0) -> (result == len + 1 && result >= 1 && result <= cap)",
+        "provenance_span": {
+          "file": "std/container/priority_queue.mm",
+          "line": 12,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "dfd9bda0bee6a28616601d97e65fe51bc08f3b33b28175709187023d44f4b1b6",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:18Z"
+      }
+    },
+    {
+      "name": "pq_pop",
+      "z3_check_result": "unsat",
+      "content_hash": "fb67936c9271582d516305b0546060e5c92bbd0cfdcef4838c6ceb3749b33d5d",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/container/priority_queue.mm"
+        },
+        "traceability_hash": "99eafa3ef737faeb97a0e9d813dcbb6ac23160ac9b90fb7545cab59a61e7afaa",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": [
+          "ensures clause 1 implies clause 2 under requires"
+        ]
+      },
+      "proof_hash": "8907440f2c9370cee92aca4c257cb3a462ba79200081fd2a65590b8596330c2c",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:PriorityQueue": "451a566ffdacd1d35a5ef5a54741820e25060a43a9367f75732c88ce50ec9351"
+      },
+      "effects": [],
+      "requires": "len > 0",
+      "ensures": "result == len - 1 && result >= 0",
+      "forall_constraints": [],
+      "body_expr": "{ len - 1 }",
+      "body_summary": "{ len - 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "len": "len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "len",
+            "lean_name": "len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(len > 0) -> (result == len - 1 && result >= 0)",
+        "provenance_span": {
+          "file": "std/container/priority_queue.mm",
+          "line": 20,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "e7a0b5060af2176853142964a99ad4c3c403d4bb8d8d597fc92a07abcf62f2bd",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:18Z"
+      }
+    },
+    {
+      "name": "pq_peek",
+      "z3_check_result": "unsat",
+      "content_hash": "007e2bfc4c0be7efff33b449525d832305231b22efe71d273368428772b5c4d7",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/container/priority_queue.mm"
+        },
+        "traceability_hash": "65d41216b1fab3fcfea85d35b0aab0033c33c5f47d6d3dcb413d597b9320dd9a",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": [
+          "ensures clause 1 implies clause 2 under requires"
+        ]
+      },
+      "proof_hash": "933df95f93e8bebeab4b9877b1de42b3ce87cfdfb8635eebfe61646f820c7182",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:PriorityQueue": "451a566ffdacd1d35a5ef5a54741820e25060a43a9367f75732c88ce50ec9351"
+      },
+      "effects": [],
+      "requires": "len > 0",
+      "ensures": "result == len && result > 0",
+      "forall_constraints": [],
+      "body_expr": "{ len }",
+      "body_summary": "{ len }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "len": "len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "len",
+            "lean_name": "len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(len > 0) -> (result == len && result > 0)",
+        "provenance_span": {
+          "file": "std/container/priority_queue.mm",
+          "line": 28,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "5c2f882f95eec149d29d0157a850fd98acbf4bd86f20af8f64921062520c207a",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:18Z"
+      }
+    }
+  ],
+  "certificate_hash": "d1bf9e3b0f7fe68a408e01dd2d27bc795bd8928cb7d5ab7cae2215a720563b09",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

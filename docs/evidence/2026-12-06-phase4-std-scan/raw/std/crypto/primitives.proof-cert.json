@@ -1,0 +1,388 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:26Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/crypto/primitives.mm",
+  "atoms": [
+    {
+      "name": "is_valid_key_len",
+      "z3_check_result": "unsat",
+      "content_hash": "eaf39e3e0a6eb40e50066fd2bb3effe1a272f69eebaccfdfe9c55c8d78a6e3ad",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/crypto/primitives.mm"
+        },
+        "traceability_hash": "5e95e7287f6c0ee9abb5753bb6d47d76fbb44d53787b584cbba4dba27407fe1a",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "a03dd1cfa31e9f19b94d197e614579f64b1723d51018f7280fd80fb9b20c25e1",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "min_len >= 0 && max_len >= min_len",
+      "ensures": "result == 0 || result == 1",
+      "forall_constraints": [],
+      "body_expr": "{ if key_len >= min_len { if key_len <= max_len { 1 } else { 0 } } else { 0 } }",
+      "body_summary": "{ if key_len >= min_len { if key_len <= max_len { 1 } else { 0 } } else { 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "key_len": "key_len",
+        "max_len": "max_len",
+        "min_len": "min_len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "key_len",
+            "lean_name": "key_len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "min_len",
+            "lean_name": "min_len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "max_len",
+            "lean_name": "max_len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(min_len >= 0 && max_len >= min_len) -> (result == 0 || result == 1)",
+        "provenance_span": {
+          "file": "std/crypto/primitives.mm",
+          "line": 11,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "2719f963545176613ed663f7615766401faa6fb31640c23e76240ccdb63c0822",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:26Z"
+      }
+    },
+    {
+      "name": "is_valid_nonce_len",
+      "z3_check_result": "unsat",
+      "content_hash": "e09106b99824afe2ca540ceb39ecd875b9501d5047479217d23165831557a18a",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/crypto/primitives.mm"
+        },
+        "traceability_hash": "4fd9bfc5c345c2d23e52d494c7da02e01e40aafba248ffd7cc2365e332b0c260",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "12bf318f1eb47caa311b88174e476b35fa30c87641beec65572f6f510f8b5356",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "nonce_len >= 0 && expected_len > 0",
+      "ensures": "result == 0 || result == 1",
+      "forall_constraints": [],
+      "body_expr": "{ if nonce_len == expected_len { 1 } else { 0 } }",
+      "body_summary": "{ if nonce_len == expected_len { 1 } else { 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "expected_len": "expected_len",
+        "nonce_len": "nonce_len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "nonce_len",
+            "lean_name": "nonce_len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "expected_len",
+            "lean_name": "expected_len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(nonce_len >= 0 && expected_len > 0) -> (result == 0 || result == 1)",
+        "provenance_span": {
+          "file": "std/crypto/primitives.mm",
+          "line": 19,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "9e270fe3a946e9ead75fd2bb26f098011701a805cdf17a771dc44371493eca5f",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:26Z"
+      }
+    },
+    {
+      "name": "constant_time_eq_flag",
+      "z3_check_result": "unsat",
+      "content_hash": "52ec5e8f4eac95c5c8609edb0eb1f3ccd17463d4c3d66a862612ce2cec09d43a",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/crypto/primitives.mm"
+        },
+        "traceability_hash": "7bad1282a82fd90637fb410b735896d08e09506e84984cf73b0192d667f256fb",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "326a568f9902c71275a42d7826c14ebc9ba8efb0421a5e10a1c10b9572b675ac",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "left >= 0 && right >= 0",
+      "ensures": "result == 0 || result == 1",
+      "forall_constraints": [],
+      "body_expr": "{ if left == right { 1 } else { 0 } }",
+      "body_summary": "{ if left == right { 1 } else { 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "left": "left",
+        "result": "result",
+        "right": "right"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "left",
+            "lean_name": "left",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "right",
+            "lean_name": "right",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(left >= 0 && right >= 0) -> (result == 0 || result == 1)",
+        "provenance_span": {
+          "file": "std/crypto/primitives.mm",
+          "line": 27,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "be6755c899bc1ce12b8b4586e5fadeb8b33e50052e2fecc683590a1aaae4907c",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:26Z"
+      }
+    },
+    {
+      "name": "digest_len_ok",
+      "z3_check_result": "unsat",
+      "content_hash": "da3ec14c9f33543c387bece6ea7b950120629813411a4bd67a00d2f705294aef",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/crypto/primitives.mm"
+        },
+        "traceability_hash": "488d41acbd212f4019bc63df2d8ed74dfea9e00e5364c3e202964d1da5767edf",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "5d108256d1d1d3930e444f8d9bc7833a73f38f96e6e3f351c035da3536112f07",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "digest_len >= 0 && max_digest_len > 0",
+      "ensures": "result == 0 || result == 1",
+      "forall_constraints": [],
+      "body_expr": "{ if digest_len > 0 { if digest_len <= max_digest_len { 1 } else { 0 } } else { 0 } }",
+      "body_summary": "{ if digest_len > 0 { if digest_len <= max_digest_len { 1 } else { 0 } } else { 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "digest_len": "digest_len",
+        "max_digest_len": "max_digest_len",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "digest_len",
+            "lean_name": "digest_len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "max_digest_len",
+            "lean_name": "max_digest_len",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(digest_len >= 0 && max_digest_len > 0) -> (result == 0 || result == 1)",
+        "provenance_span": {
+          "file": "std/crypto/primitives.mm",
+          "line": 35,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "29afa29a456d06b97675f47e87a068418099d898b64cf68059bd11236cc09981",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:26Z"
+      }
+    }
+  ],
+  "certificate_hash": "6a3daf5edc22cf0989f51f985021b6913509ac462f124ef4f95a8ab6a1fc4a0b",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

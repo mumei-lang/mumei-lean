@@ -1,0 +1,228 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:39Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/math/pow.mm",
+  "atoms": [
+    {
+      "name": "pow_small",
+      "z3_check_result": "unsat",
+      "content_hash": "6d3a81ee7dead3b8a0d5c54ae93a91320127dfad73e69d581672bcc115398e1c",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/pow.mm"
+        },
+        "traceability_hash": "dd12b6f57995453d1108e592d8666b165fab22c3c3922934013bf775f46666d6",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "bfe4dcb73846b359b36b9880fe688777166aa4ff2cd968b7aad705345a8cab80",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "base >= 0 && base <= 1000 && exp >= 0 && exp <= 3",
+      "ensures": "(exp == 0 && result == 1) ||(exp == 1 && result == base) ||(exp == 2 && result == base * base) ||(exp == 3 && result == base * base * base)",
+      "forall_constraints": [],
+      "body_expr": "{ if exp == 0 { 1 } else { if exp == 1 { base } else { if exp == 2 { base * base } else { base * base * base } } } }",
+      "body_summary": "{ if exp == 0 { 1 } else { if exp == 1 { base } else { if exp == 2 { base * base } else { base * base * base } } } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "nonlinear_arithmetic",
+      "logic_fragment_tags": [
+        "nonlinear_arithmetic"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "base": "base",
+        "exp": "exp",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "base",
+            "lean_name": "base",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "exp",
+            "lean_name": "exp",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(base >= 0 && base <= 1000 && exp >= 0 && exp <= 3) -> ((exp == 0 && result == 1) ||(exp == 1 && result == base) ||(exp == 2 && result == base * base) ||(exp == 3 && result == base * base * base))",
+        "provenance_span": {
+          "file": "std/math/pow.mm",
+          "line": 6,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "integer_overflow_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior."
+        ],
+        "proof_trace_hints": [
+          "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_i64_overflow_bridge",
+          "mumei_i64_add_overflow_bridge",
+          "mumei_div_by_zero_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "96b83f20a6c4cc2e0b5c284170da85f2cb62eee39a3af9d61a64c30a9bdefa7f",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:39Z"
+      }
+    },
+    {
+      "name": "pow_saturating",
+      "z3_check_result": "unsat",
+      "content_hash": "208bef24ddcebdf09d3fe7b3c7cbfdf17ae1d317392474444fda731a095bad0c",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/pow.mm"
+        },
+        "traceability_hash": "7d8a80440c05794d78ce2d98685ccbd9e28a1a53949417fe8a7e4ac922343171",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 6,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 30,
+        "diagnostics": []
+      },
+      "proof_hash": "24ebc358baaf44ac31792d57eb6f8c0552eb41e1857c0214f90137cf2f2c8aff",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "base >= 0 && base <= 1000 && exp >= 0 && exp <= 3 && max_val >= 0",
+      "ensures": "result >= 0 && result <= max_val &&(exp != 0 ||(1 <= max_val && result == 1) ||(max_val < 1 && result == max_val)) &&(exp != 1 ||(base <= max_val && result == base) ||(base > max_val && result == max_val)) &&(exp != 2 ||(base * base <= max_val && result == base * base) ||(base * base > max_val && result == max_val)) &&(exp != 3 ||(base * base * base <= max_val && result == base * base * base) ||(base * base * base > max_val && result == max_val))",
+      "forall_constraints": [],
+      "body_expr": "{ let p = if exp == 0 { 1 } else { if exp == 1 { base } else { if exp == 2 { base * base } else { base * base * base } } }; if p <= max_val { p } else { max_val } }",
+      "body_summary": "{ let p = if exp == 0 { 1 } else { if exp == 1 { base } else { if exp == 2 { base * base } else { base * base * base } } }; if p <= max_val { p } else { max_val } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "nonlinear_arithmetic",
+      "logic_fragment_tags": [
+        "nonlinear_arithmetic"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "base": "base",
+        "exp": "exp",
+        "max_val": "max_val",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "base",
+            "lean_name": "base",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "exp",
+            "lean_name": "exp",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "max_val",
+            "lean_name": "max_val",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(base >= 0 && base <= 1000 && exp >= 0 && exp <= 3 && max_val >= 0) -> (result >= 0 && result <= max_val &&(exp != 0 ||(1 <= max_val && result == 1) ||(max_val < 1 && result == max_val)) &&(exp != 1 ||(base <= max_val && result == base) ||(base > max_val && result == max_val)) &&(exp != 2 ||(base * base <= max_val && result == base * base) ||(base * base > max_val && result == max_val)) &&(exp != 3 ||(base * base * base <= max_val && result == base * base * base) ||(base * base * base > max_val && result == max_val)))",
+        "provenance_span": {
+          "file": "std/math/pow.mm",
+          "line": 16,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "integer_overflow_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior."
+        ],
+        "proof_trace_hints": [
+          "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_i64_overflow_bridge",
+          "mumei_i64_add_overflow_bridge",
+          "mumei_div_by_zero_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "986b802bdc8040ad62d3ae801e562cc8512544428ef5e33e55f94067443441a7",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:40Z"
+      }
+    }
+  ],
+  "certificate_hash": "c9e13fefde2302d6d5f2a295a0616638d79ba37c698d9e3852c534e6ea865745",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

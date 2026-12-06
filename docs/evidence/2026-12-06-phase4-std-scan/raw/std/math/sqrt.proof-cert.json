@@ -1,0 +1,110 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:48Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/math/sqrt.mm",
+  "atoms": [
+    {
+      "name": "isqrt",
+      "z3_check_result": "unsat",
+      "content_hash": "792f9599f2ec0a81d1bc96ef25f7646430e91e3cec6a368e9cd29c6507299746",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/sqrt.mm"
+        },
+        "traceability_hash": "625df1996c32205c93779629552099327b77d324aea1250fcc13097b8aff34e5",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 3,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 6,
+        "diagnostics": []
+      },
+      "proof_hash": "37a15b23c5a861178b397385fa1a84c873831b96d6dffb9e7325663eee5c2998",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "n >= 0",
+      "ensures": "result >= 0 && result * result <= n && n <(result + 1) *(result + 1)",
+      "forall_constraints": [],
+      "body_expr": "{ if n < 1 { 0 } else { let lo = 1; let hi = n; let mid = 0; while lo < hi invariant: lo >= 1 && lo <= hi && hi <= n && lo * lo <= n && n <(hi + 1) *(hi + 1) decreases: hi - lo { mid =(lo + hi + 1) / 2; if mid * mid <= n { lo = mid } else { hi = mid - 1 } }; lo } }",
+      "body_summary": "{ if n < 1 { 0 } else { let lo = 1; let hi = n; let mid = 0; while lo < hi invariant: lo >= 1 && lo <= hi && hi <= n && lo * lo <= n && n <(hi + 1) *(hi + 1) decreases: hi - lo { mid =(lo + hi + 1) / 2; if mid * mid <= n { lo = mid } else { hi = mid - 1 } }; lo } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "nonlinear_arithmetic",
+      "logic_fragment_tags": [
+        "nonlinear_arithmetic",
+        "recursive_invariant"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "n": "n",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "loop_invariant",
+        "binders": [
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0) -> (result >= 0 && result * result <= n && n <(result + 1) *(result + 1))",
+        "provenance_span": {
+          "file": "std/math/sqrt.mm",
+          "line": 6,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "integer_overflow_bridge",
+          "loop_invariant_recursion",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior."
+        ],
+        "proof_trace_hints": [
+          "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_i64_overflow_bridge",
+          "mumei_i64_add_overflow_bridge",
+          "mumei_div_by_zero_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "280a823f82118d9c412639e4e1b69bcd7581df91ce229f9e68369a4c12d1699f",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:48Z"
+      }
+    }
+  ],
+  "certificate_hash": "619ada881662ac8194e326208e599e6f544ea8bcbb24879eb508de0725f64a24",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

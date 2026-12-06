@@ -202,6 +202,7 @@ jobs:
           python -m pytest \
               tests/test_lean_bridge_e2e.py \
               tests/test_bridge.py \
+              tests/test_verify_axiom_audit.py \
               -v \
               --run-integration \
               -k "lake_available" \

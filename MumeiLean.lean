@@ -25,6 +25,7 @@ import MumeiLean.StdMathSettlement
 import MumeiLean.Concurrency
 import MumeiLean.AuthorizationModel
 import MumeiLean.StructuralLemmas
+import MumeiLean.StructuralLemmas.Boolean
 
 /-!
 # MumeiLean

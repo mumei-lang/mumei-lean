@@ -22,7 +22,17 @@ This packet provides raw evidence for the #177 scan and the #178 live structural
 | `structural-audit/structural_axiom_audit.json` | `415841527edce89c220ea415d6deaa28e00a80a3d4676dae01f805e3380323a6` | 1476 | `f82159f1325309753f5869ae7e87299063a721ce` |
 | `structural-negative-control/structural_axiom_audit.json` | `7584e42655d24fcac9507012943a5231e1c1b028db14e352172b71280406ed3f` | 1276 | `23709ae77f729db375549adcb509c44dbacb5f39` |
 
-## Verify the raw bytes
+## Resolve paths and verify the raw bytes
+
+In `manifest.json`, resolve `modules[].cert`, `modules[].log`,
+`modules[].escalation.bundle`, and `modules[].escalation.log` relative to
+this evidence directory. The recorded commands retain their original absolute
+`--output` paths: for a vendored file, replace the prefix
+`/home/ubuntu/phase4_std_measurement/` with this evidence directory, keeping
+the remaining path unchanged. `modules[].module` identifies a source file
+relative to the pinned mumei checkout. The recorded binary and Z3 library
+paths refer to the measurement host; those binaries and the std source tree
+are not vendored here.
 
 From the repository root, verify all 127 raw files:
 

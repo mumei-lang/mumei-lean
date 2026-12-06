@@ -1,0 +1,9 @@
+ingested   3 Lean candidate(s) from docs/evidence/2026-12-06-phase4-std-scan/raw/std/algebra/finite_field.proof-cert.json (0 partial translation)
+wrote /home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/summary.json (3 Lean candidate(s) across 1 module(s))
+tactic search ladder ranked by /home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/data/tactic_search_history.json (fingerprint 50e9f27f99b2cbbf6c807453cadf01104467695e3a4bd8e2426cd1b82dec784c)
+tactic search (build_failure) adopted `mumei_ff_mod` for atom ff_mul_add_distributive in 4.560s
+tactic search (build_failure) adopted `mumei_ff_pow` for atom ff_pow_square_expands in 3.349s
+`lake build` after tactic search exited with status 0; log: /home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/lake_build.log
+`lake build` exited with status 0; log: /home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/lake_build.log
+lean escalation took 32.785s
+wrote /home/ubuntu/repos/ff-bridge-probe.22YXUq/cert_run/replay/finite_field.lean-cert.json

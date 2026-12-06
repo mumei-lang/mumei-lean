@@ -22,6 +22,7 @@ An explicit command-line repository path takes precedence over its environment v
 | `scripts/ingest_cert.py` | 5 | Translate a mumei .proof-cert.json into Lean theorem sources. |
 | `scripts/lean_to_executable.py` | 9 | Compile a Lean 4 executable and copy its .lean-cert.json. |
 | `scripts/sync_contract_constants.py` | 7 | — |
+| `scripts/verify_axiom_audit.py` | 5 | Independently verify the axiom policy disclosed in Lean certificates. |
 
 ## `scripts/bridge.py`
 
@@ -156,3 +157,18 @@ Compile a Lean 4 executable and copy its .lean-cert.json.
 | `--mumei-agent-repo` | `<MUMEI_AGENT_REPO>` | no | — | — |
 | `--require-siblings` | — | no | — | — |
 | `--print` | — | no | — | — |
+
+
+## `scripts/verify_axiom_audit.py`
+
+Independently verify the axiom policy disclosed in Lean certificates.
+
+### Options
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--cert` | `<CERT>` | yes | — | Path to the Lean certificate. |
+| `--raw-audit` | `<RAW_AUDIT>` | no | — | Compare the producer's per-theorem audit JSON. |
+| `--toolchain-file` | `<TOOLCHAIN_FILE>` | no | — | Compare the expected lean-toolchain pin. |
+| `--run-lean` | — | no | — | Re-audit in a trusted, pre-built Lake project. |
+| `--repo-dir` | `<REPO_DIR>` | no | — | Lake project root for --run-lean. |

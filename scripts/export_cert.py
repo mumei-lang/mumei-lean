@@ -502,6 +502,8 @@ def _atom_proved(
         return False
     if not _lean_result_contract_current(metadata):
         return False
+    if metadata is not None and "axiom_audit" in metadata and metadata["axiom_audit"] != "passed":
+        return False
     if dual_check and not _dual_check_audit_passed(metadata):
         return False
     source_reason = atom.get("manual_lemma_reason")
@@ -735,6 +737,8 @@ def upgrade_certificate(
     harness_contract: Optional[Dict[str, Any]] = None,
     known_witness_override: Optional[Iterable[str]] = None,
     dual_check: bool = False,
+    *,
+    lean_toolchain: str | None = None,
 ) -> dict:
     """Return a new certificate dict with successful Lean proofs marked.
 
@@ -810,6 +814,8 @@ def upgrade_certificate(
         )
 
     out["lean_version"] = lean_version
+    if lean_toolchain:
+        out["lean_toolchain"] = lean_toolchain
     out["lean_cert_schema_version"] = LEAN_CERT_SCHEMA_VERSION
     if harness_contract is not None:
         # The vendored proof-cert schema (and mumei's ``ProofCertificate``

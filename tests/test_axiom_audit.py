@@ -264,7 +264,7 @@ def test_bridge_axiom_audit_controls_promotion_and_metadata(
     else:
         assert atom["z3_check_result"] != "lean_verified"
     audit_json = json.loads((out_dir / "axiom_audit.json").read_text())
-    assert audit_json[theorem] == {
+    assert {key: audit_json[theorem][key] for key in ("status", "axioms", "disallowed")} == {
         "status": status,
         "axioms": axioms,
         "disallowed": disallowed,
@@ -724,7 +724,7 @@ def test_unrenderable_theorem_is_reported_as_error_without_blocking_module(
     assert exported["unrenderable_atom"]["z3_check_result"] != "lean_verified"
     assert exported["renderable_atom"]["z3_check_result"] == "lean_verified"
     audit_json = json.loads((out_dir / "axiom_audit.json").read_text())
-    assert audit_json[unrendered_key] == {
+    assert {key: audit_json[unrendered_key][key] for key in ("status", "axioms", "disallowed")} == {
         "status": "error",
         "axioms": [],
         "disallowed": [],
@@ -820,7 +820,7 @@ def test_unrendered_atom_cannot_collide_with_rendered_theorem_name(
     assert exported["foo-bar"]["z3_check_result"] != "lean_verified"
     assert exported["foo_bar"]["z3_check_result"] == "lean_verified"
     audit_json = json.loads((out_dir / "axiom_audit.json").read_text())
-    assert audit_json[unrendered_key] == {
+    assert {key: audit_json[unrendered_key][key] for key in ("status", "axioms", "disallowed")} == {
         "status": "error",
         "axioms": [],
         "disallowed": [],

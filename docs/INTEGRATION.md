@@ -23,7 +23,7 @@ Field handling is fixed:
 | `logic_fragment_tags` | Ordered fragment tags used for bridge lemma selection, metrics, and mumei certificate parity. |
 | `translator_ir` | Typed lowering contract emitted into generated Lean and copied into `.lean-cert.json` for mumei-side auditing. |
 | `manual_lemma_reason` | Stable reason a generated theorem needs human lemma work; dry runs should emit `manual_lemma_required`, not `lean_verified`. |
-| `kernel_axioms` / `axiom_audit` | Kernel-reported axioms and the audit status (`passed`, `rejected`, or `error`) for an audited theorem. |
+| `kernel_axioms` / `axiom_audit` | Kernel-reported axioms and the effective audit status (`passed`, `rejected`, or `error`) for an audited theorem. |
 | `lean_dual_check` | Separate Lean re-proof metadata for a Z3-unsat verified atom; it does not change the atom's proof status or Z3 result. |
 | `stale_translator` | mumei-side rejection when `translator_version` or `bridge_lemma_hash` differs from the current mumei/mumei-lean contract. |
 
@@ -37,16 +37,22 @@ The existing Z3-unknown route can promote a candidate to `lean_verified` when al
 2. Generated Lean builds successfully without unresolved manual-lemma placeholders.
 3. The exported atom and `lean_result_metadata` both carry the current `translator_version`.
 4. The exported atom and `lean_result_metadata` both carry the current `bridge_lemma_hash`.
-5. The Lean kernel axiom audit passes: only `propext`, `Classical.choice`, and
-   `Quot.sound` are allowed. Any other axiom rejects promotion; missing theorem
+5. The Lean kernel axiom audit passes: `propext`, `Classical.choice`, and
+   `Quot.sound` are allowed. The only exception is `Lean.ofReduceBool` as
+   the sole extra axiom on an atom explicitly encoded as `bv64` (kernel
+   reflection in `bv_decide`). Other encodings receive no exception, and
+   `Lean.trustCompiler` is never allowed. Any disallowed axiom rejects promotion; missing theorem
    output, a failed audit process, or a timeout is an error and also blocks
    promotion. `--no-build` and missing-Lake paths do not run the audit and
    promote nothing.
 
-Audited escalations record `kernel_axioms` and `axiom_audit` in
-`lean_result_metadata`. The complete theorem-to-result map is written to
-`<out-dir>/axiom_audit.json`; when `--summary-json` is used, its `axiom_audit`
-object counts passed, rejected, and error results.
+Audited escalations disclose `kernel_axioms`, the effective `axiom_audit`,
+the raw status, and any scoped allowance in `lean_result_metadata`. The
+theorem-to-result map in `<out-dir>/axiom_audit.json` retains the raw
+`status`, `axioms`, and `disallowed`, and adds `effective_audit_status` and
+the allowance metadata. `--summary-json` counts effective results.
+See the [consumer procedure](CONSUMER_AXIOM_AUDIT_PROCEDURE.md) for the
+independent check and its boundaries.
 
 The bridge audits one Lean module per invocation. After an aggregate build
 fails, it rebuilds each module before its audit; a module that does not build

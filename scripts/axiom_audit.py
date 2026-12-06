@@ -11,12 +11,44 @@ STANDARD_KERNEL_AXIOMS = frozenset(
     {"propext", "Classical.choice", "Quot.sound"}
 )
 DEFAULT_AXIOM_AUDIT_TIMEOUT_S = 300.0
+AXIOM_AUDIT_POLICY = "mumei-lean.axiom-audit/v1"
+BV64_REFLECTION_AXIOM = "Lean.ofReduceBool"
+BV64_ALLOWANCE_REASON = "bv64_bv_decide_kernel_reflection"
 
 
 class AuditResult(TypedDict):
     status: Literal["passed", "rejected", "error"]
     axioms: list[str]
     disallowed: list[str]
+
+
+class ScopedAuditResult(AuditResult):
+    raw_axiom_audit_status: Literal["passed", "rejected", "error"]
+    effective_audit_status: Literal["passed", "rejected", "error"]
+    scoped_allowance_applied: bool
+    scoped_allowance_reason: str | None
+    axiom_audit_policy: str
+    encoding: str
+
+
+def scope_axiom_audit(raw: AuditResult, encoding: str) -> ScopedAuditResult:
+    # bv_decide uses kernel reflection on bv64; this does not authorize
+    # Lean.ofReduceBool on int or Lean.trustCompiler on any encoding.
+    applied = (
+        raw["status"] == "rejected"
+        and encoding == "bv64"
+        and set(raw["axioms"]) - STANDARD_KERNEL_AXIOMS == {BV64_REFLECTION_AXIOM}
+        and set(raw["disallowed"]) == {BV64_REFLECTION_AXIOM}
+    )
+    return {
+        **raw,
+        "raw_axiom_audit_status": raw["status"],
+        "effective_audit_status": "passed" if applied else raw["status"],
+        "scoped_allowance_applied": applied,
+        "scoped_allowance_reason": BV64_ALLOWANCE_REASON if applied else None,
+        "axiom_audit_policy": AXIOM_AUDIT_POLICY,
+        "encoding": encoding,
+    }
 
 
 _NO_AXIOMS_RE = re.compile(

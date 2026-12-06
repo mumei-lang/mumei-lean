@@ -37,7 +37,9 @@ try:
     from .axiom_audit import (
         AuditResult,
         DEFAULT_AXIOM_AUDIT_TIMEOUT_S,
+        ScopedAuditResult,
         run_axiom_audit,
+        scope_axiom_audit,
     )
     from .proofcert import Z3CheckResult
     from .ingest_cert import (
@@ -109,7 +111,9 @@ except ImportError:  # pragma: no cover - direct ``python scripts/bridge.py``
     from axiom_audit import (  # type: ignore
         AuditResult,
         DEFAULT_AXIOM_AUDIT_TIMEOUT_S,
+        ScopedAuditResult,
         run_axiom_audit,
+        scope_axiom_audit,
     )
     from proofcert import Z3CheckResult  # type: ignore
     from ingest_cert import (  # type: ignore
@@ -190,7 +194,7 @@ def _empty_axiom_audit_counts() -> dict[str, int]:
 
 def _write_axiom_audit_report(
     out_dir: Path,
-    results: Dict[str, AuditResult],
+    results: Dict[str, ScopedAuditResult],
 ) -> None:
     path = out_dir / "axiom_audit.json"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -199,10 +203,10 @@ def _write_axiom_audit_report(
     )
 
 
-def _axiom_audit_counts(results: Dict[str, AuditResult]) -> dict[str, int]:
+def _axiom_audit_counts(results: Dict[str, ScopedAuditResult]) -> dict[str, int]:
     counts = _empty_axiom_audit_counts()
     for result in results.values():
-        status = result["status"]
+        status = result["effective_audit_status"]
         if status in counts:
             counts[status] += 1
     return counts
@@ -293,7 +297,7 @@ def _audit_proved_atoms(
     repo_dir: Path,
     out_dir: Path,
     module_prefix: str,
-) -> Tuple[Dict[str, AuditResult], Dict[AtomKey, AuditResult]]:
+) -> Tuple[Dict[str, ScopedAuditResult], Dict[AtomKey, Tuple[str, ScopedAuditResult]]]:
     theorem_by_atom: Dict[AtomKey, str] = {}
     atoms_by_key: Dict[AtomKey, IngestedAtom] = {}
     theorems_by_module: Dict[str, Set[str]] = {}
@@ -387,28 +391,14 @@ def _audit_proved_atoms(
                         "disallowed": list(disallowed),
                     }
 
-    results_by_atom: Dict[AtomKey, AuditResult] = {}
+    scoped_results: Dict[str, ScopedAuditResult] = {}
+    results_by_atom: Dict[AtomKey, Tuple[str, ScopedAuditResult]] = {}
     for key, theorem in theorem_by_atom.items():
-        result = dict(audit_results[theorem])
-        atom_for_scope = atoms_by_key.get(key)
-        if (
-            atom_for_scope is not None
-            and atom_for_scope.encoding == "bv64"
-            and result["status"] == "rejected"
-            and set(result["disallowed"]) <= {"Lean.ofReduceBool"}
-        ):
-            # ``bv_decide`` closes bitvector goals through a verified SAT
-            # certificate checker whose kernel reflection is expressed as
-            # ``Lean.ofReduceBool`` — the axiom is intrinsic to the tactic
-            # and cannot be eliminated. Scope the allowance to bv64 atoms
-            # only; the full axiom list stays recorded in ``axioms`` so the
-            # trust-base widening is disclosed in the certificate rather
-            # than hidden.
-            result["status"] = "passed"
-            result["disallowed"] = []
-        results_by_atom[key] = result
-        if result["status"] == "rejected":
-            atom = atoms_by_key[key]
+        atom = atoms_by_key[key]
+        result = scope_axiom_audit(audit_results[theorem], atom.encoding)
+        results_by_atom[key] = (theorem, result)
+        scoped_results[theorem] = result
+        if result["effective_audit_status"] == "rejected":
             print(
                 f"warning: kernel axiom audit rejected atom {atom.name}: "
                 f"disallowed axioms: {', '.join(result['disallowed'])}",
@@ -428,12 +418,12 @@ def _audit_proved_atoms(
                 atom.name in proved_names
                 and atom.name not in failed_names
                 and result is not None
-                and result["status"] != "passed"
+                and result[1]["effective_audit_status"] != "passed"
             ):
                 failed.append(atom.name)
                 failed_names.add(atom.name)
 
-    return audit_results, results_by_atom
+    return scoped_results, results_by_atom
 
 
 def _candidate_metadata(
@@ -677,7 +667,7 @@ def _metadata_for_atoms(
     lean_solver_time_s: Optional[float] = None,
     tactic_search_results: Optional[Dict[AtomKey, TacticSearchResult]] = None,
     build_failures: Optional[List[dict]] = None,
-    axiom_audit_by_atom: Optional[Dict[AtomKey, AuditResult]] = None,
+    axiom_audit_by_atom: Optional[Dict[AtomKey, Tuple[str, ScopedAuditResult]]] = None,
 ) -> Dict[str, dict]:
     metadata_by_atom: Dict[str, dict] = {}
     known_witness_proved = known_witness_proved or set()
@@ -709,10 +699,23 @@ def _metadata_for_atoms(
         )
         if _atom_key(atom) in known_witness_proved:
             metadata = _known_witness_metadata(atom, metadata, harness_stage)
-        audit_result = axiom_audit_by_atom.get(_atom_key(atom))
-        if audit_result is not None:
+        audit = axiom_audit_by_atom.get(_atom_key(atom))
+        if audit is not None:
+            theorem, audit_result = audit
             metadata["kernel_axioms"] = list(audit_result["axioms"])
-            metadata["axiom_audit"] = audit_result["status"]
+            metadata["axiom_audit"] = audit_result["effective_audit_status"]
+            metadata["axiom_audit_theorem"] = theorem
+            metadata["axiom_audit_module"] = _module_to_lean_namespace(
+                atom.module_key, module_prefix
+            )
+            for field in (
+                "raw_axiom_audit_status",
+                "scoped_allowance_applied",
+                "scoped_allowance_reason",
+                "axiom_audit_policy",
+                "encoding",
+            ):
+                metadata[field] = audit_result[field]
         metadata_by_atom[atom.name] = metadata
     return metadata_by_atom
 
@@ -1900,8 +1903,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
 
     if lake_missing:
-        axiom_audit_results: Dict[str, AuditResult] = {}
-        axiom_audit_by_atom: Dict[AtomKey, AuditResult] = {}
+        axiom_audit_results: Dict[str, ScopedAuditResult] = {}
+        axiom_audit_by_atom: Dict[AtomKey, Tuple[str, ScopedAuditResult]] = {}
     else:
         axiom_audit_results, axiom_audit_by_atom = _audit_proved_atoms(
             atoms_per_payload,
@@ -1915,7 +1918,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         known_witness_proved.difference_update(
             key
             for key in tuple(known_witness_proved)
-            if axiom_audit_by_atom.get(key, {}).get("status") != "passed"
+            if key not in axiom_audit_by_atom
+            or axiom_audit_by_atom[key][1]["effective_audit_status"] != "passed"
         )
     _write_axiom_audit_report(args.out_dir, axiom_audit_results)
     summary_payload["axiom_audit"] = _axiom_audit_counts(axiom_audit_results)
@@ -1970,12 +1974,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.no_export:
         return rc
 
+    toolchain_path = args.repo_dir / "lean-toolchain"
+    lean_toolchain = toolchain_path.read_text(encoding="utf-8").strip() if toolchain_path.is_file() else None
     if len(payloads) == 1:
         upgraded = upgrade_certificate(
             cert=payloads[0][1],
             proved_atoms=proved_per_payload[0],
             failed_atoms=per_payload_failed[0],
             lean_version=args.lean_version,
+            lean_toolchain=lean_toolchain,
             atom_metadata=metadata_per_payload[0],
             harness_contract=harness_contract,
             dual_check=args.dual_check,
@@ -2007,6 +2014,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             proved_atoms=proved,
             failed_atoms=failed,
             lean_version=args.lean_version,
+            lean_toolchain=lean_toolchain,
             atom_metadata=metadata,
             harness_contract=harness_contract,
             dual_check=args.dual_check,

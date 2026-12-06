@@ -1,0 +1,70 @@
+# Consumer Lean axiom audit (v0.7.4 readiness)
+
+Use this procedure to verify the axiom policy for Lean escalation evidence
+and Z3-unsat dual checks. It does not change any certificate or acceptance
+verdict. In particular, a passing audit alone does not establish source-to-Lean
+translation correctness, theorem equivalence to the source obligation, or
+artifact authenticity.
+
+## Verify the evidence
+
+1. Obtain the emitted `.lean-cert.json`, its accompanying `axiom_audit.json`,
+   and the producer's pinned `lean-toolchain`. Keep the original bytes and
+   compare their SHA-256 values with independently trusted pins; matching JSON
+   fields alone are not a provenance check. Retain the source obligation and
+   exact generated Lean sources if you will re-audit in Lean.
+2. From the verifier checkout, run the byte-only check (no Lean execution):
+
+   ```sh
+   python scripts/verify_axiom_audit.py \
+     --cert evidence/module.lean-cert.json \
+     --raw-audit evidence/axiom_audit.json \
+     --toolchain-file evidence/lean-toolchain
+   ```
+
+   Both comparison inputs are optional, but omit one only if it is
+   unavailable and report that the corresponding comparison was not made.
+   Older exports can be checked when they contain the audit fields; the
+   legacy `lean_version` can stand in for `lean_toolchain` only if it
+   contains the exact pin. An absent or unknown pin cannot pass a requested
+   toolchain comparison.
+3. Exit 0 means every applicable row passes this check; exit 1 means a policy,
+   evidence, or input failure. Read `overall_status`, the input digests,
+   and per-atom `reasons`. A certificate with only `not_applicable` rows
+   has no Lean audit evidence. An audited row is checked even when it was
+   not promoted; an unaudited Lean attempt does not count as a proof. A
+   dual check stays separate, with the original Z3 `unsat` verdict.
+4. The policy allows `propext`, `Classical.choice`, and `Quot.sound`
+   everywhere. Only explicit atom-level `encoding: "bv64"` may add
+   `Lean.ofReduceBool`, and only as the sole extra axiom. The valid scoped row
+   has raw `rejected`, effective `passed`, and
+   `scoped_allowance_applied: true`. Producer claims and optional raw entries
+   must agree with the independent result. A raw file may contain rows for
+   other certificates from the same run; only theorems cited by the supplied
+   certificate are compared.
+
+## Optional live replay
+
+Use a trusted, isolated Lake project. Verify the source/proof-identity join,
+the generated Lean sources and dependency pins before building. Do not build
+or import untrusted producer code as part of byte validation. Build the
+referenced modules with the pinned toolchain, then rerun the command above
+with `--run-lean --repo-dir /path/to/built/project` and Elan on `PATH`.
+The verifier checks that project's `lean-toolchain`, imports the audited
+module, and queries the named declaration with `#print axioms`. It checks
+the observed axiom set, not the theorem statement. It does not build the
+project or follow producer-supplied filesystem paths.
+
+## Fixture handoff
+
+`tests/fixtures/consumer_axiom_audit/` contains a synthetic byte-only golden
+certificate and raw audit pair, plus a Lean fixture for live replay tests.
+The synthetic JSON pair is a policy control, not an attestation of the
+Lean fixture or a naturally occurring Z3 unknown. The live test compares
+against the axioms actually reported for the compiled fixture.
+
+For `mumei-audit-consumer-pilot`, send this procedure and fixture paths to
+owner 54 for independent byte validation; this repository does not edit the
+consumer-pilot. Rust `mumei-core` / `mumei verify-cert` currently uses the
+standard-only allowlist; aligning its acceptance policy is a separate
+`mumei` follow-up, not an effect of this tool.

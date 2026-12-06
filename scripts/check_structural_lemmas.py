@@ -14,16 +14,19 @@ from bridge import _rebuild_module_for_audit
 
 REQUIRED_LEMMA_KEYS = {"name", "module", "family", "fragment", "property", "kernel_theorem", "axiom_audit", "evidence_state"}
 EVIDENCE_STATES = {"kernel_checked", "not_established", "outside_scope", "stale"}
+INVALID_AXIOMS = "expected a list of unique, nonblank strings without surrounding whitespace"
 
 
 def load_catalog(repo: Path) -> dict:
     return json.loads((repo / "structural" / "structural_lemma_catalog_v1.json").read_text(encoding="utf-8"))
 
 
-def _axiom_set(value: object) -> set[str] | None:
-    if not isinstance(value, list) or not all(isinstance(axiom, str) for axiom in value):
-        return None
-    return set(value)
+def _valid_axioms(value: object) -> bool:
+    return (
+        isinstance(value, list)
+        and all(isinstance(axiom, str) and axiom and axiom == axiom.strip() for axiom in value)
+        and len(value) == len(set(value))
+    )
 
 
 def validate_catalog(catalog: dict) -> list[str]:
@@ -53,8 +56,8 @@ def validate_catalog(catalog: dict) -> list[str]:
             audit = lemma["axiom_audit"]
             if not isinstance(audit, dict) or audit.get("state") != "required":
                 problems.append(f"{lemma['name']}: kernel-checked lemmas require axiom_audit.state required")
-            if _axiom_set(audit.get("allowed_axioms") if isinstance(audit, dict) else None) is None:
-                problems.append(f"{lemma['name']}: invalid catalog allowed_axioms: expected a list of strings")
+            if not _valid_axioms(audit.get("allowed_axioms") if isinstance(audit, dict) else None):
+                problems.append(f"{lemma['name']}: invalid catalog allowed_axioms: {INVALID_AXIOMS}")
         expected = f"{lemma['module']}.{lemma['name']}"
         if lemma["kernel_theorem"] != expected:
             problems.append(f"{lemma['name']}: kernel_theorem must be exactly {expected}")
@@ -66,7 +69,7 @@ def check(repo: Path, out_dir: Path) -> bool:
     report_path = out_dir / "structural_axiom_audit.json"
     catalog = load_catalog(repo)
     problems = validate_catalog(catalog)
-    kernel_checked = [l for l in catalog["lemmas"] if l["evidence_state"] == "kernel_checked"]
+    kernel_checked = [] if problems else [l for l in catalog["lemmas"] if l["evidence_state"] == "kernel_checked"]
     modules = sorted({l["module"] for l in kernel_checked})
     results: dict[str, dict] = {}
     for module in modules:
@@ -89,16 +92,17 @@ def check(repo: Path, out_dir: Path) -> bool:
         if not isinstance(result, dict):
             problems.append(f"{theorem}: invalid axiom audit result: expected an object")
             continue
-        if result.get("status") != "passed":
-            problems.append(f"{theorem}: axiom audit status {result.get('status')}")
-        observed = _axiom_set(result.get("axioms"))
-        if observed is None:
-            problems.append(f"{theorem}: invalid observed axioms: expected a list of strings")
+        status = result.get("status")
+        if status not in ("passed", "rejected", "error"):
+            problems.append(f"{theorem}: invalid axiom audit status: expected passed, rejected or error")
+        elif status != "passed":
+            problems.append(f"{theorem}: axiom audit status {status}")
+        axioms = result.get("axioms")
+        if not _valid_axioms(axioms):
+            problems.append(f"{theorem}: invalid observed axioms: {INVALID_AXIOMS}")
             continue
-        audit = lemma["axiom_audit"]
-        expected = _axiom_set(audit.get("allowed_axioms") if isinstance(audit, dict) else None)
-        if expected is None:
-            continue
+        observed = set(axioms)
+        expected = set(lemma["axiom_audit"]["allowed_axioms"])
         if unexpected := observed - expected:
             problems.append(f"{theorem}: unexpected axioms {sorted(unexpected)}")
         if missing := expected - observed:

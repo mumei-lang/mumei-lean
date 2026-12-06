@@ -1,0 +1,34 @@
+{
+  "file": "synthetic_consumer.mm",
+  "lean_toolchain": "leanprover/lean4:v4.15.0",
+  "atoms": [
+    {
+      "name": "bv_identity",
+      "encoding": "bv64",
+      "z3_check_result": "lean_verified",
+      "status": "verified",
+      "lean_result_metadata": {
+        "status": "lean_verified",
+        "lean_theorem_name": "ConsumerAuditFixture.bv_identity",
+        "lean_module": "ConsumerAuditFixture",
+        "axiom_audit_theorem": "ConsumerAuditFixture.bv_identity",
+        "axiom_audit_module": "ConsumerAuditFixture",
+        "axiom_audit": "passed",
+        "kernel_axioms": [
+          "Lean.ofReduceBool",
+          "propext"
+        ],
+        "raw_axiom_audit_status": "rejected",
+        "scoped_allowance_applied": true,
+        "scoped_allowance_reason": "bv64_bv_decide_kernel_reflection",
+        "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
+        "encoding": "bv64"
+      }
+    },
+    {
+      "name": "z3_only",
+      "status": "verified",
+      "z3_check_result": "unsat"
+    }
+  ]
+}

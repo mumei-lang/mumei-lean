@@ -299,6 +299,13 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--require-siblings",
             "--print",
         ],
+        "scripts/verify_axiom_audit.py": [
+            "--cert",
+            "--raw-audit",
+            "--toolchain-file",
+            "--run-lean",
+            "--repo-dir",
+        ],
     }
     for script_path, parser in capture_parsers():
         option_strings = [

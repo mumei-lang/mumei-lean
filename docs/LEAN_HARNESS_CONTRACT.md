@@ -45,7 +45,11 @@ Field handling is fixed:
 | `logic_fragment_tags` | Ordered fragment tags used for bridge lemma selection, metrics, and mumei certificate parity. |
 | `translator_ir` | Typed lowering contract emitted into generated Lean and copied into `.lean-cert.json` for mumei-side auditing. |
 | `manual_lemma_reason` | Stable reason a generated theorem needs human lemma work; dry runs should emit `manual_lemma_required`, not `lean_verified`. |
-| `kernel_axioms` / `axiom_audit` | Kernel-reported axioms and the audit status (`passed`, `rejected`, or `error`) for an audited theorem. |
+| `kernel_axioms` / `axiom_audit` | Kernel-reported axioms and the effective audit status (`passed`, `rejected`, or `error`) for an audited theorem. |
+| `raw_axiom_audit_status` / `axiom_audit_policy` | Audit status before the scoped allowance, and the policy identifier. |
+| `encoding` / `scoped_allowance_applied` / `scoped_allowance_reason` | Audited encoding and disclosure of any scoped allowance; `encoding` at the atom level is authoritative for consumers. |
+| `axiom_audit_theorem` / `axiom_audit_module` | Declaration and import actually queried in the pinned Lean build, distinct from any underlying witness lemma. |
+| `lean_toolchain` | Pinned Lean toolchain in the certificate envelope; `null` if the bridge did not verify a pin. Legacy `lean_version` is unchanged. |
 | `stale_translator` | mumei-side rejection when `translator_version` or `bridge_lemma_hash` differs from the current mumei/mumei-lean contract. |
 
 Current contract constants are `translator_version = mumei-lean-translator-ir-v2` and `bridge_lemma_hash = 849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136`.
@@ -59,15 +63,21 @@ The bridge is a complement for Z3 `unknown` obligations only. A candidate can be
 3. The exported atom and `lean_result_metadata` both carry the current `translator_version`.
 4. The exported atom and `lean_result_metadata` both carry the current `bridge_lemma_hash`.
 5. The kernel-reported axiom set contains only `propext`, `Classical.choice`,
-   and `Quot.sound`. A disallowed axiom rejects promotion; missing theorem
+   and `Quot.sound`, with one exception: `Lean.ofReduceBool` is allowed when
+   the atom explicitly carries `encoding: "bv64"` and it is the only extra
+   axiom. The exception covers `bv_decide` kernel reflection, not integers,
+   missing/other encodings, or `Lean.trustCompiler`. A disallowed axiom rejects promotion; missing theorem
    output, a failed audit process, or a timeout records `error` and blocks
    promotion. Dry runs and builds that cannot run because Lake is missing
    promote nothing.
 
-Audited atoms carry `kernel_axioms` and `axiom_audit` in
-`lean_result_metadata`. The theorem-to-result map is written to
-`<out-dir>/axiom_audit.json`; `--summary-json` includes passed, rejected, and
-error counts under `axiom_audit`.
+Audited atoms carry this metadata in `lean_result_metadata` and its
+`lean_metadata` alias, or in `lean_dual_check` for Z3-unsat dual checks.
+`<out-dir>/axiom_audit.json` maps each queried theorem to its raw
+`status`, `axioms` and `disallowed`, plus `effective_audit_status` and
+the scoped allowance fields. `--summary-json` counts effective results under
+`axiom_audit`. See the [consumer procedure](CONSUMER_AXIOM_AUDIT_PROCEDURE.md)
+for independent recomputation and optional live re-audit.
 
 The bridge audits one Lean module per invocation. After an aggregate build
 fails, it rebuilds each module before its audit; a module that does not build

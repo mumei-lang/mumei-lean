@@ -1,0 +1,18 @@
+{
+  "ConsumerAuditFixture.bv_identity": {
+    "status": "rejected",
+    "axioms": [
+      "Lean.ofReduceBool",
+      "propext"
+    ],
+    "disallowed": [
+      "Lean.ofReduceBool"
+    ],
+    "effective_audit_status": "passed",
+    "raw_axiom_audit_status": "rejected",
+    "scoped_allowance_applied": true,
+    "scoped_allowance_reason": "bv64_bv_decide_kernel_reflection",
+    "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
+    "encoding": "bv64"
+  }
+}

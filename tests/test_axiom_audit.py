@@ -91,6 +91,17 @@ def test_parse_axiom_output_ignores_missing_and_unrelated_lines():
     ) == {"Generated.Math.present": ["propext"]}
 
 
+def test_parse_axiom_output_refuses_ambiguous_and_malformed_results():
+    assert axiom_audit.parse_axiom_output(
+        "'A.duplicate' depends on axioms: [sorryAx]\n"
+        "'A.duplicate' does not depend on any axioms\n"
+        "'A.trailing' depends on axioms: [propext] unexpected\n"
+        "'A.empty' depends on axioms: [,]\n"
+        "'A.truncated' depends on axioms: [\n"
+        "'A.valid\'' does not depend on any axioms\n"
+    ) == {"A.valid'": []}
+
+
 def test_run_axiom_audit_rejects_disallowed_axioms_and_fails_missing_output(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):

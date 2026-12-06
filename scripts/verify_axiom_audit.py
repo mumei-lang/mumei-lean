@@ -7,6 +7,7 @@ import json
 import re
 import shutil
 import tempfile
+from collections import Counter
 from pathlib import Path
 
 try:
@@ -29,7 +30,7 @@ except ImportError:  # direct CLI invocation
     )
 
 
-_NAME = re.compile(r"[a-zA-Z_][a-zA-Z_0-9']*(?:\.[a-zA-Z_][a-zA-Z_0-9']*)*")
+_NAME = re.compile(r"[^\W\d][\w']*(?:\.[^\W\d][\w']*)*")
 _AUDIT_FIELDS = (
     "axiom_audit", "kernel_axioms", "raw_axiom_audit_status",
     "scoped_allowance_applied", "scoped_allowance_reason", "axiom_audit_policy",
@@ -47,10 +48,14 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict:
     return result
 
 
+def _invalid_constant(_value: str) -> None:
+    raise ValueError("non-finite JSON constant")
+
+
 def _read_json(path: Path, report: dict, digest_key: str) -> dict:
     raw = path.read_bytes()
     report[digest_key] = hashlib.sha256(raw).hexdigest()
-    value = json.loads(raw, object_pairs_hook=_unique_object)
+    value = json.loads(raw, object_pairs_hook=_unique_object, parse_constant=_invalid_constant)
     if not isinstance(value, dict):
         raise ValueError("expected a JSON object")
     return value
@@ -71,13 +76,20 @@ def _atoms(payload: dict, module: str | None = None):
     else:
         if not isinstance(payload[key], list):
             raise ValueError("expected a list of atoms")
-        yield from ((module or payload.get("file"), atom) for atom in payload[key])
+        source = module if module is not None else payload.get("file")
+        if source is not None and not isinstance(source, str):
+            raise ValueError("invalid certificate file")
+        yield from ((source, atom) for atom in payload[key])
 
 
 def _axioms(value: object) -> set[str] | None:
-    if not isinstance(value, list) or not all(isinstance(item, str) and item for item in value):
+    if not isinstance(value, list) or not all(_nonblank_string(item) for item in value):
         return None
     return set(value)
+
+
+def _nonblank_string(value: object) -> bool:
+    return isinstance(value, str) and bool(value) and value == value.strip()
 
 
 def _matches_fields(actual: dict, expected: dict, *, require_all: bool = False) -> bool:
@@ -104,7 +116,11 @@ def _check_atom(atom: object, module: str | None, raw: dict | None, live_audit) 
         row["effective_audit_status"] = "error"
         reasons.append("invalid_atom")
         return row
-    row.update(name=atom.get("name"), encoding=atom.get("encoding"))
+    name, encoding = atom.get("name"), atom.get("encoding")
+    if isinstance(name, str):
+        row["name"] = name
+    if isinstance(encoding, str):
+        row["encoding"] = encoding
     promoted = atom.get("z3_check_result") == "lean_verified" or atom.get("status") == "lean_verified"
     dual = atom.get("lean_dual_check") is not None
     copies = [
@@ -122,10 +138,14 @@ def _check_atom(atom: object, module: str | None, raw: dict | None, live_audit) 
         return row
 
     row.update(lane="dual_check" if dual else "lean", effective_audit_status="error")
-    if promoted and dual or dual and audited:
+    if dual and (promoted or audited):
         reasons.append("conflicting_lean_lanes")
     if malformed:
         reasons.append("invalid_lean_metadata")
+    if not _nonblank_string(name):
+        reasons.append("invalid_atom_name")
+    if "encoding" in atom and not _nonblank_string(encoding):
+        reasons.append("invalid_atom_encoding")
     metadata = atom["lean_dual_check"] if dual else (metas[0] if metas else None)
     if not isinstance(metadata, dict):
         reasons.append("missing_or_invalid_lean_metadata")
@@ -143,16 +163,34 @@ def _check_atom(atom: object, module: str | None, raw: dict | None, live_audit) 
                 reasons.append("inconsistent_lean_metadata_copies")
                 break
 
-    if not dual and (metadata.get("status") == "lean_verified") != promoted:
-        reasons.append("contradictory_lean_verdict")
-    if promoted and atom.get("status") != "verified":
+    if not dual and (
+        (metadata.get("status") == "lean_verified") != promoted
+        or promoted and atom.get("status") != "verified"
+    ):
         reasons.append("contradictory_lean_verdict")
     if dual and atom.get("z3_check_result") != "unsat":
         reasons.append("dual_check_requires_unsat")
+    if dual and (
+        atom.get("status") not in ("verified", "escalation_candidate")
+        or atom.get("z3_result_class") == "unknown"
+        or atom.get("escalation_reason") == "spurious_candidate"
+    ):
+        reasons.append("invalid_dual_check_source")
 
     theorem = metadata.get("axiom_audit_theorem", metadata.get("lean_theorem_name"))
     lean_module = metadata.get("axiom_audit_module", metadata.get("lean_module"))
-    row["theorem"] = theorem
+    if isinstance(theorem, str):
+        row["theorem"] = theorem
+    valid_reference = (
+        isinstance(theorem, str) and _NAME.fullmatch(theorem)
+        and isinstance(lean_module, str) and _NAME.fullmatch(lean_module)
+    )
+    if "axiom_audit_policy" in metadata and (
+        not valid_reference
+        or "axiom_audit_theorem" not in metadata or "axiom_audit_module" not in metadata
+        or not theorem.startswith(lean_module + ".")
+    ):
+        reasons.append("invalid_versioned_audit_reference")
     kernel = _axioms(metadata.get("kernel_axioms"))
     if kernel is None:
         reasons.append("missing_or_invalid_kernel_axioms")
@@ -203,10 +241,7 @@ def _check_atom(atom: object, module: str | None, raw: dict | None, live_audit) 
         ):
             reasons.append("raw_audit_mismatch")
     if live_audit is not None:
-        if (
-            not isinstance(theorem, str) or not _NAME.fullmatch(theorem)
-            or not isinstance(lean_module, str) or not _NAME.fullmatch(lean_module)
-        ):
+        if not valid_reference:
             reasons.append("missing_or_invalid_live_theorem_reference")
         else:
             result = live_audit(lean_module, theorem)
@@ -231,7 +266,7 @@ def verify_axiom_audit(
     try:
         payload = _read_json(cert, report, "cert_sha256")
         recorded = payload.get("lean_toolchain", payload.get("lean_version"))
-        if isinstance(recorded, str) and recorded not in ("", "unknown"):
+        if _nonblank_string(recorded) and recorded != "unknown":
             report["lean_toolchain"] = recorded
         raw = _read_json(raw_audit, report, "raw_audit_sha256") if raw_audit is not None else None
         atoms = list(_atoms(payload))
@@ -239,23 +274,24 @@ def verify_axiom_audit(
             expected = toolchain_file.read_text(encoding="utf-8").strip()
             if not expected or expected != report["lean_toolchain"]:
                 report["reasons"].append("toolchain_file_mismatch")
-        repo = (repo_dir or Path(__file__).resolve().parents[1]).resolve()
-        live_ready = run_lean and not report["reasons"]
-        if run_lean:
+        elan = None
+        if run_lean and not report["reasons"]:
+            repo = (repo_dir or Path(__file__).resolve().parents[1]).resolve()
             pinned = (repo / "lean-toolchain").read_text(encoding="utf-8").strip()
             if not pinned or pinned != report["lean_toolchain"]:
                 report["reasons"].append("live_toolchain_mismatch")
-                live_ready = False
-            elif shutil.which("elan") is None:
-                report["reasons"].append("live_elan_unavailable")
-                live_ready = False
-        if live_ready:
+            else:
+                elan = shutil.which("elan")
+                if elan is None:
+                    report["reasons"].append("live_elan_unavailable")
+        if elan is not None:
             with tempfile.TemporaryDirectory(prefix="consumer-axiom-audit-") as directory:
                 log = Path(directory) / "audit.log"
 
                 def live_audit(lean_module: str, theorem: str) -> dict:
                     return run_axiom_audit(
-                        repo, [lean_module], [theorem], log, DEFAULT_AXIOM_AUDIT_TIMEOUT_S
+                        repo, [lean_module], [theorem], log, DEFAULT_AXIOM_AUDIT_TIMEOUT_S,
+                        lake_prefix=[elan, "run", pinned, "lake"],
                     )[theorem]
 
                 report["atoms"] = [_check_atom(atom, module, raw, live_audit) for module, atom in atoms]
@@ -263,6 +299,10 @@ def verify_axiom_audit(
             report["atoms"] = [_check_atom(atom, module, raw, None) for module, atom in atoms]
     except (OSError, ValueError, RecursionError) as exc:
         report["reasons"].append(f"invalid_or_unreadable_input: {type(exc).__name__}")
+    claims = Counter(row["theorem"] for row in report["atoms"] if row["theorem"] is not None)
+    for row in report["atoms"]:
+        if claims[row["theorem"]] > 1:
+            row["reasons"].append("ambiguous_audit_theorem")
     if not report["reasons"] and all(
         row["effective_audit_status"] in {"passed", "not_applicable"}
         and row["reasons"] in ([], ["no_kernel_audit"])

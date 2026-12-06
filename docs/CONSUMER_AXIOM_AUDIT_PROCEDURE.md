@@ -27,7 +27,8 @@ artifact authenticity.
    Older exports can be checked when they contain the audit fields; the
    legacy `lean_version` can stand in for `lean_toolchain` only if it
    contains the exact pin. An absent or unknown pin cannot pass a requested
-   toolchain comparison.
+   toolchain comparison. A producer using unpinned Lake does not infer the
+   toolchain from the mere presence of a local pin file.
 3. Exit 0 means every applicable row passes this check; exit 1 means a policy,
    evidence, or input failure. Read `overall_status`, the input digests,
    and per-atom `reasons`. A certificate with only `not_applicable` rows
@@ -41,7 +42,8 @@ artifact authenticity.
    `scoped_allowance_applied: true`. Producer claims and optional raw entries
    must agree with the independent result. A raw file may contain rows for
    other certificates from the same run; only theorems cited by the supplied
-   certificate are compared.
+   certificate are compared. Each cited theorem must resolve to exactly one
+   atom within the certificate; duplicate claims fail.
 
 ## Optional live replay
 
@@ -50,8 +52,9 @@ the generated Lean sources and dependency pins before building. Do not build
 or import untrusted producer code as part of byte validation. Build the
 referenced modules with the pinned toolchain, then rerun the command above
 with `--run-lean --repo-dir /path/to/built/project` and Elan on `PATH`.
-The verifier checks that project's `lean-toolchain`, imports the audited
-module, and queries the named declaration with `#print axioms`. It checks
+The verifier checks that project's `lean-toolchain`, uses that exact pin
+via Elan, imports the audited module, and queries the named declaration
+with `#print axioms`. It checks
 the observed axiom set, not the theorem statement. It does not build the
 project or follow producer-supplied filesystem paths.
 
@@ -62,6 +65,12 @@ certificate and raw audit pair, plus a Lean fixture for live replay tests.
 The synthetic JSON pair is a policy control, not an attestation of the
 Lean fixture or a naturally occurring Z3 unknown. The live test compares
 against the axioms actually reported for the compiled fixture.
+
+| Fixture | SHA-256 |
+|---|---|
+| `synthetic-scoped.lean-cert.json` | `7835fc728d2bc1ccda79ef31105d21d51be0cad06e809767683177eb8835629a` |
+| `synthetic-scoped.axiom_audit.json` | `1b16bc0a19c33d67d6192011cec30dff912102e15de9f75eaabfc346d6896003` |
+| `ConsumerAuditFixture.lean` | `58305efade54f5e5d944d6f19810015f7371eed9166489a7fed4c214905803f3` |
 
 For `mumei-audit-consumer-pilot`, send this procedure and fixture paths to
 owner 54 for independent byte validation; this repository does not edit the

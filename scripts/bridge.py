@@ -30,6 +30,7 @@ import shutil
 import subprocess
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
@@ -299,6 +300,7 @@ def _audit_proved_atoms(
     module_prefix: str,
 ) -> Tuple[Dict[str, ScopedAuditResult], Dict[AtomKey, Tuple[str, ScopedAuditResult]]]:
     theorem_by_atom: Dict[AtomKey, str] = {}
+    theorem_claims: Counter[str] = Counter()
     atoms_by_key: Dict[AtomKey, IngestedAtom] = {}
     theorems_by_module: Dict[str, Set[str]] = {}
     audit_results: Dict[str, AuditResult] = {}
@@ -324,29 +326,36 @@ def _audit_proved_atoms(
             try:
                 declarations = _THEOREM_DECL_RE.findall(render_theorem(atom))
             except ValueError:
+                declarations = []
+            if expected_name not in declarations and len(declarations) != 1:
                 audit_key = f"unrendered:{atom.module_key}:{atom.name}"
                 theorem_by_atom[key] = audit_key
                 audit_results[audit_key] = dict(error_result)
                 continue
-            theorem_name = (
-                expected_name
-                if expected_name in declarations
-                else declarations[0]
-                if len(declarations) == 1
-                else expected_name
-            )
+            theorem_name = expected_name if expected_name in declarations else declarations[0]
             theorem = f"{module}.{theorem_name}"
             theorem_by_atom[key] = theorem
+            theorem_claims[theorem] += 1
             theorems_by_module.setdefault(module, set()).add(theorem)
 
     if not theorem_by_atom:
         return {}, {}
 
+    for key, theorem in theorem_by_atom.items():
+        if theorem_claims[theorem] > 1:
+            audit_key = f"ambiguous:{key[0]}:{key[1]}"
+            theorem_by_atom[key] = audit_key
+            audit_results[audit_key] = dict(error_result)
+
     if theorems_by_module:
         audit_log_dir = out_dir / "axiom_audit_logs"
         audit_log_dir.mkdir(parents=True, exist_ok=True)
         for module in sorted(theorems_by_module):
-            theorem_names = sorted(theorems_by_module[module])
+            theorem_names = sorted(
+                theorem for theorem in theorems_by_module[module] if theorem_claims[theorem] == 1
+            )
+            if not theorem_names:
+                continue
             if build_rc != 0:
                 build_log_path = (
                     audit_log_dir / f"{module.replace('.', '_')}.build.log"
@@ -1974,8 +1983,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.no_export:
         return rc
 
-    toolchain_path = args.repo_dir / "lean-toolchain"
-    lean_toolchain = toolchain_path.read_text(encoding="utf-8").strip() if toolchain_path.is_file() else None
+    lean_toolchain = lake_cmd[2] if lake_cmd and len(lake_cmd) == 4 and lake_cmd[1] == "run" else None
     if len(payloads) == 1:
         upgraded = upgrade_certificate(
             cert=payloads[0][1],

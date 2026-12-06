@@ -15,6 +15,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 CLI_SCRIPTS = (
     ("scripts/bridge.py", "bridge"),
     ("scripts/check_authorization_model.py", "check_authorization_model"),
+    ("scripts/check_structural_lemmas.py", "check_structural_lemmas"),
     ("scripts/export_cert.py", "export_cert"),
     ("scripts/ingest_cert.py", "ingest_cert"),
     ("scripts/lean_to_executable.py", "lean_to_executable"),

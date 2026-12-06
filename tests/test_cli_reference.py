@@ -264,6 +264,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--repo-dir",
         ],
         "scripts/check_authorization_model.py": ["--out-dir"],
+        "scripts/check_structural_lemmas.py": ["--out-dir"],
         "scripts/export_cert.py": [
             "--input-cert",
             "--build-log",

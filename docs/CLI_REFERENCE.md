@@ -17,6 +17,7 @@ An explicit command-line repository path takes precedence over its environment v
 |---|---:|---|
 | `scripts/bridge.py` | 21 | End-to-end orchestrator for the mumei ↔ mumei-lean bridge. |
 | `scripts/check_authorization_model.py` | 1 | Build and axiom-audit the independent record authorization model. This does not export certificates or promote any Mumei atom. |
+| `scripts/check_structural_lemmas.py` | 1 | Build and axiom-audit the phase-2 structural lemma lane. Audit-only evidence: this never exports certificates, never promotes atoms, and never claims production translator correctness. |
 | `scripts/export_cert.py` | 5 | Emit a mumei-compatible .lean-cert.json from a lake build run. |
 | `scripts/ingest_cert.py` | 5 | Translate a mumei .proof-cert.json into Lean theorem sources. |
 | `scripts/lean_to_executable.py` | 9 | Compile a Lean 4 executable and copy its .lean-cert.json. |
@@ -68,6 +69,17 @@ Build and axiom-audit the independent record authorization model. This does not 
 | Option | Value | Required | Default | Description |
 |---|---|---|---|---|
 | `--out-dir` | `<OUT_DIR>` | no | out/authorization-model | — |
+
+
+## `scripts/check_structural_lemmas.py`
+
+Build and axiom-audit the phase-2 structural lemma lane. Audit-only evidence: this never exports certificates, never promotes atoms, and never claims production translator correctness.
+
+### Options
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--out-dir` | `<OUT_DIR>` | no | out/structural-lemmas | — |
 
 
 ## `scripts/export_cert.py`

@@ -34,10 +34,39 @@ relative to the pinned mumei checkout. The recorded binary and Z3 library
 paths refer to the measurement host; those binaries and the std source tree
 are not vendored here.
 
-From the repository root, verify all 127 raw files:
+To verify the working-tree files, check them out with `core.autocrlf=false`
+(also the default when unset), then run this from the repository root.
+Changing the setting alone does not undo CRLF conversion in an existing
+checkout.
 
 ```sh
 cd docs/evidence/2026-12-06-phase4-std-scan && sha256sum -c SHA256SUMS
+```
+
+If the checkout uses CRLF, or to verify the committed evidence directly,
+run this in Bash from the repository root. It reads both the checksum list
+and the raw files from Git objects at `HEAD`, bypassing checkout conversion.
+
+```bash
+(
+  set -o pipefail
+  evidence=docs/evidence/2026-12-06-phase4-std-scan
+  commit=$(git rev-parse --verify HEAD) || exit 1
+  git cat-file blob "$commit:$evidence/SHA256SUMS" |
+    (
+      count=0
+      while IFS=' ' read -r expected path; do
+        actual=$(git cat-file blob "$commit:$evidence/$path" | sha256sum) || exit 1
+        if [ "${actual%% *}" != "$expected" ]; then
+          printf '%s: FAILED\n' "$path" >&2
+          exit 1
+        fi
+        count=$((count + 1))
+      done
+      [ "$count" -eq 127 ] || exit 1
+      printf 'Git blob verification: %s/127 OK\n' "$count"
+    )
+)
 ```
 
 The raw JSON files preserve the exact producer bytes, including the absence of a trailing newline in the proof certificates and escalation bundle. Do not run `end-of-file-fixer` or any formatter on the raw files. The checksums cover the 127 raw files; the README and checksum list are not included in the list.

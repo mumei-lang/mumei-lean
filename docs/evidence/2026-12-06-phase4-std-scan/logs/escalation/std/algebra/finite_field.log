@@ -1,0 +1,11 @@
+🗡️  Mumei verify: verifying 'std/algebra/finite_field.mm'...
+  Z3 returned unknown for atom 'ff_zero_eq_zero', finite-field semantics require Lean bridge.
+  Z3 returned unknown for atom 'ff_mul_add_distributive', finite-field semantics require Lean bridge.
+  Z3 returned unknown for atom 'ff_pow_square_expands', finite-field semantics require Lean bridge.
+  🔗 Cross-spec report written to: ./cross_spec.json
+  Lean escalation bundle written to: /home/ubuntu/phase4_std_measurement/raw/std/algebra/finite_field.escalation-bundle.json
+  Lean escalation bundle summary: candidates=3, by_reason={nonlinear_arithmetic: 1, z3_unknown: 2}
+  Lean escalation z3_result_class: {unknown: 3}
+ℹ️  3 atom(s) returned 'unknown' from Z3. Consider running mumei-lean to discharge them.
+
+⚠️  Verification inconclusive: 0 passed, 0 skipped (cached), 3 of 3 Lean escalation candidate(s) still open (exit 3)

@@ -1,0 +1,332 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:26Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/crypto/signature.mm",
+  "atoms": [
+    {
+      "name": "verify_signature",
+      "z3_check_result": "unsat",
+      "content_hash": "ccd669d89b9fd73b5c8c89efb513331da68f8269d646d3bc7487ec63c95e0deb",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/crypto/signature.mm"
+        },
+        "traceability_hash": "4432f1f6701cc839bdf278448450723c27f8a08bf51719036c77dfc261979eb6",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "d6275563675b650d84eeb6ac58d8d7e39a721a733fa24a43b77da17475a0ae4e",
+      "dependencies": [
+        "crypto_verify_signature"
+      ],
+      "dependency_hashes": {
+        "atom:crypto_verify_signature": "107895335002dea6f958ec10f1179846eaa0f6f52b3a756db66722bd6b81986e"
+      },
+      "effects": [],
+      "requires": "public_key > 0 && message > 0 && signature > 0",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ crypto_verify_signature(public_key, message, signature) }",
+      "body_summary": "{ crypto_verify_signature(public_key, message, signature) }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "message": "message",
+        "public_key": "public_key",
+        "result": "result",
+        "signature": "signature"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "public_key",
+            "lean_name": "public_key",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "message",
+            "lean_name": "message",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "signature",
+            "lean_name": "signature",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(public_key > 0 && message > 0 && signature > 0) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/crypto/signature.mm",
+          "line": 16,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [
+        {
+          "symbol_name": "crypto_verify_signature",
+          "source": "trusted_atom",
+          "location": {
+            "file": "std/crypto/signature.mm",
+            "line": 8,
+            "col": 5,
+            "len": 2
+          }
+        }
+      ],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "18117bd64ad3c2dcfc5a507136152b3d21282ff2d73dfc1ec59b5a7c6be27643",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:26Z"
+      }
+    },
+    {
+      "name": "signature_integrity",
+      "z3_check_result": "unsat",
+      "content_hash": "d944d1a2205e54559c64d8b366283c21f1427d1565c594f6045eeb52469680dd",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/crypto/signature.mm"
+        },
+        "traceability_hash": "4432f1f6701cc839bdf278448450723c27f8a08bf51719036c77dfc261979eb6",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "f79454a7c63d98487f1ddae83ff14b1c89284e4ed9caf1e8c11fbad214e5d05a",
+      "dependencies": [
+        "verify_signature"
+      ],
+      "dependency_hashes": {
+        "atom:crypto_verify_signature": "107895335002dea6f958ec10f1179846eaa0f6f52b3a756db66722bd6b81986e",
+        "atom:verify_signature": "9c1aa815e8c68dc0f5d8c9f6a7b0cc75b4972db6811c73a8ecde87f122610dc2"
+      },
+      "effects": [],
+      "requires": "public_key > 0 && message > 0 && signature > 0",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ verify_signature(public_key, message, signature) }",
+      "body_summary": "{ verify_signature(public_key, message, signature) }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "message": "message",
+        "public_key": "public_key",
+        "result": "result",
+        "signature": "signature"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "public_key",
+            "lean_name": "public_key",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "message",
+            "lean_name": "message",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "signature",
+            "lean_name": "signature",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(public_key > 0 && message > 0 && signature > 0) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/crypto/signature.mm",
+          "line": 24,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "49ff28a467f4fba4c136064aa40759cfa34a65cc74c8be37b5e226117baa8ff3",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:26Z"
+      }
+    },
+    {
+      "name": "signature_inputs_valid",
+      "z3_check_result": "unsat",
+      "content_hash": "2952add6f41cf84efa5790278318920efc9f34d4c3fb6cabc66b5a569ef4ca7b",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/crypto/signature.mm"
+        },
+        "traceability_hash": "32915bf879304aae82c9dd9c00c9f9071871247d0a14fe88089f07148fa8a6f8",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "4724fc3f22c5ca2790c44ef8a340de1edd86564df9570a495c152d0a447fcc5d",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "public_key > 0 && message > 0 && signature > 0",
+      "ensures": "result == 1",
+      "forall_constraints": [],
+      "body_expr": "{ 1 }",
+      "body_summary": "{ 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "message": "message",
+        "public_key": "public_key",
+        "result": "result",
+        "signature": "signature"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "public_key",
+            "lean_name": "public_key",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "message",
+            "lean_name": "message",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "signature",
+            "lean_name": "signature",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(public_key > 0 && message > 0 && signature > 0) -> (result == 1)",
+        "provenance_span": {
+          "file": "std/crypto/signature.mm",
+          "line": 32,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "f0d3b0433dee12706d5a6b27858eca4d1f9c8a3010396fa908d21c49b8816326",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:26Z"
+      }
+    }
+  ],
+  "certificate_hash": "ab8a02f0604637d0530ddf8ac1833b8b10c712c4ca88fb58f73045dab1633236",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

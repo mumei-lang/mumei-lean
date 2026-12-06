@@ -1,0 +1,74 @@
+🗡️  Mumei verify: verifying 'std/trait/iterable.mm'...
+  [metrics] atom 'iterable_len_nonneg' verification phases:
+    Phase 0-units: unit consistency: 0.001ms
+    Phase 0-nominal: nominal struct types: 0.014ms
+    Phase 0a: spec validation: 19.004ms
+    Phase 1a: resource hierarchy: 0.001ms
+    Phase 1f: effect containment: 0.017ms
+    Phase 1f-1: replayability: 0.009ms
+    Phase 1b: BMC resource safety: 0.001ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.020ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.008ms
+    Phase 1h: MIR move analysis: 0.326ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.007ms
+    Phase 4: body evaluation: 0.013ms
+    Phase 5: ensures verification: 0.515ms
+    Phase 6: final Z3 check: 0.071ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 7, z3_check: 0.071ms
+    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc
+  ⚖️  'iterable_len_nonneg': verified ✅
+  [metrics] atom 'iterable_in_bounds' verification phases:
+    Phase 0-units: unit consistency: 0.001ms
+    Phase 0-nominal: nominal struct types: 0.011ms
+    Phase 0a: spec validation: 5.388ms
+    Phase 1a: resource hierarchy: 0.001ms
+    Phase 1f: effect containment: 0.013ms
+    Phase 1f-1: replayability: 0.007ms
+    Phase 1b: BMC resource safety: 0.001ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.039ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.009ms
+    Phase 1h: MIR move analysis: 0.333ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.003ms
+    Phase 4: body evaluation: 0.297ms
+    Phase 5: ensures verification: 0.285ms
+    Phase 6: final Z3 check: 0.058ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 17, z3_check: 0.058ms
+    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc
+  ⚖️  'iterable_in_bounds': verified ✅
+  [metrics] atom 'iterable_advance' verification phases:
+    Phase 0-units: unit consistency: 0.001ms
+    Phase 0-nominal: nominal struct types: 0.006ms
+    Phase 0a: spec validation: 17.406ms
+    Phase 1a: resource hierarchy: 0.001ms
+    Phase 1f: effect containment: 0.012ms
+    Phase 1f-1: replayability: 0.006ms
+    Phase 1b: BMC resource safety: 0.001ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.021ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.006ms
+    Phase 1h: MIR move analysis: 0.219ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.003ms
+    Phase 4: body evaluation: 0.036ms
+    Phase 5: ensures verification: 0.446ms
+    Phase 6: final Z3 check: 0.065ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 14, z3_check: 0.065ms
+    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc
+  ⚖️  'iterable_advance': verified ✅
+  🔗 Cross-spec report written to: ./cross_spec.json
+  📜 Proof certificate written to: /home/ubuntu/phase4_std_measurement/raw/std/trait/iterable.proof-cert.json
+
+✅ Verification passed: 3 item(s) verified, 0 Lean escalation candidate(s)

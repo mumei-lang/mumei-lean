@@ -1,0 +1,1035 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:48Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/option.mm",
+  "atoms": [
+    {
+      "name": "is_some",
+      "z3_check_result": "unsat",
+      "content_hash": "b0025b1e0398d5c99365aec5974b97c53ea2f8b3cd37c7764e6fb5d69ed008cd",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/option.mm"
+        },
+        "traceability_hash": "e5e317c44860abb7c75a5e00509d1190158b8991604242b28b9f77cc1b8f43f5",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "4ff2b6b39bdc8aec1c77583e8fe32ea101a15d29a1695f27b5118b03475e26bf",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "opt >= 0 && opt <= 1",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ match opt { 0 => 0, 1 => 1, _ => 0 } }",
+      "body_summary": "{ match opt { 0 => 0, 1 => 1, _ => 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "inductive_data_type"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "opt": "opt",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+      "translator_ir": {
+        "sort": "inductive_obligation",
+        "binders": [
+          {
+            "mumei_name": "opt",
+            "lean_name": "opt",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(opt >= 0 && opt <= 1) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/option.mm",
+          "line": 21,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "ae12b0392c6591a6c096f773d4b5a6e05a69a7e28d502a3aa7f59070858f6717",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:48Z"
+      }
+    },
+    {
+      "name": "option_none",
+      "z3_check_result": "unsat",
+      "content_hash": "410ef4b435f3371e4199bcd4fa989f46b0fc725b4fb37445f23e8c9754f553c0",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/option.mm"
+        },
+        "traceability_hash": "21c0da17c59e5274e3770cbadc05054cb8dbae345f95dd734164f168a073f46f",
+        "traceability_coverage": 0.5,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "997f012faf8b4c32fd50a87f7cfaadbccb2a3d465a86aa98fa89d62c5ae5b795",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "true",
+      "ensures": "result == 0",
+      "forall_constraints": [],
+      "body_expr": "{ 0 }",
+      "body_summary": "{ 0 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(true) -> (result == 0)",
+        "provenance_span": {
+          "file": "std/option.mm",
+          "line": 33,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "770c3d8604d590736aac21920bdffa497b4e21f9715348da39ed7f94c731495e",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:48Z"
+      }
+    },
+    {
+      "name": "option_some",
+      "z3_check_result": "unsat",
+      "content_hash": "9298184c64c552b5f32c0f63656fba7ef97a82203a52d40adec0a652d2a4b414",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/option.mm"
+        },
+        "traceability_hash": "feeaf5231e0970d6e73a7e8e70dc0b9a733fcfe047301a15b77128778fbf9080",
+        "traceability_coverage": 0.5,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "132daeb517e4657cf4a2a5065e3132987b708d75b4b5ef9d83b0e38c38c24ffc",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "true",
+      "ensures": "result == 1",
+      "forall_constraints": [],
+      "body_expr": "{ 1 }",
+      "body_summary": "{ 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "result": "result",
+        "x": "x"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "x",
+            "lean_name": "x",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(true) -> (result == 1)",
+        "provenance_span": {
+          "file": "std/option.mm",
+          "line": 41,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "ff3492dcb69c487eb7d08a1327e43dab81259f92ced3d8de28f3cb8bee5e14c5",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:48Z"
+      }
+    },
+    {
+      "name": "option_is_some",
+      "z3_check_result": "unsat",
+      "content_hash": "114876e40afa6973621fa385b55f3e1bf154780c0e5006ccfaf9ac86b29422b8",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/option.mm"
+        },
+        "traceability_hash": "aa6cfd54f16b190a00f0e636daaa1c8a6c69240f37e9af1e4c98b7c684e5ef6e",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": [
+          "ensures clause 1 implies clause 2 under requires"
+        ]
+      },
+      "proof_hash": "d1428dcb3e6c1d3b5aa4ee254f46b356ab3ee2d0c140029f873e149d5eaf7663",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "tag == 0 || tag == 1",
+      "ensures": "result == tag &&(result == 0 || result == 1)",
+      "forall_constraints": [],
+      "body_expr": "{ tag }",
+      "body_summary": "{ tag }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "result": "result",
+        "tag": "tag"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "tag",
+            "lean_name": "tag",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(tag == 0 || tag == 1) -> (result == tag &&(result == 0 || result == 1))",
+        "provenance_span": {
+          "file": "std/option.mm",
+          "line": 49,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "4154dd164e03ca05d2ba17c1e15716e41aecd1d0f0b3103196374d7921837cb2",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:48Z"
+      }
+    },
+    {
+      "name": "option_unwrap_or",
+      "z3_check_result": "unsat",
+      "content_hash": "101e87da3eddf0b9979d6bc4638ed62007740b6daa4f1bb30637a7a24ee07fed",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/option.mm"
+        },
+        "traceability_hash": "391e4ce8efe752fcb851bd4ccd9734d11d416d80e528313b573f954b7cbe412f",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "6b18199d92989c7eda594953447733c8e61056bd28a7d4370d5484f12f7a8409",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "tag == 0 || tag == 1",
+      "ensures": "(tag == 1 && result == value) ||(tag == 0 && result == default_v)",
+      "forall_constraints": [],
+      "body_expr": "{ if tag == 1 { value } else { default_v } }",
+      "body_summary": "{ if tag == 1 { value } else { default_v } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "default_v": "default_v",
+        "result": "result",
+        "tag": "tag",
+        "value": "value"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "tag",
+            "lean_name": "tag",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "value",
+            "lean_name": "value",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "default_v",
+            "lean_name": "default_v",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(tag == 0 || tag == 1) -> ((tag == 1 && result == value) ||(tag == 0 && result == default_v))",
+        "provenance_span": {
+          "file": "std/option.mm",
+          "line": 57,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "f97ca5f06ed138bc6c1e94ad487f114a70e28d1c5552541027301b71ae79caca",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:48Z"
+      }
+    },
+    {
+      "name": "is_none",
+      "z3_check_result": "unsat",
+      "content_hash": "f39c8a926ae5e066fda1dafc09daf93cdcf48c745877e794833993527f9cb8e6",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/option.mm"
+        },
+        "traceability_hash": "e5e317c44860abb7c75a5e00509d1190158b8991604242b28b9f77cc1b8f43f5",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "5f51d43477beabdc0ee28887cd7596e12280ae65539b12fa6d1bea409e6cfe7c",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "opt >= 0 && opt <= 1",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ match opt { 0 => 1, 1 => 0, _ => 0 } }",
+      "body_summary": "{ match opt { 0 => 1, 1 => 0, _ => 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "inductive_data_type"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "opt": "opt",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+      "translator_ir": {
+        "sort": "inductive_obligation",
+        "binders": [
+          {
+            "mumei_name": "opt",
+            "lean_name": "opt",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(opt >= 0 && opt <= 1) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/option.mm",
+          "line": 65,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "7d071fc91c08e1ddcbc82c2d03fc6aaf4b862b1bec0bb4c0fcc1f42edb703b46",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:48Z"
+      }
+    },
+    {
+      "name": "map",
+      "z3_check_result": "unsat",
+      "content_hash": "cd40a065db9a61133b3504007ad816e150952a0a168e3cac7288c81c4812fd02",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/option.mm"
+        },
+        "traceability_hash": "be85a5ad2bc921527c32fb3d15d79ebc96e5d65b15f1f8ef026b8fe7f4e6875a",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "c80298c94f510caee54b704ca7d8ebc8ccb8332d6e7ed3b245cebf90b3021b42",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "opt >= 0 && opt <= 1",
+      "ensures": "result >= 0",
+      "forall_constraints": [],
+      "body_expr": "{ match opt { 0 => 0, _ => call(f, opt) } }",
+      "body_summary": "{ match opt { 0 => 0, _ => call(f, opt) } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "inductive_data_type"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "f": "f",
+        "opt": "opt",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+      "translator_ir": {
+        "sort": "inductive_obligation",
+        "binders": [
+          {
+            "mumei_name": "opt",
+            "lean_name": "opt",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "f",
+            "lean_name": "f",
+            "mumei_type": "atom_ref(i64) -> i64",
+            "lean_type": "atom_ref(i64) -> i64",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(opt >= 0 && opt <= 1) -> (result >= 0)",
+        "provenance_span": {
+          "file": "std/option.mm",
+          "line": 101,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [
+        {
+          "symbol_name": "call_ref",
+          "source": "uninterpreted_function",
+          "location": null
+        }
+      ],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "7acb426082a9553a49520365dee2ecb60c9d773e1697a5313ec7b1810aa61a21",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:48Z"
+      }
+    },
+    {
+      "name": "map_apply",
+      "z3_check_result": "unsat",
+      "content_hash": "6ca3ccc00b51e1c9da367e9736a069ea52749ea87c5475caf1a238529169b515",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/option.mm"
+        },
+        "traceability_hash": "144ae83caaacf3677720a11fe236cd2217ce8cb474a4e02a7804fe73af4340c2",
+        "traceability_coverage": 0.5,
+        "checked_requires": true,
+        "checked_ensures": 0,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "bccc7c30ee26a4009b6245b60bfdcef9143977e8e51656c4f03ed774290dfa2d",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "opt >= 0 && opt <= 1",
+      "ensures": "true",
+      "forall_constraints": [],
+      "body_expr": "{ match opt { 0 => default_val, _ => mapped_value } }",
+      "body_summary": "{ match opt { 0 => default_val, _ => mapped_value } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "inductive_data_type"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "default_val": "default_val",
+        "mapped_value": "mapped_value",
+        "opt": "opt",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+      "translator_ir": {
+        "sort": "inductive_obligation",
+        "binders": [
+          {
+            "mumei_name": "opt",
+            "lean_name": "opt",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "default_val",
+            "lean_name": "default_val",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "mapped_value",
+            "lean_name": "mapped_value",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(opt >= 0 && opt <= 1) -> (true)",
+        "provenance_span": {
+          "file": "std/option.mm",
+          "line": 117,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "a98341d29873b5c920a0c73cfd82313d6a01bc7c91b5cac9475602558da73510",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:48Z"
+      }
+    },
+    {
+      "name": "and_then_apply",
+      "z3_check_result": "unsat",
+      "content_hash": "9a978eb7013366e1e51c00eed2eb065f0a40cace8d5f0099d3bd143369a6e7f7",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/option.mm"
+        },
+        "traceability_hash": "5fa303c475ff53325624d7e655fac3259cf298249433ec1cac03f046d9435dd8",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "fcf5c2f9819e4840175d7133e540806cfc64bec5774be643491f3b017857682f",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "opt >= 0 && opt <= 1 && inner_opt >= 0 && inner_opt <= 1",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ match opt { 0 => 0, _ => inner_opt } }",
+      "body_summary": "{ match opt { 0 => 0, _ => inner_opt } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "inductive_data_type"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "inner_opt": "inner_opt",
+        "opt": "opt",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+      "translator_ir": {
+        "sort": "inductive_obligation",
+        "binders": [
+          {
+            "mumei_name": "opt",
+            "lean_name": "opt",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "inner_opt",
+            "lean_name": "inner_opt",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(opt >= 0 && opt <= 1 && inner_opt >= 0 && inner_opt <= 1) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/option.mm",
+          "line": 132,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "520f95e93c0783a6465c9655b563f10bb398242b1650ce51ec583c95ce419d61",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:48Z"
+      }
+    },
+    {
+      "name": "or_else",
+      "z3_check_result": "unsat",
+      "content_hash": "bd5a550337e676eb72f20af5c4870b35c831ccd38fa607e5e23ad6a45b6a2fbe",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/option.mm"
+        },
+        "traceability_hash": "e4c0a4efcbbd5b7b2851a674345aa9b4b45532e8bbc16e9f4fe93e3b0c4771d3",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "917937eeb77b2b2be7db96c4d35d5ef5821b3a16aeb9fa53aaa1872f1e7b6559",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "opt >= 0 && opt <= 1 && alternative >= 0 && alternative <= 1",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ match opt { 0 => alternative, _ => opt } }",
+      "body_summary": "{ match opt { 0 => alternative, _ => opt } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "inductive_data_type"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "alternative": "alternative",
+        "opt": "opt",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+      "translator_ir": {
+        "sort": "inductive_obligation",
+        "binders": [
+          {
+            "mumei_name": "opt",
+            "lean_name": "opt",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "alternative",
+            "lean_name": "alternative",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(opt >= 0 && opt <= 1 && alternative >= 0 && alternative <= 1) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/option.mm",
+          "line": 144,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "5f6ea71588138f3cc5cf0fb033fddd727a50bf7bbfe9859eff5b17e4404755b2",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:48Z"
+      }
+    },
+    {
+      "name": "filter",
+      "z3_check_result": "unsat",
+      "content_hash": "b39522c7aaab6538e12a8776dcfb4679a91b7c44cf7bae07d7cf2be2fa518aae",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/option.mm"
+        },
+        "traceability_hash": "33a229fc41b22cd1a5ea28a0e07179c3a78585b0c06a25aa7ceba986699d2fbe",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "d6ef861b9a01579033b95620aa1aae1894fb8c25939053fcc35ea6c4fd0dd2a1",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "opt >= 0 && opt <= 1 && condition >= 0 && condition <= 1",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ match opt { 0 => 0, _ => condition } }",
+      "body_summary": "{ match opt { 0 => 0, _ => condition } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "inductive_data_type"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "condition": "condition",
+        "opt": "opt",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+      "translator_ir": {
+        "sort": "inductive_obligation",
+        "binders": [
+          {
+            "mumei_name": "opt",
+            "lean_name": "opt",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "condition",
+            "lean_name": "condition",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(opt >= 0 && opt <= 1 && condition >= 0 && condition <= 1) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/option.mm",
+          "line": 157,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "6eba78da7b2106eb8e51db64dd0c4c1e6324d6b5e49cda5f81a69516fc2e9403",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:48Z"
+      }
+    }
+  ],
+  "certificate_hash": "32dd3e5661916c2422d567943efbb3b3686967760dd01f2539a8ac5fe0b719fa",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

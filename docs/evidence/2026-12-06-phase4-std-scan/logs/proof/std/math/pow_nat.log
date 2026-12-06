@@ -1,0 +1,51 @@
+🗡️  Mumei verify: verifying 'std/math/pow_nat.mm'...
+  [metrics] atom 'pow2' verification phases:
+    Phase 0-units: unit consistency: 0.001ms
+    Phase 0-nominal: nominal struct types: 0.030ms
+    Phase 0a: spec validation: 27.482ms
+    Phase 1a: resource hierarchy: 0.001ms
+    Phase 1f: effect containment: 0.019ms
+    Phase 1f-1: replayability: 0.008ms
+    Phase 1b: BMC resource safety: 0.002ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.080ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.016ms
+    Phase 1h: MIR move analysis: 1.459ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.004ms
+    Phase 4: body evaluation: 0.861ms
+    Phase 5: ensures verification: 2.309ms
+    Phase 6: final Z3 check: 0.267ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 280, z3_check: 0.267ms
+    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc
+  ⚖️  'pow2': verified ✅
+  [metrics] atom 'pow_nat' verification phases:
+    Phase 0-units: unit consistency: 0.001ms
+    Phase 0-nominal: nominal struct types: 0.027ms
+    Phase 0a: spec validation: 26.476ms
+    Phase 1a: resource hierarchy: 0.000ms
+    Phase 1f: effect containment: 0.018ms
+    Phase 1f-1: replayability: 0.007ms
+    Phase 1b: BMC resource safety: 0.002ms
+    Phase 1c: async recursion depth: 0.000ms
+    Phase 1d: atom invariant: 0.000ms
+    Phase 1e: call graph cycles: 0.074ms
+    Phase 1g: effect params: 0.000ms
+    Phase 1h-2: structured concurrency ownership: 0.013ms
+    Phase 1h: MIR move analysis: 1.668ms
+    Phase 1i: vacuity checking: 0.000ms
+    Phase 1j: temporal effects: 0.002ms
+    Phase 4: body evaluation: 1.369ms
+    Phase 5: ensures verification: 1.537ms
+    Phase 6: final Z3 check: 0.048ms
+    Phase 7: cover witnesses: 0.000ms
+    total_constraints: 146, z3_check: 0.048ms
+    task_id: None, timeout_ms: 10000, solver_config_fingerprint: 4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc
+  ⚖️  'pow_nat': verified ✅
+  🔗 Cross-spec report written to: ./cross_spec.json
+  📜 Proof certificate written to: /home/ubuntu/phase4_std_measurement/raw/std/math/pow_nat.proof-cert.json
+
+✅ Verification passed: 2 item(s) verified, 0 Lean escalation candidate(s)

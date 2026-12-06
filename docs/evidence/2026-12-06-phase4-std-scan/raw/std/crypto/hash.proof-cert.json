@@ -1,0 +1,410 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:25Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/crypto/hash.mm",
+  "atoms": [
+    {
+      "name": "sha256",
+      "z3_check_result": "unsat",
+      "content_hash": "30404f1a192967c257f5b90001440c5bf71e7e2c46cbf78351eec9bf1e5b32e2",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/crypto/hash.mm"
+        },
+        "traceability_hash": "88a30170d6b130caa7196c947676f43f5266a218d26e4a6b84e3a22b15725b65",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "7f548ea49b2a54b3d1921bb07f210242f41b172a13e965bbc737fb427c5b55e6",
+      "dependencies": [
+        "crypto_sha256"
+      ],
+      "dependency_hashes": {
+        "atom:crypto_sha256": "20237dd8c2b5c0f5f443fae50ffec4c69c3593841a461bd96fccab6f43082fb6"
+      },
+      "effects": [],
+      "requires": "input > 0",
+      "ensures": "result > 0",
+      "forall_constraints": [],
+      "body_expr": "{ crypto_sha256(input) }",
+      "body_summary": "{ crypto_sha256(input) }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "input": "input",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "input",
+            "lean_name": "input",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(input > 0) -> (result > 0)",
+        "provenance_span": {
+          "file": "std/crypto/hash.mm",
+          "line": 19,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [
+        {
+          "symbol_name": "crypto_sha256",
+          "source": "trusted_atom",
+          "location": {
+            "file": "std/crypto/hash.mm",
+            "line": 8,
+            "col": 5,
+            "len": 2
+          }
+        }
+      ],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "cae36d7330a6c1f210e09abe96ca374cd48f3689252e974474ea508bdb5bd753",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:25Z"
+      }
+    },
+    {
+      "name": "hash_eq",
+      "z3_check_result": "unsat",
+      "content_hash": "785094e74f395c8043b32be173f2dd17ea98b403e5dc2839813b9271a9deb76e",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/crypto/hash.mm"
+        },
+        "traceability_hash": "e3c3eb844f1a8367e721ee62622283b050e86fbeb73e683e0ed5dc92fdd8901f",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "f8f7cf3d9cf968e76438e7fcbd271a30282bd77d25b4fac40886677b58122113",
+      "dependencies": [
+        "crypto_hash_eq"
+      ],
+      "dependency_hashes": {
+        "atom:crypto_hash_eq": "958eb84d131f8c2f65e270d6c17b55e89a9d52f3477686f0e2e55132bfd33c78"
+      },
+      "effects": [],
+      "requires": "left > 0 && right > 0",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ crypto_hash_eq(left, right) }",
+      "body_summary": "{ crypto_hash_eq(left, right) }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "left": "left",
+        "result": "result",
+        "right": "right"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "left",
+            "lean_name": "left",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "right",
+            "lean_name": "right",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(left > 0 && right > 0) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/crypto/hash.mm",
+          "line": 28,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [
+        {
+          "symbol_name": "crypto_hash_eq",
+          "source": "trusted_atom",
+          "location": {
+            "file": "std/crypto/hash.mm",
+            "line": 11,
+            "col": 5,
+            "len": 2
+          }
+        }
+      ],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "ee176d2e8421b4c9b517bffc573e67f7d034b957d216b63d96b69c5786d28bda",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:25Z"
+      }
+    },
+    {
+      "name": "sha256_collision_resistant",
+      "z3_check_result": "unsat",
+      "content_hash": "475c0c3f57dafc77ab6f59d5befeeadb7e8b6d61366d8e541f91d17f77584acc",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/crypto/hash.mm"
+        },
+        "traceability_hash": "4494a8c459406abbae4647a635ccef66fd38538e69517c85426b56c6618ec483",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "49a51f5d20a8a0b19db74bb1a3effa0baa06e611769f4f28666d27716945e286",
+      "dependencies": [
+        "hash_eq",
+        "sha256"
+      ],
+      "dependency_hashes": {
+        "atom:crypto_hash_eq": "958eb84d131f8c2f65e270d6c17b55e89a9d52f3477686f0e2e55132bfd33c78",
+        "atom:crypto_sha256": "20237dd8c2b5c0f5f443fae50ffec4c69c3593841a461bd96fccab6f43082fb6",
+        "atom:hash_eq": "625f581bd0b7b8b92a0aed824f64f184315a0d351deccd5762a38c175fe4fd4e",
+        "atom:sha256": "ae5efa98664b4e15fce02d1f09f5faf7b28a19278d36650e0b4164cd7605d677"
+      },
+      "effects": [],
+      "requires": "input_a > 0 && input_b > 0 && input_a != input_b",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ let digest_a = sha256(input_a); let digest_b = sha256(input_b); if hash_eq(digest_a, digest_b) == 1 { 0 } else { 1 } }",
+      "body_summary": "{ let digest_a = sha256(input_a); let digest_b = sha256(input_b); if hash_eq(digest_a, digest_b) == 1 { 0 } else { 1 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "input_a": "input_a",
+        "input_b": "input_b",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "input_a",
+            "lean_name": "input_a",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "input_b",
+            "lean_name": "input_b",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(input_a > 0 && input_b > 0 && input_a != input_b) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/crypto/hash.mm",
+          "line": 37,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "5ae8e630caf3bebb127a7726ad6c926631f6ff8b8c8c653ee03404938df9242d",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:25Z"
+      }
+    },
+    {
+      "name": "sha256_deterministic",
+      "z3_check_result": "unsat",
+      "content_hash": "83a381795427878d26c2a9ab8c22a9c9d878ec3e6d4a06882649945756d56afc",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/crypto/hash.mm"
+        },
+        "traceability_hash": "ab98a3bfda71276c0be3106dd294432530f53417abc19dc0878ba7ec69d85618",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "acf3565025005d1284ba75b4a672ec8a7fb088cfa98d19830e049aa8b73af1bb",
+      "dependencies": [
+        "hash_eq",
+        "sha256"
+      ],
+      "dependency_hashes": {
+        "atom:crypto_hash_eq": "958eb84d131f8c2f65e270d6c17b55e89a9d52f3477686f0e2e55132bfd33c78",
+        "atom:crypto_sha256": "20237dd8c2b5c0f5f443fae50ffec4c69c3593841a461bd96fccab6f43082fb6",
+        "atom:hash_eq": "625f581bd0b7b8b92a0aed824f64f184315a0d351deccd5762a38c175fe4fd4e",
+        "atom:sha256": "ae5efa98664b4e15fce02d1f09f5faf7b28a19278d36650e0b4164cd7605d677"
+      },
+      "effects": [],
+      "requires": "input > 0",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ let digest_a = sha256(input); let digest_b = sha256(input); if hash_eq(digest_a, digest_b) == 1 { 1 } else { 0 } }",
+      "body_summary": "{ let digest_a = sha256(input); let digest_b = sha256(input); if hash_eq(digest_a, digest_b) == 1 { 1 } else { 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "input": "input",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "input",
+            "lean_name": "input",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(input > 0) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/crypto/hash.mm",
+          "line": 47,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "760d8a6b6e54b21754442b6adf21b3c777583dc1748f66f55d3602ae9dabddc1",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:25Z"
+      }
+    }
+  ],
+  "certificate_hash": "ce4e2325e777fa964a665862be5b06f054d7bf31ee8de4ac5fc3a092bb16ca64",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

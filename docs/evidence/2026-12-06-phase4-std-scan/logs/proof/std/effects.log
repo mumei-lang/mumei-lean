@@ -1,0 +1,5 @@
+🗡️  Mumei verify: verifying 'std/effects.mm'...
+  🔗 Cross-spec report written to: ./cross_spec.json
+  📜 Proof certificate written to: /home/ubuntu/phase4_std_measurement/raw/std/effects.proof-cert.json
+
+✅ Verification passed: 0 item(s) verified, 0 Lean escalation candidate(s)

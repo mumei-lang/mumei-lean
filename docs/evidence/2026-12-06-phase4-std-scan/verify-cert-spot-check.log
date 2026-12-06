@@ -1,0 +1,11 @@
+🔍 Mumei verify-cert: checking '/home/ubuntu/phase4_std_measurement/raw/std/math/abs.proof-cert.json' against 'std/math/abs.mm'...
+  ✅ abs_saturating: proven
+      proof_hash: ad3f3739ce48a392052257ed8a3738805c14ec955b755b3169e20b3a1c0fe31d
+      requires: true
+      ensures: result >= 0
+
+Certificate: /home/ubuntu/phase4_std_measurement/raw/std/math/abs.proof-cert.json (generated 2026-12-06T09:05:28Z by mumei v0.7.3)
+Certificate hash: 3bf3a5a0ff2e07eab4233037d0cec2677c0e7bb3bd82bd397b5a28c7f80a1750
+  ✅ certificate_hash recomputed: match
+All verified: true
+Results: 1 proven, 0 trusted (body not checked), 0 changed, 0 dependency_changed, 0 dependency_unchecked, 0 unproven, 0 axiom_rejected, 0 missing

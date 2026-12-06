@@ -1,0 +1,110 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:39Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/math/log2.mm",
+  "atoms": [
+    {
+      "name": "ilog2",
+      "z3_check_result": "unsat",
+      "content_hash": "a0f1bbb1db0c3e3fbbd4f82b9654bb4bf0764c7ebdc011f0a1179acf9e78d205",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/math/log2.mm"
+        },
+        "traceability_hash": "f4e8b8b108f25762efaed3d7ce8a4691aeeaf35418c242f13e94ce8218f7c5ef",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 3,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 6,
+        "diagnostics": [
+          "ensures clause 3 implies clause 1 under requires",
+          "ensures clause 3 implies clause 2 under requires"
+        ]
+      },
+      "proof_hash": "5b3b7c9773c14c2e864c4b74ee07e7e618530bad70b2e393c34166cbdc092b7c",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "n > 0",
+      "ensures": "result >= 0 && result <= 62 &&(n >> result) == 1",
+      "forall_constraints": [],
+      "body_expr": "{ let v = n; let r = 0; while v > 1 invariant: v >= 1 && r >= 0 && r <= 62 &&(n >> r) == v decreases: v { v = v >> 1; r = r + 1; }; r }",
+      "body_summary": "{ let v = n; let r = 0; while v > 1 invariant: v >= 1 && r >= 0 && r <= 62 &&(n >> r) == v decreases: v { v = v >> 1; r = r + 1; }; r }",
+      "z3_result_class": "unsat",
+      "encoding": "bv64",
+      "logic_fragment_tag": "temporal_state",
+      "logic_fragment_tags": [
+        "recursive_invariant",
+        "bitvector_semantics"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "n": "n",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "loop_invariant",
+        "binders": [
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n > 0) -> (result >= 0 && result <= 62 &&(n >> result) == 1)",
+        "provenance_span": {
+          "file": "std/math/log2.mm",
+          "line": 7,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "bitvector_semantics_bridge",
+          "contract_lowering",
+          "loop_invariant_recursion",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "bitvector_semantics_bridge: Mumei `i64` bit operations are verified as Z3 BV(64) under --bitvec-i64; Lean 4 Int has no bit width, so a BitVec 64 bridge is required when such a goal escalates."
+        ],
+        "proof_trace_hints": [
+          "keep the goal inside QF_BV (bvand/bvor/bvxor/bvshl/bvashr with 0 <= shift < 64) so Z3 can decide it without escalation"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_bitvec_i64_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "8273cebec49822f45f4397acca12551d05b3984a6dffb771cafc740131677a72",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:39Z"
+      }
+    }
+  ],
+  "certificate_hash": "19acb1be41fb22808070d090b442e17bf802e87444cf69e541ba285b84968124",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

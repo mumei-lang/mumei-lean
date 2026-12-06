@@ -1,0 +1,773 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:17Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/compliance.mm",
+  "atoms": [
+    {
+      "name": "classify_risk",
+      "z3_check_result": "unsat",
+      "content_hash": "55c8b6deff45013fe171ce67f64880fe4e741a005d5115c0a5dc2be8803fe06f",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/compliance.mm"
+        },
+        "traceability_hash": "181f42bb1ebe6bd047a1ecc14d0492477f50998782d7995247837aadcfbfc81f",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 2,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "aed9b60e280d015d800a3ab2791bea073520c6fd6437c19318fe12f2d0d03057",
+      "dependencies": [],
+      "dependency_hashes": {
+        "type:RiskScore": "e83b59d0240adde074a905db490eab5719389672abb13fd571ea85bab575e219",
+        "type:TransactionAmount": "e9951a1ef425b8a15bc65bab266be667be8de9d9e919f407ca3f10ba0d2210a5"
+      },
+      "effects": [],
+      "requires": "customer_type >= 0 && customer_type <= 3",
+      "ensures": "result >= 0 && result <= 3",
+      "forall_constraints": [],
+      "body_expr": "{ match customer_type { 0 => 0, 1 => 1, 2 => 0, 3 => 3, _ => 2 } }",
+      "body_summary": "{ match customer_type { 0 => 0, 1 => 1, 2 => 0, 3 => 3, _ => 2 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "inductive_data_type"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "customer_type": "customer_type",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+      "translator_ir": {
+        "sort": "inductive_obligation",
+        "binders": [
+          {
+            "mumei_name": "customer_type",
+            "lean_name": "customer_type",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(customer_type >= 0 && customer_type <= 3) -> (result >= 0 && result <= 3)",
+        "provenance_span": {
+          "file": "std/compliance.mm",
+          "line": 44,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "d81b516dbd3606b6780da26a76f894e8fd4db1940504a322ee313b7044e7f304",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:17Z"
+      }
+    },
+    {
+      "name": "get_transaction_limit",
+      "z3_check_result": "unsat",
+      "content_hash": "bfb87349dbdb0ac81e9f51e184acd0ef35d4c04ae78072037dae6da536b16cd4",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/compliance.mm"
+        },
+        "traceability_hash": "8d7956ca57e7396fa0a1204c3c970c2bc1386f8187fb78af9902c6c21c22fcff",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 2,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "d2023b4476eebd284c1c9688a4dc74494324b6e1f6ce8d3509037eff0a5189af",
+      "dependencies": [],
+      "dependency_hashes": {
+        "type:RiskScore": "e83b59d0240adde074a905db490eab5719389672abb13fd571ea85bab575e219",
+        "type:TransactionAmount": "e9951a1ef425b8a15bc65bab266be667be8de9d9e919f407ca3f10ba0d2210a5"
+      },
+      "effects": [],
+      "requires": "risk_level >= 0 && risk_level <= 3",
+      "ensures": "result > 0",
+      "forall_constraints": [],
+      "body_expr": "{ match risk_level { 0 => 1000000, 1 => 500000, 2 => 100000, 3 => 10000, _ => 10000 } }",
+      "body_summary": "{ match risk_level { 0 => 1000000, 1 => 500000, 2 => 100000, 3 => 10000, _ => 10000 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "inductive_data_type"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "result": "result",
+        "risk_level": "risk_level"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+      "translator_ir": {
+        "sort": "inductive_obligation",
+        "binders": [
+          {
+            "mumei_name": "risk_level",
+            "lean_name": "risk_level",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(risk_level >= 0 && risk_level <= 3) -> (result > 0)",
+        "provenance_span": {
+          "file": "std/compliance.mm",
+          "line": 59,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "68c114ee11173f0f6f7676cc3143794f90a57071b2f11605b5ee421a504f89f9",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:17Z"
+      }
+    },
+    {
+      "name": "check_transaction",
+      "z3_check_result": "unsat",
+      "content_hash": "9d606b6a4903f7163c198f8b8b24ac282a8d1fba182fba631aeddaebfb604b16",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/compliance.mm"
+        },
+        "traceability_hash": "e7d8c2436de91eb54581c023b8564ee8d71e3f958bc6cd0b73f1d7b06dfde0a8",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 2,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "db51ca505fad4a1be9bf54bf080fb35c11a213532160ab19ffd5a454a1e3bb99",
+      "dependencies": [
+        "classify_risk",
+        "get_transaction_limit"
+      ],
+      "dependency_hashes": {
+        "atom:classify_risk": "c33a976ccf418cfc165efb4ad372948d731c74960f2fb9b4e8acfc9b76bfc28f",
+        "atom:get_transaction_limit": "2c0fc4679484dfc97995c77e2d672646bf34d150480ad137ef8e9b7005aeadd3",
+        "type:RiskScore": "e83b59d0240adde074a905db490eab5719389672abb13fd571ea85bab575e219",
+        "type:TransactionAmount": "e9951a1ef425b8a15bc65bab266be667be8de9d9e919f407ca3f10ba0d2210a5"
+      },
+      "effects": [],
+      "requires": "customer_type >= 0 && customer_type <= 3 && amount >= 0",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ let risk = classify_risk(customer_type); let limit = get_transaction_limit(risk); if amount <= limit { 1 } else { 0 } }",
+      "body_summary": "{ let risk = classify_risk(customer_type); let limit = get_transaction_limit(risk); if amount <= limit { 1 } else { 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "amount": "amount",
+        "customer_type": "customer_type",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "refinement_predicate",
+        "binders": [
+          {
+            "mumei_name": "customer_type",
+            "lean_name": "customer_type",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "amount",
+            "lean_name": "amount",
+            "mumei_type": "TransactionAmount",
+            "lean_type": "TransactionAmount",
+            "role": "param",
+            "refinement": "v >= 0"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(customer_type >= 0 && customer_type <= 3 && amount >= 0) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/compliance.mm",
+          "line": 74,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "f85ca4d81f59c3e8846f17df468a0dba57e6dbeeea204fb9fda0b0a80c748cae",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:17Z"
+      }
+    },
+    {
+      "name": "verify_all_transactions_compliant",
+      "z3_check_result": "unsat",
+      "content_hash": "3dde90165c0ac1f0757ffd76611daad1c96cba5951e689fa970e5bb40a51494f",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/compliance.mm"
+        },
+        "traceability_hash": "78990676247ccd3a1e72b76f240c8e35fbad5ac24860a10896875220907071e2",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 2,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "451a677d4bb838a2dd01637f38f382121b5236718d37671ee859fbbcf9ebfcdf",
+      "dependencies": [],
+      "dependency_hashes": {
+        "type:RiskScore": "e83b59d0240adde074a905db490eab5719389672abb13fd571ea85bab575e219",
+        "type:TransactionAmount": "e9951a1ef425b8a15bc65bab266be667be8de9d9e919f407ca3f10ba0d2210a5"
+      },
+      "effects": [],
+      "requires": "n >= 0 && limit > 0 && true",
+      "ensures": "result == 1",
+      "forall_constraints": [
+        {
+          "q_type": "forall",
+          "var": "i",
+          "start": "0",
+          "end": "n",
+          "condition": "arr[i] >= 0 && arr[i] <= limit"
+        }
+      ],
+      "body_expr": "{ 1 }",
+      "body_summary": "{ 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "quantifier_alternation",
+      "logic_fragment_tags": [
+        "trigger_sensitive_quantifier"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "arr": "arr",
+        "limit": "limit",
+        "n": "n",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "arr",
+            "lean_name": "arr",
+            "mumei_type": "[i64]",
+            "lean_type": "List Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "limit",
+            "lean_name": "limit",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0 && limit > 0 && true) -> (result == 1)",
+        "provenance_span": {
+          "file": "std/compliance.mm",
+          "line": 85,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "refinement_predicate_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "refinement_predicate_lowering: Quantifiers and refinement predicates are lowered to Lean dependent types."
+        ],
+        "proof_trace_hints": [
+          "carry subtype predicate witnesses through quantifier lowering"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_subtype_predicate_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "c759d04de33be8bcada9b22bdde27f83a101ff3fd5951cf5bf5ae434b400b74b",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:17Z"
+      }
+    },
+    {
+      "name": "verify_all_risk_scores_within_threshold",
+      "z3_check_result": "unsat",
+      "content_hash": "e7b2c30e7265b415771e7e3ec2889f180094dc838ef2b758c2851c3eefb92296",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/compliance.mm"
+        },
+        "traceability_hash": "6f766ce35411cbbe740188ccd14d1f3b042649b72d08069da6adccd681880962",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 2,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "bca4b1a4d6f98f5f001c615de368e6f077f023dd51a7cfabd99d837392ede696",
+      "dependencies": [],
+      "dependency_hashes": {
+        "type:RiskScore": "e83b59d0240adde074a905db490eab5719389672abb13fd571ea85bab575e219",
+        "type:TransactionAmount": "e9951a1ef425b8a15bc65bab266be667be8de9d9e919f407ca3f10ba0d2210a5"
+      },
+      "effects": [],
+      "requires": "n >= 0 && threshold >= 0 && threshold <= 100 && true",
+      "ensures": "result == 1",
+      "forall_constraints": [
+        {
+          "q_type": "forall",
+          "var": "i",
+          "start": "0",
+          "end": "n",
+          "condition": "arr[i] >= 0 && arr[i] <= threshold"
+        }
+      ],
+      "body_expr": "{ 1 }",
+      "body_summary": "{ 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "quantifier_alternation",
+      "logic_fragment_tags": [
+        "trigger_sensitive_quantifier"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "arr": "arr",
+        "n": "n",
+        "result": "result",
+        "threshold": "threshold"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "refinement_predicate",
+        "binders": [
+          {
+            "mumei_name": "arr",
+            "lean_name": "arr",
+            "mumei_type": "[i64]",
+            "lean_type": "List Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "n",
+            "lean_name": "n",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "threshold",
+            "lean_name": "threshold",
+            "mumei_type": "RiskScore",
+            "lean_type": "RiskScore",
+            "role": "param",
+            "refinement": "v >= 0 && v <= 100"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(n >= 0 && threshold >= 0 && threshold <= 100 && true) -> (result == 1)",
+        "provenance_span": {
+          "file": "std/compliance.mm",
+          "line": 94,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "refinement_predicate_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "refinement_predicate_lowering: Quantifiers and refinement predicates are lowered to Lean dependent types."
+        ],
+        "proof_trace_hints": [
+          "carry subtype predicate witnesses through quantifier lowering"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_subtype_predicate_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "e868878bc629087c64a87ba389670190039fd17aa76af55992df422eedbce969",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:17Z"
+      }
+    },
+    {
+      "name": "full_kyc_check",
+      "z3_check_result": "unsat",
+      "content_hash": "935e3bf0d4f4abc8c82a2a373c7cbac71e0297e221ced577fc37e95905b18326",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/compliance.mm"
+        },
+        "traceability_hash": "2b5bc9ff0a60a5a10c2dabbaea2f37052c26d2bb8711d083a6c5c3e70073361b",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 2,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "97e19a8fb74268b15a8d044ec2dadea526b658d3c9bbd30ae4b53387475bf962",
+      "dependencies": [
+        "classify_risk",
+        "get_transaction_limit"
+      ],
+      "dependency_hashes": {
+        "atom:classify_risk": "c33a976ccf418cfc165efb4ad372948d731c74960f2fb9b4e8acfc9b76bfc28f",
+        "atom:get_transaction_limit": "2c0fc4679484dfc97995c77e2d672646bf34d150480ad137ef8e9b7005aeadd3",
+        "type:RiskScore": "e83b59d0240adde074a905db490eab5719389672abb13fd571ea85bab575e219",
+        "type:TransactionAmount": "e9951a1ef425b8a15bc65bab266be667be8de9d9e919f407ca3f10ba0d2210a5"
+      },
+      "effects": [],
+      "requires": "customer_type >= 0 && customer_type <= 3 && amount >= 0 && n_history >= 0 && limit > 0 && true",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [
+        {
+          "q_type": "forall",
+          "var": "i",
+          "start": "0",
+          "end": "n_history",
+          "condition": "arr[i] >= 0 && arr[i] <= limit"
+        }
+      ],
+      "body_expr": "{ let risk = classify_risk(customer_type); let tx_limit = get_transaction_limit(risk); if amount <= tx_limit { 1 } else { 0 } }",
+      "body_summary": "{ let risk = classify_risk(customer_type); let tx_limit = get_transaction_limit(risk); if amount <= tx_limit { 1 } else { 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "quantifier_alternation",
+      "logic_fragment_tags": [
+        "trigger_sensitive_quantifier"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "amount": "amount",
+        "arr": "arr",
+        "customer_type": "customer_type",
+        "limit": "limit",
+        "n_history": "n_history",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "refinement_predicate",
+        "binders": [
+          {
+            "mumei_name": "arr",
+            "lean_name": "arr",
+            "mumei_type": "[i64]",
+            "lean_type": "List Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "customer_type",
+            "lean_name": "customer_type",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "amount",
+            "lean_name": "amount",
+            "mumei_type": "TransactionAmount",
+            "lean_type": "TransactionAmount",
+            "role": "param",
+            "refinement": "v >= 0"
+          },
+          {
+            "mumei_name": "n_history",
+            "lean_name": "n_history",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "limit",
+            "lean_name": "limit",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(customer_type >= 0 && customer_type <= 3 && amount >= 0 && n_history >= 0 && limit > 0 && true) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/compliance.mm",
+          "line": 106,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "refinement_predicate_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "refinement_predicate_lowering: Quantifiers and refinement predicates are lowered to Lean dependent types."
+        ],
+        "proof_trace_hints": [
+          "carry subtype predicate witnesses through quantifier lowering"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_subtype_predicate_bridge"
+        ]
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "7b35bb053fa40d5279b7ce441227380de61268081db6265ac32357588ffa7f4f",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:17Z"
+      }
+    },
+    {
+      "name": "approval_level",
+      "z3_check_result": "unsat",
+      "content_hash": "6fe1886831f959bfac7daade3227423f79bc5f99ca63199641ddf10a4342ee0f",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/compliance.mm"
+        },
+        "traceability_hash": "5a0c222b306c95b0bf1a260d5e8692141e4a78c2d85ea3766d9d17f4f56e040e",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 2,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "9c4ac58ff2e9e9b97c124bd7b0d1b9c0b70da866a16563a2d5427eb84fa911fc",
+      "dependencies": [],
+      "dependency_hashes": {
+        "type:RiskScore": "e83b59d0240adde074a905db490eab5719389672abb13fd571ea85bab575e219",
+        "type:TransactionAmount": "e9951a1ef425b8a15bc65bab266be667be8de9d9e919f407ca3f10ba0d2210a5"
+      },
+      "effects": [],
+      "requires": "amount >= 0",
+      "ensures": "result >= 0 && result <= 3",
+      "forall_constraints": [],
+      "body_expr": "{ match amount { a if a <= 10000 => 0, a if a <= 100000 => 1, a if a <= 1000000 => 2, _ => 3 } }",
+      "body_summary": "{ match amount { a if a <= 10000 => 0, a if a <= 100000 => 1, a if a <= 1000000 => 2, _ => 3 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [
+        "inductive_data_type"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "amount": "amount",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+      "translator_ir": {
+        "sort": "refinement_predicate",
+        "binders": [
+          {
+            "mumei_name": "amount",
+            "lean_name": "amount",
+            "mumei_type": "TransactionAmount",
+            "lean_type": "TransactionAmount",
+            "role": "param",
+            "refinement": "v >= 0"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(amount >= 0) -> (result >= 0 && result <= 3)",
+        "provenance_span": {
+          "file": "std/compliance.mm",
+          "line": 117,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "manual_lemma_reason": "inductive_or_pattern_translation_requires_manual_lemma",
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "d78bb5a95769d86addb84f78c43e2e508a78af2b45db4687e1349f60d1950c28",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:17Z"
+      }
+    }
+  ],
+  "certificate_hash": "f0dbcc79bbcac0f774130aaa76d913837807cf5dbeed7eb765ac76cf104491bc",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

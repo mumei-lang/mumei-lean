@@ -1,0 +1,313 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-12-06T09:05:25Z",
+  "mumei_version": "0.7.3",
+  "z3_version": "4.14.1",
+  "file": "std/crypto/hmac.mm",
+  "atoms": [
+    {
+      "name": "hmac_sha256",
+      "z3_check_result": "unsat",
+      "content_hash": "07cb96ada40b8f626c6e1bee0b6453fb7c763b7a490e671e7a3c917e6bc71548",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/crypto/hmac.mm"
+        },
+        "traceability_hash": "04185bcfae3285b5ca6f9ad9689a36e6cc8dc4e5391f08bb2c1298f06f315408",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "29c9e1eeb88e0427a1f55091f5938c9460a0623416910714bcea6da14996c5b0",
+      "dependencies": [
+        "crypto_hmac_sha256"
+      ],
+      "dependency_hashes": {
+        "atom:crypto_hmac_sha256": "80a0578f65dbec53a6baf864e29272b0d713d7ab216f58131a0be84df5e3d3c2"
+      },
+      "effects": [],
+      "requires": "key > 0 && message > 0",
+      "ensures": "result > 0",
+      "forall_constraints": [],
+      "body_expr": "{ crypto_hmac_sha256(key, message) }",
+      "body_summary": "{ crypto_hmac_sha256(key, message) }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "key": "key",
+        "message": "message",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "key",
+            "lean_name": "key",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "message",
+            "lean_name": "message",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(key > 0 && message > 0) -> (result > 0)",
+        "provenance_span": {
+          "file": "std/crypto/hmac.mm",
+          "line": 18,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [
+        {
+          "symbol_name": "crypto_hmac_sha256",
+          "source": "trusted_atom",
+          "location": {
+            "file": "std/crypto/hmac.mm",
+            "line": 8,
+            "col": 5,
+            "len": 2
+          }
+        }
+      ],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "e17649ecd837cb624ecdd1ef1bbbba7c1460b4b3c2069f58677ff83e02649331",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:25Z"
+      }
+    },
+    {
+      "name": "hmac_key_is_valid",
+      "z3_check_result": "unsat",
+      "content_hash": "84faf76850b18889cc3f52584b2f094e37e407eb11d1a31e18e2b00c4f20904e",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/crypto/hmac.mm"
+        },
+        "traceability_hash": "5fb78d2c436b802a384f67323b15fa4d581dffab796e42dacf02aa23f613f356",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 1,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 0,
+        "diagnostics": []
+      },
+      "proof_hash": "dcc7da8c5b38add6c6e468177f0557a5946b6108762aa1e9300da2e9137e7fd8",
+      "dependencies": [],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "key > 0",
+      "ensures": "result == 1",
+      "forall_constraints": [],
+      "body_expr": "{ 1 }",
+      "body_summary": "{ 1 }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "key": "key",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "key",
+            "lean_name": "key",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(key > 0) -> (result == 1)",
+        "provenance_span": {
+          "file": "std/crypto/hmac.mm",
+          "line": 26,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "a5de82c2c6b3a82c366827febd17ebbeb1dd6ea6435a5eea0d4675b2c315feee",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:25Z"
+      }
+    },
+    {
+      "name": "hmac_sha256_deterministic",
+      "z3_check_result": "unsat",
+      "content_hash": "457141a2a57ba12841ca7be36666b5099a49cc38aa07c1f9922a9868f0f45606",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "std/crypto/hmac.mm"
+        },
+        "traceability_hash": "e72ce7f4bc1cb0ae1684fcd0f3480c8ca5c5bdd36c463e0f36b3ad3ab2f12c3a",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "92aa437e829eb582f9cb80eabb3a8aec1d82c2379a4d637b1c6d51ac86b71c6e",
+      "dependencies": [
+        "crypto_hash_eq",
+        "hmac_sha256"
+      ],
+      "dependency_hashes": {
+        "atom:crypto_hash_eq": "958eb84d131f8c2f65e270d6c17b55e89a9d52f3477686f0e2e55132bfd33c78",
+        "atom:crypto_hmac_sha256": "80a0578f65dbec53a6baf864e29272b0d713d7ab216f58131a0be84df5e3d3c2",
+        "atom:hmac_sha256": "37e40651b891e9e112c8be4de696eeb3f3f805f1dbd8d45b0c9cfeb0ad8b7bce"
+      },
+      "effects": [],
+      "requires": "key > 0 && message > 0",
+      "ensures": "result >= 0 && result <= 1",
+      "forall_constraints": [],
+      "body_expr": "{ let tag_a = hmac_sha256(key, message); let tag_b = hmac_sha256(key, message); if crypto_hash_eq(tag_a, tag_b) == 1 { 1 } else { 0 } }",
+      "body_summary": "{ let tag_a = hmac_sha256(key, message); let tag_b = hmac_sha256(key, message); if crypto_hash_eq(tag_a, tag_b) == 1 { 1 } else { 0 } }",
+      "z3_result_class": "unsat",
+      "encoding": "int",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "key": "key",
+        "message": "message",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "key",
+            "lean_name": "key",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "message",
+            "lean_name": "message",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(key > 0 && message > 0) -> (result >= 0 && result <= 1)",
+        "provenance_span": {
+          "file": "std/crypto/hmac.mm",
+          "line": 34,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [
+        {
+          "symbol_name": "crypto_hash_eq",
+          "source": "trusted_atom",
+          "location": {
+            "file": "std/crypto/hmac.mm",
+            "line": 11,
+            "col": 5,
+            "len": 2
+          }
+        }
+      ],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "2962ddd5cec62f87a30690a2cf014c67575c9fbeaf7b9a30434c5150bb51b89b",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-12-06T09:05:25Z"
+      }
+    }
+  ],
+  "certificate_hash": "2d334a9004f633eb20c8b264a2150e743b6dd55ea0bb0e9cd8ee12002e8b4ee6",
+  "all_verified": true,
+  "verifier_policy_version": 66
+}

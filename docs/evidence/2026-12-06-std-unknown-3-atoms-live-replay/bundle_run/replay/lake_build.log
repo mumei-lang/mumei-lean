@@ -1,0 +1,5 @@
+⚠ [2546/2555] Replayed MumeiLean.AdvancedPatterns
+warning: ././././MumeiLean/AdvancedPatterns.lean:178:5: unused variable `hp`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+✔ [2554/2555] Built Generated.Std.Algebra.Finite_field
+Build completed successfully.

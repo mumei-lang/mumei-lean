@@ -1,0 +1,59 @@
+{
+  "overall_status": "pass",
+  "policy_version": "mumei-lean.axiom-audit/v1",
+  "lean_toolchain": "leanprover/lean4:v4.15.0",
+  "cert_sha256": "46839a8dbb0b724b0ebdea4567381083df2d467db24c79ad9381da779970d233",
+  "atoms": [
+    {
+      "name": "ff_zero_eq_zero",
+      "module": "std/algebra/finite_field.mm",
+      "lane": "lean",
+      "theorem": "Generated.Std.Algebra.Finite_field.ff_zero_eq_zero_correct",
+      "encoding": "int",
+      "kernel_axioms": [],
+      "raw_audit_status": "passed",
+      "effective_audit_status": "passed",
+      "scoped_allowance_applied": false,
+      "scoped_allowance_reason": null,
+      "extra_axioms": [],
+      "disallowed_axioms": [],
+      "reasons": []
+    },
+    {
+      "name": "ff_mul_add_distributive",
+      "module": "std/algebra/finite_field.mm",
+      "lane": "lean",
+      "theorem": "Generated.Std.Algebra.Finite_field.ff_mul_add_distributive_correct",
+      "encoding": "int",
+      "kernel_axioms": [
+        "propext"
+      ],
+      "raw_audit_status": "passed",
+      "effective_audit_status": "passed",
+      "scoped_allowance_applied": false,
+      "scoped_allowance_reason": null,
+      "extra_axioms": [],
+      "disallowed_axioms": [],
+      "reasons": []
+    },
+    {
+      "name": "ff_pow_square_expands",
+      "module": "std/algebra/finite_field.mm",
+      "lane": "lean",
+      "theorem": "Generated.Std.Algebra.Finite_field.ff_pow_square_expands_correct",
+      "encoding": "int",
+      "kernel_axioms": [
+        "propext"
+      ],
+      "raw_audit_status": "passed",
+      "effective_audit_status": "passed",
+      "scoped_allowance_applied": false,
+      "scoped_allowance_reason": null,
+      "extra_axioms": [],
+      "disallowed_axioms": [],
+      "reasons": []
+    }
+  ],
+  "reasons": [],
+  "raw_audit_sha256": "b5d5be9b480f2fff6bce381ffc1024340d14742554938342a89afecc922ae446"
+}

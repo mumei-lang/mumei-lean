@@ -1,0 +1,49 @@
+✔ [2/2555] Built MumeiLean.Basic
+✔ [5/2555] Built MumeiLean.TheoremGen
+✔ [50/2555] Built MumeiLean.CertParser
+✔ [51/2555] Built MumeiLean.Blockchain
+✔ [52/2555] Built MumeiLean.MerkleTree
+✔ [53/2555] Built MumeiLean.DeFi
+✔ [54/2555] Built MumeiLean.ArkLibAudit
+✔ [55/2555] Built MumeiLean.StructuralLemmas
+✔ [82/2555] Built Generated
+✔ [83/2555] Built MumeiLean.Concurrency
+✔ [84/2555] Built MumeiLean.Ownership
+✔ [85/2555] Built MumeiLean.AuthorizationModel
+✔ [111/2555] Built MumeiLean.Pilot
+✔ [112/2555] Built MumeiLean.Verify
+✔ [192/2555] Built MumeiLean.CertWriter
+✔ [1044/2555] Built MumeiLean.StructuralLemmas.Boolean
+✔ [2140/2555] Built MumeiLean.Sort
+✔ [2540/2555] Built MumeiLean.CryptoHelpers
+✔ [2541/2555] Built MumeiLean.MedicalDevice
+✔ [2542/2555] Built MumeiLean.StdMathSettlement
+✔ [2543/2555] Built MumeiLean.StdMathAbs
+✔ [2544/2555] Built MumeiLean.Patterns
+✔ [2545/2555] Built MumeiLean.Quantifiers
+✔ [2546/2555] Built MumeiLean.Algebra
+✔ [2547/2555] Built MumeiLean.Crypto
+✔ [2548/2555] Built MumeiLean.SmartContract
+✔ [2549/2555] Built MumeiLean.Settlement
+✔ [2550/2555] Built MumeiLean.Tactics
+⚠ [2551/2555] Built MumeiLean.AdvancedPatterns
+warning: ././././MumeiLean/AdvancedPatterns.lean:178:5: unused variable `hp`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+✔ [2552/2555] Built MumeiLean
+✖ [2554/2555] Building Generated.Std.Algebra.Finite_field
+trace: .> LEAN_PATH=././.lake/packages/Cli/.lake/build/lib:././.lake/packages/batteries/.lake/build/lib:././.lake/packages/Qq/.lake/build/lib:././.lake/packages/aesop/.lake/build/lib:././.lake/packages/proofwidgets/.lake/build/lib:././.lake/packages/importGraph/.lake/build/lib:././.lake/packages/LeanSearchClient/.lake/build/lib:././.lake/packages/plausible/.lake/build/lib:././.lake/packages/mathlib/.lake/build/lib:././.lake/build/lib LD_LIBRARY_PATH=/opt/z3-4.14.1/lib /home/ubuntu/.elan/toolchains/leanprover--lean4---v4.15.0/bin/lean -DautoImplicit=false -DmaxHeartbeats=1000000 ./././generated/Generated/Std/Algebra/Finite_field.lean -R ./././generated -o ././.lake/build/lib/Generated/Std/Algebra/Finite_field.olean -i ././.lake/build/lib/Generated/Std/Algebra/Finite_field.ilean -c ././.lake/build/ir/Generated/Std/Algebra/Finite_field.c --json
+error: ./././generated/Generated/Std/Algebra/Finite_field.lean:41:148: unsolved goals
+p a b c result : ℤ
+h_body : result = ffMulAddDistributiveResult p a b c
+a✝ : p > 0
+⊢ Algebra.mumei_ff_eq (Algebra.mumei_ff_mul a ((b + c) % p) p)
+    ((Algebra.mumei_ff_mul a b p + Algebra.mumei_ff_mul a c p) % p) p
+error: ./././generated/Generated/Std/Algebra/Finite_field.lean:54:99: unsolved goals
+p a result : ℤ
+h_body : result = ffPowSquareExpandsResult p a
+a✝ : p > 0
+⊢ Algebra.mumei_ff_eq (Algebra.mumei_ff_pow a 2 p) (Algebra.mumei_ff_mul a a p) p
+error: Lean exited with code 1
+Some required builds logged failures:
+- Generated.Std.Algebra.Finite_field
+error: build failed

@@ -1,0 +1,166 @@
+{
+  "total_candidates": 3,
+  "total_unknown": 3,
+  "total_generated": 3,
+  "modules": [
+    {
+      "module": "std/algebra/finite_field",
+      "candidate_count": 3,
+      "unknown_count": 3,
+      "atoms": [
+        "ff_mul_add_distributive",
+        "ff_pow_square_expands",
+        "ff_zero_eq_zero"
+      ]
+    }
+  ],
+  "ci_mode_fallback": false,
+  "harness_contract": {
+    "policy": "mumei-lean-bridge-harness/v1",
+    "input_kind": "escalation_bundle",
+    "acceptance_path": [
+      "collect_unknown_atoms",
+      "translate_to_lean",
+      "run_lake_build",
+      "export_lean_certificate"
+    ],
+    "build_mode": "lake_build",
+    "module_prefix": "Generated",
+    "state_paths": {
+      "generated_lean_dir": "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay",
+      "lean_cert_out": "/home/ubuntu/repos/ff-bridge-probe.22YXUq/bundle_run/replay/finite_field.lean-cert.json"
+    },
+    "artifact_contracts": [
+      "Only atoms with z3_check_result == unknown are lifted into Lean.",
+      "Generated Lean theorem paths are recorded per atom in lean_metadata.proof_path.",
+      "Lake failures are attributed conservatively; unattributable failures prove no atoms.",
+      "Exported certificates preserve original atom hashes and mark only proved atoms as lean_verified."
+    ],
+    "verifier_gates": {
+      "translator_contract": "translator_version and bridge_lemma_hash must match the current bridge.",
+      "lean_build": "lake build exits 0 without sorry or generated theorem errors.",
+      "manual_review": "partial translations, stale translator metadata, and manual lemma reasons remain unverified."
+    }
+  },
+  "axiom_audit": {
+    "passed": 3,
+    "rejected": 0,
+    "error": 0
+  },
+  "lean_fallback": {
+    "attempted": 3,
+    "proved": 3,
+    "known_witness_used": 0,
+    "lean_solver_time_s": 34.282
+  },
+  "details": [
+    {
+      "source": "docs/evidence/2026-12-06-phase4-std-scan/raw/std/algebra/finite_field.escalation-bundle.json",
+      "candidate_count": 3,
+      "lean_fallback": {
+        "attempted": 3,
+        "proved": 3,
+        "known_witness_used": 0
+      }
+    }
+  ],
+  "metrics": {
+    "escalation_attempts": 3,
+    "lean_successes": 3,
+    "partial_translation": 0,
+    "manual_lemma_required": 0,
+    "stale_translator": 0,
+    "by_atom": {
+      "ff_zero_eq_zero": {
+        "status": "lean_verified",
+        "failure_reason": "z3_unknown",
+        "logic_fragment_tags": [
+          "finite_field"
+        ],
+        "z3_result_class": "unknown",
+        "translator_version": "mumei-lean-translator-ir-v2",
+        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+        "manual_lemma_reason": null,
+        "known_witness_used": false,
+        "lean_module": "Generated.Std.Algebra.Finite_field",
+        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_zero_eq_zero_correct"
+      },
+      "ff_mul_add_distributive": {
+        "status": "lean_verified",
+        "failure_reason": "z3_unknown",
+        "logic_fragment_tags": [
+          "finite_field"
+        ],
+        "z3_result_class": "unknown",
+        "translator_version": "mumei-lean-translator-ir-v2",
+        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+        "manual_lemma_reason": null,
+        "known_witness_used": false,
+        "lean_module": "Generated.Std.Algebra.Finite_field",
+        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_mul_add_distributive_correct"
+      },
+      "ff_pow_square_expands": {
+        "status": "lean_verified",
+        "failure_reason": "nonlinear_arithmetic",
+        "logic_fragment_tags": [
+          "nonlinear_arithmetic",
+          "finite_field"
+        ],
+        "z3_result_class": "unknown",
+        "translator_version": "mumei-lean-translator-ir-v2",
+        "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+        "manual_lemma_reason": null,
+        "known_witness_used": false,
+        "lean_module": "Generated.Std.Algebra.Finite_field",
+        "lean_theorem_name": "Generated.Std.Algebra.Finite_field.ff_pow_square_expands_correct"
+      }
+    },
+    "by_logic_fragment": {
+      "finite_field": {
+        "attempts": 3,
+        "lean_successes": 3,
+        "partial_translation": 0,
+        "manual_lemma_required": 0,
+        "stale_translator": 0,
+        "success_rate": 1.0
+      },
+      "nonlinear_arithmetic": {
+        "attempts": 1,
+        "lean_successes": 1,
+        "partial_translation": 0,
+        "manual_lemma_required": 0,
+        "stale_translator": 0,
+        "success_rate": 1.0
+      }
+    },
+    "by_failure_reason": {
+      "z3_unknown": {
+        "attempts": 2,
+        "lean_successes": 2,
+        "partial_translation": 0,
+        "manual_lemma_required": 0,
+        "stale_translator": 0,
+        "success_rate": 1.0
+      },
+      "nonlinear_arithmetic": {
+        "attempts": 1,
+        "lean_successes": 1,
+        "partial_translation": 0,
+        "manual_lemma_required": 0,
+        "stale_translator": 0,
+        "success_rate": 1.0
+      }
+    },
+    "by_z3_result_class": {
+      "unknown": {
+        "attempts": 3,
+        "lean_successes": 3,
+        "partial_translation": 0,
+        "manual_lemma_required": 0,
+        "stale_translator": 0,
+        "success_rate": 1.0
+      }
+    },
+    "low_success_categories": []
+  }
+}

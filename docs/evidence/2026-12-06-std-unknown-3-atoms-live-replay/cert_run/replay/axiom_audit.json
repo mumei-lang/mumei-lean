@@ -1,0 +1,39 @@
+{
+  "Generated.Std.Algebra.Finite_field.ff_mul_add_distributive_correct": {
+    "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
+    "axioms": [
+      "propext"
+    ],
+    "disallowed": [],
+    "effective_audit_status": "passed",
+    "encoding": "int",
+    "raw_axiom_audit_status": "passed",
+    "scoped_allowance_applied": false,
+    "scoped_allowance_reason": null,
+    "status": "passed"
+  },
+  "Generated.Std.Algebra.Finite_field.ff_pow_square_expands_correct": {
+    "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
+    "axioms": [
+      "propext"
+    ],
+    "disallowed": [],
+    "effective_audit_status": "passed",
+    "encoding": "int",
+    "raw_axiom_audit_status": "passed",
+    "scoped_allowance_applied": false,
+    "scoped_allowance_reason": null,
+    "status": "passed"
+  },
+  "Generated.Std.Algebra.Finite_field.ff_zero_eq_zero_correct": {
+    "axiom_audit_policy": "mumei-lean.axiom-audit/v1",
+    "axioms": [],
+    "disallowed": [],
+    "effective_audit_status": "passed",
+    "encoding": "int",
+    "raw_axiom_audit_status": "passed",
+    "scoped_allowance_applied": false,
+    "scoped_allowance_reason": null,
+    "status": "passed"
+  }
+}

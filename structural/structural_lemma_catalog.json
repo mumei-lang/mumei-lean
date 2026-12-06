@@ -1,0 +1,10 @@
+{
+  "schema": "mumei-lean.structural-lemma-catalog/v0",
+  "catalog_version": "v0",
+  "lane": "audit_only",
+  "lemmas": [
+    {"name":"subst_eval_invariant","module":"MumeiLean.StructuralLemmas","property":"binder-free arithmetic substitution commutes with evaluation under the induced environment"},
+    {"name":"subst_congr","module":"MumeiLean.StructuralLemmas","property":"pointwise-equal substitutions act identically on binder-free arithmetic expressions"}
+  ],
+  "boundary": "audit-only structural evidence for a narrow Lean expression model; never production translator correctness, soundness, semantic equivalence, approval, or outcome-quality evidence"
+}

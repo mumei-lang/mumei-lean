@@ -267,6 +267,10 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--external-proofs",
             "--repo-dir",
         ],
+        "scripts/build_structural_lemma_natural_case_scan.py": [
+            "--repos-root",
+            "--output",
+        ],
         "scripts/check_authorization_model.py": ["--out-dir"],
         "scripts/check_structural_lemmas.py": ["--out-dir"],
         "scripts/export_cert.py": [

@@ -1,0 +1,260 @@
+{
+  "boundary": "audit-only trigger-applicability assessment from pinned bytes; never production translator correctness, semantic preservation, soundness, completeness, approval, or outcome-quality evidence",
+  "conclusion": {
+    "basis": "all measured certificate unknowns carry pre-solver finite-field routing evidence, none provides solver-emitted Unknown evidence, none is applicable to the structural v1 fragments, and both pinned finite-field replay routes report 3/3 lean_verified generated-theorem outcomes",
+    "not_established": [
+      "translator semantic preservation",
+      "production renderer fidelity",
+      "future workloads with solver-emitted Unknown outside dedicated lanes",
+      "structural-lane success rate for solver-emitted unknowns"
+    ],
+    "state": "implementation_not_required_for_measured_population"
+  },
+  "current_structural_lane_audit": {
+    "all_passed_exact_propext": true,
+    "lane": "audit_only",
+    "problems": [],
+    "theorem_results": 8
+  },
+  "finite_field_live_replay": [
+    {
+      "consumer_audit_overall_status": "pass",
+      "consumer_audit_pin": {
+        "bytes": 1858,
+        "path": "docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/consumer-audit.json",
+        "sha256": "bfcda2cb68d51a4dd25d1da9dfef53d8c47982598a31a6bd1060cc6ebebea598"
+      },
+      "known_witness_used_false": true,
+      "lean_cert_pin": {
+        "bytes": 63001,
+        "path": "docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/cert_run/replay/finite_field.lean-cert.json",
+        "sha256": "46839a8dbb0b724b0ebdea4567381083df2d467db24c79ad9381da779970d233"
+      },
+      "lean_verified": 3,
+      "names": [
+        "ff_mul_add_distributive",
+        "ff_pow_square_expands",
+        "ff_zero_eq_zero"
+      ],
+      "proof_hashes_match_std_unknowns": true,
+      "route": "cert_run",
+      "rows": 3,
+      "scoped_allowance_applied_false": true
+    },
+    {
+      "consumer_audit_overall_status": "pass",
+      "consumer_audit_pin": {
+        "bytes": 1858,
+        "path": "docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/consumer-audit.json",
+        "sha256": "bc26c517ba0f7a0984fa4eb4cc623198a84fb82828881910e04086907a194e11"
+      },
+      "known_witness_used_false": true,
+      "lean_cert_pin": {
+        "bytes": 59038,
+        "path": "docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/bundle_run/replay/finite_field.lean-cert.json",
+        "sha256": "604de2488d67a1ace63148ff8f3e54b5f99d5f275f8c94fa793186cf1d0c7eb9"
+      },
+      "lean_verified": 3,
+      "names": [
+        "ff_mul_add_distributive",
+        "ff_pow_square_expands",
+        "ff_zero_eq_zero"
+      ],
+      "proof_hashes_match_std_unknowns": true,
+      "route": "bundle_run",
+      "rows": 3,
+      "scoped_allowance_applied_false": true
+    }
+  ],
+  "input_pins": {
+    "current_structural_audit_log": {
+      "bytes": 701,
+      "path": "docs/evidence/2026-12-10-structural-lemma-trigger-applicability/current-structural-audit/MumeiLean_StructuralLemmas_Boolean.audit.log",
+      "sha256": "2d1f8e354eac73004fa3bb55ef73ec7525af1c542d019803b24ced25d14233e2"
+    },
+    "current_structural_axiom_audit": {
+      "bytes": 1476,
+      "path": "docs/evidence/2026-12-10-structural-lemma-trigger-applicability/current-structural-audit/structural_axiom_audit.json",
+      "sha256": "415841527edce89c220ea415d6deaa28e00a80a3d4676dae01f805e3380323a6"
+    },
+    "current_structural_build_log": {
+      "bytes": 124,
+      "path": "docs/evidence/2026-12-10-structural-lemma-trigger-applicability/current-structural-audit/MumeiLean_StructuralLemmas_Boolean.build.log",
+      "sha256": "8df8beb2335aeca15919818fe84c8a328d655e41d0b3406e35642a97d651e687"
+    },
+    "finite_field_escalation_bundle": {
+      "bytes": 8572,
+      "path": "docs/evidence/2026-12-06-phase4-std-scan/raw/std/algebra/finite_field.escalation-bundle.json",
+      "sha256": "39c6dda786dfe9ce396b30d69304256c84007fefea124dcdab78f49cfeca7430"
+    },
+    "finite_field_proof_cert": {
+      "bytes": 12783,
+      "path": "docs/evidence/2026-12-06-phase4-std-scan/raw/std/algebra/finite_field.proof-cert.json",
+      "sha256": "1a3b5f22c2e349646736686fe7a0df46987b79bebf15b735cc1a3de50939dd14"
+    },
+    "scan_manifest": {
+      "bytes": 88487,
+      "path": "docs/evidence/2026-12-06-phase4-std-scan/manifest.json",
+      "sha256": "30bde7cdbdcd0be4f8cff15aee729380c8ce875ec9af09301ba29031c13e177d"
+    },
+    "scan_sha256sums": {
+      "bytes": 12819,
+      "path": "docs/evidence/2026-12-06-phase4-std-scan/SHA256SUMS",
+      "sha256": "3092a386e8598790954d2276873ce03ff9bab92a9b0518d41541691b266f0e98"
+    },
+    "structural_catalog_v1": {
+      "bytes": 6428,
+      "path": "structural/structural_lemma_catalog_v1.json",
+      "sha256": "bd6e159a17d6eab35114134db7c643c8b58b0a3a5872845ced8f767c6dadfaf7"
+    }
+  },
+  "pinlist_validation": {
+    "finite_field_live_replay": {
+      "bytes": 2128,
+      "duplicate_entries": [],
+      "entries": 20,
+      "invalid_paths": [],
+      "mismatches": [],
+      "missing": [],
+      "path": "docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay/SHA256SUMS",
+      "sha256": "25b536e1c566f2494d35213165e14df780ced38273c419963d7a7dda636f6dbb",
+      "verified": true
+    },
+    "std_scan": {
+      "bytes": 12819,
+      "duplicate_entries": [],
+      "entries": 127,
+      "invalid_paths": [],
+      "mismatches": [],
+      "missing": [],
+      "path": "docs/evidence/2026-12-06-phase4-std-scan/SHA256SUMS",
+      "sha256": "3092a386e8598790954d2276873ce03ff9bab92a9b0518d41541691b266f0e98",
+      "verified": true
+    }
+  },
+  "schema": "mumei-lean.structural-lemma-trigger-applicability/v0",
+  "std_scan": {
+    "atoms": 356,
+    "proof_cert_files": 59,
+    "source_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "total_atoms_manifest": 356,
+    "total_modules_manifest": 59,
+    "total_statuses_manifest": {
+      "skipped": 3,
+      "unknown": 3,
+      "verified": 350
+    },
+    "unknown_atoms": [
+      {
+        "module": "std/algebra/finite_field.mm",
+        "name": "ff_zero_eq_zero",
+        "proof_hash": "8dad6224dc6c8bea641ab092db5f644b3fe2ddb46f9d2e4bf3543590f7ea89e5"
+      },
+      {
+        "module": "std/algebra/finite_field.mm",
+        "name": "ff_mul_add_distributive",
+        "proof_hash": "615d1a5ca314267175d41944d78cbc81f740e13075faffd0d4adff9184685270"
+      },
+      {
+        "module": "std/algebra/finite_field.mm",
+        "name": "ff_pow_square_expands",
+        "proof_hash": "f5ee24d389fd602edd9bef7c20ac55be92d7b2c8bedea7ff38c1e7da08890a4f"
+      }
+    ],
+    "z3_check_result_counts": {
+      "skipped": 3,
+      "unknown": 3,
+      "unsat": 350
+    }
+  },
+  "structural_catalog_v1": {
+    "fragments": [
+      "binder_free_boolean_over_nat_arithmetic",
+      "binder_free_conditional_arithmetic"
+    ],
+    "kernel_checked_lemmas": 8,
+    "lane": "audit_only"
+  },
+  "totals": {
+    "certificate_unknown_atoms": 3,
+    "pre_solver_finite_field_routing_evidence_atoms": 3,
+    "solver_emitted_unknown_atoms": 0,
+    "structural_lane_reentry_trigger_atoms": 0,
+    "structural_v1_applicable_atoms": 0
+  },
+  "unknown_atom_assessment": [
+    {
+      "certificate_unknown": true,
+      "dedicated_finite_field_lane": true,
+      "encoding": "int",
+      "logic_fragment_tags": [
+        "finite_field"
+      ],
+      "name": "ff_zero_eq_zero",
+      "naturally_occurring_tracked_std_scan_row": true,
+      "pre_solver_finite_field_routing_evidence": true,
+      "proof_hash": "8dad6224dc6c8bea641ab092db5f644b3fe2ddb46f9d2e4bf3543590f7ea89e5",
+      "reasons": [
+        "certificate solver_process_metadata.process_start_time is empty, consistent with finite-field routing before a solver query",
+        "finite_field logic-fragment tag marks the atom for dedicated finite-field handling",
+        "finite-field/modular semantics are outside the v1 binder-free Nat arithmetic and conditional fragments",
+        "certificate encoding is 'int', not the v1 Nat model"
+      ],
+      "solver_emitted_unknown_established": false,
+      "solver_execution_evidence": "empty_start_consistent_with_pre_solver_finite_field_route",
+      "solver_process_started": false,
+      "structural_lane_reentry_trigger": false,
+      "structural_v1_fragment_applicability": "outside_scope",
+      "structural_v1_fragment_applicable": false
+    },
+    {
+      "certificate_unknown": true,
+      "dedicated_finite_field_lane": true,
+      "encoding": "int",
+      "logic_fragment_tags": [
+        "finite_field"
+      ],
+      "name": "ff_mul_add_distributive",
+      "naturally_occurring_tracked_std_scan_row": true,
+      "pre_solver_finite_field_routing_evidence": true,
+      "proof_hash": "615d1a5ca314267175d41944d78cbc81f740e13075faffd0d4adff9184685270",
+      "reasons": [
+        "certificate solver_process_metadata.process_start_time is empty, consistent with finite-field routing before a solver query",
+        "finite_field logic-fragment tag marks the atom for dedicated finite-field handling",
+        "finite-field/modular semantics are outside the v1 binder-free Nat arithmetic and conditional fragments",
+        "certificate encoding is 'int', not the v1 Nat model"
+      ],
+      "solver_emitted_unknown_established": false,
+      "solver_execution_evidence": "empty_start_consistent_with_pre_solver_finite_field_route",
+      "solver_process_started": false,
+      "structural_lane_reentry_trigger": false,
+      "structural_v1_fragment_applicability": "outside_scope",
+      "structural_v1_fragment_applicable": false
+    },
+    {
+      "certificate_unknown": true,
+      "dedicated_finite_field_lane": true,
+      "encoding": "int",
+      "logic_fragment_tags": [
+        "nonlinear_arithmetic",
+        "finite_field"
+      ],
+      "name": "ff_pow_square_expands",
+      "naturally_occurring_tracked_std_scan_row": true,
+      "pre_solver_finite_field_routing_evidence": true,
+      "proof_hash": "f5ee24d389fd602edd9bef7c20ac55be92d7b2c8bedea7ff38c1e7da08890a4f",
+      "reasons": [
+        "certificate solver_process_metadata.process_start_time is empty, consistent with finite-field routing before a solver query",
+        "finite_field logic-fragment tag marks the atom for dedicated finite-field handling",
+        "finite-field/modular semantics are outside the v1 binder-free Nat arithmetic and conditional fragments",
+        "certificate encoding is 'int', not the v1 Nat model"
+      ],
+      "solver_emitted_unknown_established": false,
+      "solver_execution_evidence": "empty_start_consistent_with_pre_solver_finite_field_route",
+      "solver_process_started": false,
+      "structural_lane_reentry_trigger": false,
+      "structural_v1_fragment_applicability": "outside_scope",
+      "structural_v1_fragment_applicable": false
+    }
+  ]
+}

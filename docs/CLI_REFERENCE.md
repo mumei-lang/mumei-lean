@@ -15,6 +15,7 @@ An explicit command-line repository path takes precedence over its environment v
 
 | Script | Option count | Description |
 |---|---:|---|
+| `scripts/assess_structural_lemma_trigger_applicability.py` | 2 | Assess structural-lemma lane trigger applicability from pinned evidence. Audit-only analysis. This script never runs the solver, never promotes atoms, and never claims production translator correctness or semantic preservation. |
 | `scripts/bridge.py` | 21 | End-to-end orchestrator for the mumei ↔ mumei-lean bridge. |
 | `scripts/check_authorization_model.py` | 1 | Build and axiom-audit the independent record authorization model. This does not export certificates or promote any Mumei atom. |
 | `scripts/check_structural_lemmas.py` | 1 | Build and axiom-audit the phase-2 structural lemma lane. Audit-only evidence: this never exports certificates, never promotes atoms, and never claims production translator correctness. |
@@ -23,6 +24,18 @@ An explicit command-line repository path takes precedence over its environment v
 | `scripts/lean_to_executable.py` | 9 | Compile a Lean 4 executable and copy its .lean-cert.json. |
 | `scripts/sync_contract_constants.py` | 7 | — |
 | `scripts/verify_axiom_audit.py` | 5 | Independently verify the axiom policy disclosed in Lean certificates. |
+
+## `scripts/assess_structural_lemma_trigger_applicability.py`
+
+Assess structural-lemma lane trigger applicability from pinned evidence. Audit-only analysis. This script never runs the solver, never promotes atoms, and never claims production translator correctness or semantic preservation.
+
+### Options
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--repo` | `<REPO>` | no | . | mumei-lean repository root containing the pinned evidence inputs |
+| `--output` | `<OUTPUT>` | yes | — | write the deterministic trigger-applicability assessment JSON here |
+
 
 ## `scripts/bridge.py`
 

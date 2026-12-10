@@ -239,6 +239,10 @@ def test_environment_coverage_rejects_stale_allowlist_entries() -> None:
 
 def test_parser_option_strings_match_golden_lists() -> None:
     expected = {
+        "scripts/assess_structural_lemma_trigger_applicability.py": [
+            "--repo",
+            "--output",
+        ],
         "scripts/bridge.py": [
             "--cert",
             "--bundle",
@@ -315,9 +319,10 @@ def test_parser_option_strings_match_golden_lists() -> None:
             for option in action.option_strings
         ]
         assert option_strings == expected[script_path]
+    parsers = dict(capture_parsers())
     bridge_actions = [
         action
-        for action in capture_parsers()[0][1]._actions
+        for action in parsers["scripts/bridge.py"]._actions
         if action.option_strings and action.dest != "help"
     ]
     assert len(bridge_actions) == 21

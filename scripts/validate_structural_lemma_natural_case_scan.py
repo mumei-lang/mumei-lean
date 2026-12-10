@@ -20,25 +20,45 @@ EXPECTED_INPUTS = [
     {
         "repo": "mumei-demo",
         "commit": "d5b88abe8352f52924029a5fa5ccc67430c5df80",
-        "roots": ["docs/analysis/evidence", "proofs", "specimens"],
+        "roots": [
+            "docs",
+            "proofs",
+            "specimens",
+            "reports",
+            "evidence",
+            "scenarios",
+            "rehearsal",
+            "cross_spec.json",
+            "scripts/machine_tv_stability_pins.json",
+        ],
     },
     {
         "repo": "mumei-agent",
         "commit": "f939d7c355d072ac2da17d4380669636275639c5",
-        "roots": ["reports"],
+        "roots": ["reports", "artifacts", "evidence", "docs", "examples", "forge_log.json"],
     },
     {
         "repo": "mumei-lean",
         "commit": "f75e68c140f889e03c68a45eaa45d2de8e4cb34b",
         "roots": ["docs/evidence"],
     },
+    {
+        "repo": "mumei-audit-consumer-pilot",
+        "commit": "0a7e7b295afed6ccb1bea833f330d2528ff1d2ee",
+        "roots": ["evidence", "metrics", "series", "docs", "audit-baseline.json"],
+    },
+    {
+        "repo": "mumei",
+        "commit": "becfff7bcabd343dc3539afed9efd8711ab5917d",
+        "roots": ["docs/evidence", "benchmarks", "scripts/std_proof_baseline.json"],
+    },
 ]
 
 EXPECTED_SCOPE_EXCLUSIONS = [
     "tests, test fixtures, scripts fixtures, and standalone synthetic probes are outside the selected measurement/audit artifact roots",
     "specimens and benchmark proofs are included only as measurement/audit artifacts; planted or benchmark provenance is not relabeled natural occurrence",
-    "mumei-audit-consumer-pilot vendored copies are excluded so copied evidence is not double-counted",
-    "mumei scripts/std_proof_baseline.json is a summary of the same std cohort; the raw scan certificates are scanned under mumei-lean",
+    "mumei-audit-consumer-pilot vendored copies are included as evidence artifacts; cross-repository content/proof dedupe means copying alone does not create a distinct operational key",
+    "mumei scripts/std_proof_baseline.json is included as a summary copy of the same std cohort; raw scan certificates are also scanned under mumei-lean, and cross-repository content/proof dedupe means copying alone does not create a distinct operational key",
 ]
 
 EXPECTED_BOUNDARY = (
@@ -49,7 +69,7 @@ EXPECTED_BOUNDARY = (
 
 EXPECTED_METHOD = {
     "smart_contract_dedicated_lane": "smart-contract fragment/tag, smart-contract obligation class, or escalation_reason sc",
-    "finite_field_dedicated_or_prerouted": "finite_field fragment tag or finite_field in logic_fragment_tags",
+    "finite_field_dedicated_or_prerouted": "finite_field fragment tag, finite_field in logic_fragment_tags, or finite_field in the recorded artifact-internal scan key path",
     "other_or_unclassified": "any remaining unknown atom; such a row would be only a candidate for manual structural-lane review, not an established application",
     "solver_emission": "the inventory does not infer solver execution from z3_result_class or escalation_reason; pre-solver routing must be established from source and raw logs",
 }
@@ -68,11 +88,12 @@ TOP_KEYS = {
 }
 GENERATOR_KEYS = {"script", "script_sha256", "script_bytes"}
 INPUT_KEYS = {"repo", "commit", "roots"}
-FILE_KEYS = {"repo", "path", "git_blob_sha", "sha256", "bytes", "strict_json_parseable", "unknown_atom_instances"}
+FILE_KEYS = {"repo", "path", "git_blob_sha", "sha256", "bytes", "strict_parseable", "unknown_atom_instances"}
 ATOM_KEYS = {
     "repo",
     "path",
     "atom_name",
+    "scan_key_path",
     "z3_check_result",
     "z3_result_class",
     "escalation_reason",
@@ -84,7 +105,7 @@ ATOM_KEYS = {
 }
 SUMMARY_KEYS = {
     "files_scanned",
-    "strict_json_parseable_files",
+    "strict_parseable_files",
     "files_with_unknown_atoms",
     "unknown_atom_instances",
     "distinct_unknown_content_or_proof_keys",
@@ -95,6 +116,27 @@ SUMMARY_KEYS = {
 }
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
+EXPECTED_INVENTORY_SHA256 = "03189f93a06b79ef11f3f2b529f3b42ffe92bda5296e05fc531252748c4ec170"
+EXPECTED_INVENTORY_BYTES = 2755794
+EXPECTED_POPULATION = {
+    "files_scanned": 5616,
+    "strict_parseable_files": 5604,
+    "files_with_unknown_atoms": 60,
+    "unknown_atom_instances": 806,
+    "distinct_unknown_content_or_proof_keys": 138,
+    "classification_counts": {
+        "finite_field_dedicated_or_prerouted": 27,
+        "other_or_unclassified": 0,
+        "smart_contract_dedicated_lane": 779,
+    },
+    "distinct_classification_counts": {
+        "finite_field_dedicated_or_prerouted": 6,
+        "other_or_unclassified": 0,
+        "smart_contract_dedicated_lane": 132,
+    },
+    "candidate_unknowns_outside_existing_dedicated_lanes": 0,
+    "structural_v1_applicable_cases_established": 0,
+}
 
 
 def strict_object(pairs):
@@ -130,7 +172,9 @@ def classify(atom: dict) -> str:
         or (isinstance(obligation, str) and obligation.startswith("smart_contract"))
     ):
         return "smart_contract_dedicated_lane"
-    if tag == "finite_field" or "finite_field" in tags:
+    scan_key_path = atom.get("scan_key_path")
+    finite_field_context = isinstance(scan_key_path, str) and "finite_field" in scan_key_path.split("/")
+    if tag == "finite_field" or "finite_field" in tags or finite_field_context:
         return "finite_field_dedicated_or_prerouted"
     return "other_or_unclassified"
 
@@ -149,6 +193,8 @@ def validate(inventory_path: Path = INVENTORY) -> dict:
         return fail(["inventory root is not an object"])
 
     problems = []
+    if sha256_bytes(raw) != EXPECTED_INVENTORY_SHA256 or len(raw) != EXPECTED_INVENTORY_BYTES:
+        problems.append("inventory digest pin mismatch")
     if set(data) != TOP_KEYS:
         problems.append("inventory top-level keys mismatch")
     if data.get("schema") != SCHEMA:
@@ -202,7 +248,7 @@ def validate(inventory_path: Path = INVENTORY) -> dict:
             and isinstance(row.get("git_blob_sha"), str)
             and isinstance(row.get("sha256"), str)
             and type(row.get("bytes")) is int
-            and type(row.get("strict_json_parseable")) is bool
+            and type(row.get("strict_parseable")) is bool
             and type(row.get("unknown_atom_instances")) is int
         )
         if not valid_types:
@@ -212,8 +258,12 @@ def validate(inventory_path: Path = INVENTORY) -> dict:
             problems.append("file row digest malformed")
         if row["bytes"] <= 0 or row["unknown_atom_instances"] < 0:
             problems.append("file row count malformed")
+        if not row["path"].endswith((".json", ".jsonl")):
+            problems.append("file row suffix outside scan formats")
+        if row["strict_parseable"] is False and row["unknown_atom_instances"] != 0:
+            problems.append("unparseable file row carries unknown atoms")
         source = next((x for x in EXPECTED_INPUTS if x["repo"] == row["repo"]), None)
-        if source is None or not any(row["path"].startswith(root + "/") for root in source["roots"]):
+        if source is None or not any((row["path"] == root or row["path"].startswith(root + "/")) for root in source["roots"]):
             problems.append("file row outside declared scan roots")
         file_counts[identity] = row["unknown_atom_instances"]
 
@@ -232,6 +282,8 @@ def validate(inventory_path: Path = INVENTORY) -> dict:
             problems.append("unknown atom classification recomputation mismatch")
         if not isinstance(row.get("atom_name"), str) or not row["atom_name"]:
             problems.append("unknown atom name malformed")
+        if not isinstance(row.get("scan_key_path"), str) or not row["scan_key_path"]:
+            problems.append("unknown atom scan key path malformed")
         if not isinstance(row.get("logic_fragment_tags"), list) or not all(isinstance(x, str) for x in row["logic_fragment_tags"]):
             problems.append("unknown atom fragment tags malformed")
         if not HEX64.fullmatch(row.get("dedupe_key_sha256") or ""):
@@ -245,11 +297,11 @@ def validate(inventory_path: Path = INVENTORY) -> dict:
     classifications = sorted({row.get("classification") for row in atoms if isinstance(row, dict)} | {"other_or_unclassified"})
     expected_summary = {
         "files_scanned": len(files),
-        "strict_json_parseable_files": sum(1 for row in files if row.get("strict_json_parseable") is True),
+        "strict_parseable_files": sum(1 for row in files if row.get("strict_parseable") is True),
         "files_with_unknown_atoms": sum(1 for row in files if row.get("unknown_atom_instances", 0) > 0),
         "unknown_atom_instances": len(atoms),
         "distinct_unknown_content_or_proof_keys": len(
-            {(row.get("repo"), row.get("dedupe_key_sha256")) for row in atoms if isinstance(row, dict)}
+            {row.get("dedupe_key_sha256") for row in atoms if isinstance(row, dict)}
         ),
         "classification_counts": {
             name: sum(1 for row in atoms if row.get("classification") == name) for name in classifications
@@ -257,7 +309,7 @@ def validate(inventory_path: Path = INVENTORY) -> dict:
         "distinct_classification_counts": {
             name: len(
                 {
-                    (row.get("repo"), row.get("dedupe_key_sha256"))
+                    row.get("dedupe_key_sha256")
                     for row in atoms
                     if row.get("classification") == name
                 }
@@ -273,8 +325,8 @@ def validate(inventory_path: Path = INVENTORY) -> dict:
         problems.append("summary keys mismatch")
     elif data["summary"] != expected_summary:
         problems.append("summary independent recomputation mismatch")
-    if expected_summary["strict_json_parseable_files"] != expected_summary["files_scanned"]:
-        problems.append("unparseable json input present")
+    if expected_summary != EXPECTED_POPULATION:
+        problems.append("scan population mismatch")
     if expected_summary["candidate_unknowns_outside_existing_dedicated_lanes"] != 0:
         problems.append("unclassified candidate requires manual review before validation")
 

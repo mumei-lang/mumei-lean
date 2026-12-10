@@ -17,7 +17,7 @@ An explicit command-line repository path takes precedence over its environment v
 |---|---:|---|
 | `scripts/assess_structural_lemma_trigger_applicability.py` | 2 | Assess structural-lemma lane trigger applicability from pinned evidence. Audit-only analysis. This script never runs the solver, never promotes atoms, and never claims production translator correctness or semantic preservation. |
 | `scripts/bridge.py` | 21 | End-to-end orchestrator for the mumei ↔ mumei-lean bridge. |
-| `scripts/build_structural_lemma_natural_case_scan.py` | 2 | Scan commit-pinned measurement/audit JSON artifacts for recorded Z3 unknown markers. Artifact-inventory evidence only; never translator-correctness, proof-adequacy, approval, or production-acceptance evidence. |
+| `scripts/build_structural_lemma_natural_case_scan.py` | 2 | Scan commit-pinned measurement/audit JSON/JSONL artifacts for recorded Z3 unknown markers. Artifact-inventory evidence only; never translator-correctness, proof-adequacy, approval, or production-acceptance evidence. |
 | `scripts/check_authorization_model.py` | 1 | Build and axiom-audit the independent record authorization model. This does not export certificates or promote any Mumei atom. |
 | `scripts/check_structural_lemmas.py` | 1 | Build and axiom-audit the phase-2 structural lemma lane. Audit-only evidence: this never exports certificates, never promotes atoms, and never claims production translator correctness. |
 | `scripts/export_cert.py` | 5 | Emit a mumei-compatible .lean-cert.json from a lake build run. |
@@ -77,13 +77,13 @@ End-to-end orchestrator for the mumei ↔ mumei-lean bridge.
 
 ## `scripts/build_structural_lemma_natural_case_scan.py`
 
-Scan commit-pinned measurement/audit JSON artifacts for recorded Z3 unknown markers. Artifact-inventory evidence only; never translator-correctness, proof-adequacy, approval, or production-acceptance evidence.
+Scan commit-pinned measurement/audit JSON/JSONL artifacts for recorded Z3 unknown markers. Artifact-inventory evidence only; never translator-correctness, proof-adequacy, approval, or production-acceptance evidence.
 
 ### Options
 
 | Option | Value | Required | Default | Description |
 |---|---|---|---|---|
-| `--repos-root` | `<REPOS_ROOT>` | no | <absolute path> | directory containing sibling mumei-demo, mumei-agent, and mumei-lean repository checkouts |
+| `--repos-root` | `<REPOS_ROOT>` | no | <absolute path> | directory containing sibling mumei, mumei-demo, mumei-agent, mumei-lean, and mumei-audit-consumer-pilot repository checkouts |
 | `--output` | `<OUTPUT>` | yes | — | inventory JSON output path |
 
 

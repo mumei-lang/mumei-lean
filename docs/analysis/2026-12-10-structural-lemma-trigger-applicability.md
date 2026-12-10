@@ -5,7 +5,7 @@ Status: audit-only evidence assessment; no proof, verdict, translator, or produc
 
 ## Verdict
 
-**Implementation is not required for the measured std-unknown population.** The current pinned evidence still gives structural lemma lane v1 applicability of **0/3** among certificate `unknown` atoms and **0/3** structural-lane re-entry triggers. There is also **0/356** solver-emitted `Unknown` evidence in the scanned atom population: all three certificate `unknown` rows are consistent with finite-field routing before a solver query, not solver output.
+**Implementation is not required for the measured std-unknown population.** The current pinned evidence still gives structural lemma lane v1 applicability of **0/3** among certificate `unknown` atoms and **0/3** structural-lane re-entry triggers. Solver-emitted `Unknown` is established for **0/356** scanned atoms: all three certificate `unknown` rows are consistent with finite-field routing before a solver query, not solver output.
 
 No human or external dependency blocks this assessment. Future lane expansion remains blocked on new evidence, not on implementation effort: a real, naturally occurring obligation must produce solver-emitted `Unknown`, fall outside dedicated lanes, and have a faithful structural model pinned without weakening the obligation.
 

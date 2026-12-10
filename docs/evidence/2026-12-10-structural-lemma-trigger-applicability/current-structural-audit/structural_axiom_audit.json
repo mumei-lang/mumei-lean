@@ -1,0 +1,64 @@
+{
+  "schema": "mumei-lean.structural-axiom-audit/v0",
+  "lane": "audit_only",
+  "catalog_version": "v1",
+  "problems": [],
+  "results": {
+    "MumeiLean.StructuralLemmas.Boolean.subst_eval_bool_invariant": {
+      "status": "passed",
+      "axioms": [
+        "propext"
+      ],
+      "disallowed": []
+    },
+    "MumeiLean.StructuralLemmas.Boolean.subst_bool_congr": {
+      "status": "passed",
+      "axioms": [
+        "propext"
+      ],
+      "disallowed": []
+    },
+    "MumeiLean.StructuralLemmas.Boolean.subst_eval_if_invariant": {
+      "status": "passed",
+      "axioms": [
+        "propext"
+      ],
+      "disallowed": []
+    },
+    "MumeiLean.StructuralLemmas.Boolean.renderA_injective": {
+      "status": "passed",
+      "axioms": [
+        "propext"
+      ],
+      "disallowed": []
+    },
+    "MumeiLean.StructuralLemmas.Boolean.renderB_injective": {
+      "status": "passed",
+      "axioms": [
+        "propext"
+      ],
+      "disallowed": []
+    },
+    "MumeiLean.StructuralLemmas.Boolean.render_if_injective": {
+      "status": "passed",
+      "axioms": [
+        "propext"
+      ],
+      "disallowed": []
+    },
+    "MumeiLean.StructuralLemmas.Boolean.render_add_compositional": {
+      "status": "passed",
+      "axioms": [
+        "propext"
+      ],
+      "disallowed": []
+    },
+    "MumeiLean.StructuralLemmas.Boolean.render_mul_compositional": {
+      "status": "passed",
+      "axioms": [
+        "propext"
+      ],
+      "disallowed": []
+    }
+  }
+}

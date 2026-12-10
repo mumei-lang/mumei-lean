@@ -13,6 +13,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 CLI_SCRIPTS = (
+    ("scripts/assess_structural_lemma_trigger_applicability.py", "assess_structural_lemma_trigger_applicability"),
     ("scripts/bridge.py", "bridge"),
     ("scripts/check_authorization_model.py", "check_authorization_model"),
     ("scripts/check_structural_lemmas.py", "check_structural_lemmas"),

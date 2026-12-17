@@ -96,6 +96,7 @@ AI-generated Lean proofs (mumei-agent Task 2-D, `--enable-lean-ai-proof`) alread
 | Document | Contents |
 |---|---|
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture, repository layout, supported surface, and design constraints |
+| [Cross-Repo Adoption Guide](https://github.com/mumei-lang/mumei/blob/develop/docs/ADOPTION_GUIDE.md) | Minimal safe defaults, CI maturity, and option-risk boundaries across mumei/mumei-agent/mumei-lean |
 | [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) | Build, test, CI smoke, and Lean fallback development guide |
 | [`docs/LEAN_HARNESS_CONTRACT.md`](docs/LEAN_HARNESS_CONTRACT.md) | Bridge acceptance invariant and live theorem paths |
 | [`docs/LEAN_TRANSLATOR_SPEC.md`](docs/LEAN_TRANSLATOR_SPEC.md) | Translator IR, lowering rules, and contract constants |

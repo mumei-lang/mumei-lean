@@ -14,6 +14,7 @@ import bridge
 import ingest_cert
 from bridge import _scan_unknown_certs, main
 from ingest_cert import collect_unknown_atoms
+from translator_acceptance import evaluate_replay_evidence, validate_replay_evidence
 
 
 def _atom(name: str, z3: str = "unknown") -> dict:
@@ -477,6 +478,94 @@ def test_main_dry_run_with_finite_field_body_semantics_fixture(tmp_path: Path):
     assert "h_body : result = ffZeroEqZeroResult p" in text
     assert "MumeiLean.Algebra.ff_eq_refl 0 p" in text
     assert "sorry" not in text
+
+
+def _semantic_anchor_fixture(name: str) -> Path:
+    return Path(__file__).resolve().parent / "fixtures" / "semantic_anchor" / name
+
+
+def _semantic_anchor_args(tmp_path: Path, replay_path: Path, out_cert: Path | None = None) -> list[str]:
+    args = [
+        "--cert", str(_semantic_anchor_fixture("bounded_increment.proof-cert.json")),
+        "--out-dir", str(tmp_path / "generated"),
+        "--module-prefix", "Generated",
+        "--repo-dir", str(Path(__file__).resolve().parents[1]),
+        "--replay-evidence", str(replay_path),
+        "--canonical-contract-report", str(_semantic_anchor_fixture("bounded_increment.canonical-contract.json")),
+        "--external-proofs", str(_semantic_anchor_fixture("bounded_increment.external-proofs.json")),
+    ]
+    if out_cert is not None:
+        args.extend(["--lean-cert-out", str(out_cert)])
+    else:
+        args.append("--no-export")
+    return args
+
+
+def test_bounded_integer_anchor_dry_run_records_replayable_input_output_pair(tmp_path: Path):
+    replay_path = tmp_path / "replay.json"
+    rc = main(_semantic_anchor_args(tmp_path, replay_path) + ["--no-build"])
+
+    assert rc == 0
+    evidence = json.loads(replay_path.read_text())
+    assert validate_replay_evidence(evidence) == []
+    pair = evidence["pairs"][0]
+    assert pair["canonical_contract"]["hash_algorithm"] == "sha256(canonical-contract-json-v1)"
+    assert pair["semantic_anchor"]["status"] == "established"
+    assert pair["proof_origin"]["kind"] == "agent_generated_candidate"
+    assert "MumeiLean.Algebra.arith_add_upper_bound" in pair["output"]["theorem_source"]
+    helper_names = {
+        entry["name"] for entry in pair["semantic_anchor"]["bridge_inventory"]["entries"]
+    }
+    assert "arith_add_upper_bound" in helper_names
+
+    result = evaluate_replay_evidence(evidence)["results"][0]
+    assert result["semantic_correspondence"]["established"] is True
+    assert result["kernel_acceptance"]["state"] == "not_run"
+    assert result["certificate_promotion"]["state"] == "blocked"
+    assert result["production_correctness_claim"] == "not_established"
+
+
+@pytest.mark.skipif(not _have_lake(),
+                    reason="lake not on PATH; skipping live bridge E2E")
+@pytest.mark.skipif(os.environ.get("MUMEI_LEAN_SKIP_LIVE") == "1",
+                    reason="MUMEI_LEAN_SKIP_LIVE=1 set")
+@pytest.mark.lake_available
+def test_bounded_integer_anchor_bridge_e2e_replays_to_kernel_accepted_evidence(tmp_path: Path):
+    replay_path = tmp_path / "replay.json"
+    out_cert = tmp_path / "bounded_increment.lean-cert.json"
+    repo_root = Path(__file__).resolve().parents[1]
+    args = _semantic_anchor_args(tmp_path, replay_path, out_cert)
+    args[args.index("--out-dir") + 1] = str(repo_root / "generated")
+
+    rc = main(args)
+
+    assert rc == 0
+    exported = json.loads(out_cert.read_text())
+    atom = next(a for a in exported["atoms"] if a["name"] == "bounded_increment")
+    assert atom["z3_check_result"] == "lean_verified"
+    assert atom["lean_metadata"]["lean_theorem_name"] == (
+        "Generated.Pilot.Bounded_increment.bounded_increment_correct"
+    )
+
+    evidence = json.loads(replay_path.read_text())
+    assert validate_replay_evidence(evidence) == []
+    report = evaluate_replay_evidence(evidence)
+    result = report["results"][0]
+    assert result["kernel_acceptance"] == {"state": "passed", "accepted": True}
+    assert result["axiom_audit"] == {"state": "passed", "passed": True}
+    assert result["semantic_correspondence"] == {
+        "state": "established",
+        "established": True,
+        "anchor_present": True,
+        "anchor_current": True,
+    }
+    assert result["proof_origin"] == {
+        "kind": "agent_generated_candidate",
+        "agent_generated_candidate": True,
+    }
+    assert result["certificate_promotion"] == {"state": "permitted", "permitted": True}
+    assert result["semantic_equivalence"]["established"] is False
+    assert result["production_correctness_claim"] == "not_established"
 
 
 @pytest.mark.skipif(not _have_lake(),

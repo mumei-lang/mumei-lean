@@ -16,7 +16,7 @@ An explicit command-line repository path takes precedence over its environment v
 | Script | Option count | Description |
 |---|---:|---|
 | `scripts/assess_structural_lemma_trigger_applicability.py` | 2 | Assess structural-lemma lane trigger applicability from pinned evidence. Audit-only analysis. This script never runs the solver, never promotes atoms, and never claims production translator correctness or semantic preservation. |
-| `scripts/bridge.py` | 22 | End-to-end orchestrator for the mumei ↔ mumei-lean bridge. |
+| `scripts/bridge.py` | 23 | End-to-end orchestrator for the mumei ↔ mumei-lean bridge. |
 | `scripts/build_structural_lemma_natural_case_scan.py` | 2 | Scan commit-pinned measurement/audit JSON/JSONL artifacts for recorded Z3 unknown markers. Artifact-inventory evidence only; never translator-correctness, proof-adequacy, approval, or production-acceptance evidence. |
 | `scripts/check_authorization_model.py` | 1 | Build and axiom-audit the independent record authorization model. This does not export certificates or promote any Mumei atom. |
 | `scripts/check_structural_lemmas.py` | 1 | Build and axiom-audit the phase-2 structural lemma lane. Audit-only evidence: this never exports certificates, never promotes atoms, and never claims production translator correctness. |
@@ -74,6 +74,7 @@ End-to-end orchestrator for the mumei ↔ mumei-lean bridge.
 | `--failure-report` | `<PATH>` | no | — | Where to write the structured per-atom build failure JSON (default: <out-dir>/lake_build_failures.json). |
 | `--external-proofs` | `<PATH>` | no | — | JSON file of caller-supplied tactic scripts / witness lemmas (e.g. mumei-agent AI proofs) injected as proof bodies of the regenerated statements (docs/LEAN_TRANSLATOR_SPEC.md §13). Promotion still requires `lake build` and the export gates. |
 | `--replay-evidence` | `<PATH>` | no | — | Optional path for replayable translator input/output evidence. The artifact separates kernel acceptance, semantic equivalence, translator freshness, axiom-audit status, and agent-generated proof provenance; it is not production translator correctness evidence. |
+| `--canonical-contract-report` | `<PATH>` | no | — | Optional mumei canonical-contract-report/v1 JSON used to anchor bounded integer arithmetic translator input identity. This is a scoped semantic-correspondence pilot, not production translator correctness evidence. |
 | `--repo-dir` | `<REPO_DIR>` | no | . | mumei-lean repo root used as the lake working directory (default: this repo). |
 
 

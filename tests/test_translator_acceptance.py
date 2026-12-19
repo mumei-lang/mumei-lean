@@ -13,6 +13,13 @@ from bridge import _replay_acceptance_inputs, build_parser, main as bridge_main
 from expr_translator import BRIDGE_LEMMA_HASH, TRANSLATOR_VERSION, translate_contract
 from external_proof import ExternalProof
 from ingest_cert import IngestedAtom, _translator_ir_payload
+from semantic_anchor import (
+    FragmentError,
+    extract_theorem_proposition,
+    mumei_to_lean_ast,
+    parse_lean_bounded,
+    parse_mumei_bounded,
+)
 from translator_acceptance import (
     ACCEPTANCE_REPORT_SCHEMA,
     BRIDGE_INVENTORY_SCHEMA,
@@ -94,6 +101,63 @@ def make_evidence(atom: IngestedAtom | None = None) -> dict:
         [atom],
         "Generated",
         acceptance_inputs=passing_inputs(atom),
+    )
+
+
+CANONICAL_PILOT_PATH = REPO_ROOT / "tests" / "fixtures" / "semantic_anchor" / "bounded_increment.canonical-contract.json"
+
+
+def load_canonical_pilot() -> dict:
+    return _load_json(CANONICAL_PILOT_PATH)
+
+
+def make_bounded_atom(external_proof: ExternalProof | None = None) -> IngestedAtom:
+    requires_source = "x >= 0 && x <= 99"
+    ensures_source = "x + 1 <= 100"
+    requires = translate_contract(requires_source)
+    ensures = translate_contract(ensures_source)
+    translator_ir = _translator_ir_payload({}, requires, ensures, None)
+    translator_ir["theorem_goal"] = "(x >= 0 && x <= 99) -> (x + 1 <= 100)"
+    return IngestedAtom(
+        module_key="pilot/bounded_increment",
+        name="bounded_increment",
+        requires_translation=requires,
+        ensures_translation=ensures,
+        raw_requires=requires_source,
+        raw_ensures=ensures_source,
+        body_summary="increment by one",
+        body_expr="x + 1",
+        body_translation=None,
+        z3_check_result="unknown",
+        z3_result_class="unknown",
+        status="unknown",
+        escalation_reason="z3_unknown",
+        unknown_obligation_domain="arithmetic",
+        logic_fragment_tag="linear_arithmetic",
+        logic_fragment_tags=["linear_arithmetic", "bounded_integer"],
+        proof_hash="b" * 64,
+        translator_version=TRANSLATOR_VERSION,
+        bridge_lemma_hash=BRIDGE_LEMMA_HASH,
+        binder_mapping={"x": "x"},
+        manual_lemma_reason=None,
+        translator_ir=translator_ir,
+        external_proof=external_proof,
+    )
+
+
+def make_anchor_evidence(
+    atom: IngestedAtom | None = None,
+    *,
+    canonical_report: dict | None = None,
+) -> dict:
+    atom = atom or make_bounded_atom()
+    return build_replay_evidence(
+        [atom],
+        "Generated",
+        acceptance_inputs=passing_inputs(atom),
+        inventory_files=[INTEGER_INVENTORY_PATH],
+        repo_root=REPO_ROOT,
+        canonical_contract_report=canonical_report or load_canonical_pilot(),
     )
 
 
@@ -186,6 +250,7 @@ def test_acceptance_report_matches_schema_and_keeps_production_correctness_separ
         "certificate_promotion_permitted": 1,
         "certificate_promotion_blocked": 0,
         "semantic_equivalence_established": 0,
+        "semantic_correspondence_established": 0,
         "agent_generated_candidates": 0,
     }
 
@@ -365,7 +430,8 @@ def test_agent_generated_candidate_is_distinguished_and_not_promoted_by_origin_a
         "kind": "agent_generated_candidate",
         "agent_generated_candidate": True,
     }
-    assert result["certificate_promotion"]["state"] == "permitted"
+    assert result["certificate_promotion"]["state"] == "blocked"
+    assert "agent_generated_candidate_without_deterministic_semantic_anchor" in result["blocking_reasons"]
     assert "agent_generated_candidate_accepted_only_after_deterministic_gates" in result["assurance_gaps"]
     assert result["production_correctness_claim"] == "not_established"
     assert evaluate_replay_evidence(evidence)["summary"]["agent_generated_candidates"] == 1
@@ -416,6 +482,213 @@ def test_non_established_semantic_states_are_propagated(status, claim):
     result = evaluate_replay_evidence(evidence)["results"][0]
     assert result["production_correctness_claim"] == claim
     assert f"semantic_equivalence_{status}" in result["assurance_gaps"]
+
+
+def test_bounded_integer_anchor_fixture_replays_canonical_input_to_kernel_accepted_evidence():
+    evidence = make_anchor_evidence()
+    assert validate_replay_evidence(evidence) == []
+    _schema_validator(EVIDENCE_SCHEMA_PATH).validate(evidence)
+
+    pair = evidence["pairs"][0]
+    canonical = pair["canonical_contract"]
+    assert len(canonical["hash"]) == 64
+    assert canonical["hash_algorithm"] == "sha256(canonical-contract-json-v1)"
+    assert canonical["hash_scope"] == "elaborated_representation_not_semantic_equivalence"
+    assert canonical["surface"]["requires"] == pair["input"]["requires"]
+    assert canonical["surface"]["ensures"] == pair["input"]["ensures"]
+    assert pair["semantic_anchor"]["status"] == "established"
+    assert pair["semantic_anchor"]["fragment"] == "bounded_integer_arithmetic/v1"
+    helper_names = {
+        entry["name"] for entry in pair["semantic_anchor"]["bridge_inventory"]["entries"]
+    }
+    assert "arith_add_upper_bound" in helper_names
+    assert pair["semantic_anchor"]["bridge_inventory"]["sha256"] == evidence["translator"]["bridge_inventories"][0]["sha256"]
+
+    report = evaluate_replay_evidence(evidence)
+    _schema_validator(REPORT_SCHEMA_PATH).validate(report)
+    result = report["results"][0]
+    assert result["kernel_acceptance"] == {"state": "passed", "accepted": True}
+    assert result["semantic_correspondence"] == {
+        "state": "established",
+        "established": True,
+        "anchor_present": True,
+        "anchor_current": True,
+    }
+    assert result["certificate_promotion"] == {"state": "permitted", "permitted": True}
+    assert result["semantic_equivalence"]["established"] is False
+    assert result["production_correctness_claim"] == "not_established"
+    assert report["summary"]["semantic_correspondence_established"] == 1
+
+
+def test_kernel_acceptance_and_semantic_correspondence_are_independent_negative_states():
+    evidence = make_anchor_evidence()
+    evidence["pairs"][0]["acceptance_inputs"]["kernel"]["status"] = "failed"
+    result = evaluate_replay_evidence(evidence)["results"][0]
+    assert result["kernel_acceptance"]["accepted"] is False
+    assert result["semantic_correspondence"]["established"] is True
+    assert result["certificate_promotion"]["state"] == "blocked"
+
+    unanchored = make_evidence()
+    unanchored_result = evaluate_replay_evidence(unanchored)["results"][0]
+    assert unanchored_result["kernel_acceptance"]["accepted"] is True
+    assert unanchored_result["semantic_correspondence"] == {
+        "state": "not_established",
+        "established": False,
+        "anchor_present": False,
+        "anchor_current": False,
+    }
+    assert unanchored_result["production_correctness_claim"] == "not_established"
+
+
+def test_agent_generated_candidate_can_promote_only_with_deterministic_anchor():
+    proof = ExternalProof(atom="bounded_increment", tactic_script="omega", attempts=1)
+    atom = make_bounded_atom(external_proof=proof)
+    evidence = make_anchor_evidence(atom)
+    result = evaluate_replay_evidence(evidence)["results"][0]
+    assert result["proof_origin"]["agent_generated_candidate"] is True
+    assert result["semantic_correspondence"]["established"] is True
+    assert result["certificate_promotion"] == {"state": "permitted", "permitted": True}
+
+    unanchored = make_evidence(make_bounded_atom(external_proof=proof))
+    unanchored_result = evaluate_replay_evidence(unanchored)["results"][0]
+    assert unanchored_result["certificate_promotion"]["state"] == "blocked"
+    assert "agent_generated_candidate_without_deterministic_semantic_anchor" in unanchored_result["blocking_reasons"]
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("x + 1 <= 100", ("cmp", "<=", ("add", ("var", "x"), ("num", 1)), ("num", 100))),
+        ("x - 1 >= -2", ("cmp", ">=", ("sub", ("var", "x"), ("num", 1)), ("num", -2))),
+        (
+            "x >= 0 && x <= 99",
+            ("and", ("cmp", ">=", ("var", "x"), ("num", 0)), ("cmp", "<=", ("var", "x"), ("num", 99))),
+        ),
+    ],
+)
+def test_bounded_parser_accepts_only_linear_integer_arithmetic_shapes(source, expected):
+    assert parse_mumei_bounded(source) == expected
+
+
+def test_bounded_parser_lowers_mumei_formula_to_lean_operators():
+    source = parse_mumei_bounded("x >= 0 && x + 1 <= 100")
+    expected = parse_lean_bounded("(x ≥ 0) ∧ (x + 1 ≤ 100)")
+    assert mumei_to_lean_ast(source) == expected
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "x * 2 <= 100",
+        "arr[i] <= 100",
+        "forall k: k <= 100",
+        "x <= y <= 100",
+        "x ∧ 1",
+        "x +",
+        "",
+    ],
+)
+def test_bounded_parser_rejects_outside_fragment_syntax(source):
+    with pytest.raises(FragmentError):
+        parse_mumei_bounded(source)
+
+
+def test_extract_theorem_proposition_fails_closed_for_multiline_or_missing_goal():
+    assert extract_theorem_proposition("theorem t (x : Int) :\n    x + 1 ≤ 100 := by\n  omega") == "x + 1 ≤ 100"
+    with pytest.raises(FragmentError):
+        extract_theorem_proposition("theorem t (x : Int) :\n    x + 1 ≤\n    100 := by\n  omega")
+    with pytest.raises(FragmentError):
+        extract_theorem_proposition("theorem t (x : Int) : x + 1 ≤ 100 := by\n  omega")
+
+
+def test_integer_inventory_digest_drift_blocks_anchor_recheck():
+    evidence = make_anchor_evidence()
+    evidence["translator"]["bridge_inventories"][0]["sha256"] = "0" * 64
+    result = evaluate_replay_evidence(evidence)["results"][0]
+    assert result["semantic_correspondence"]["anchor_current"] is False
+    assert result["certificate_promotion"]["state"] == "blocked"
+    assert "semantic_anchor_mismatch" in result["blocking_reasons"]
+
+
+def test_semantic_anchor_checker_identity_is_fail_closed():
+    evidence = make_anchor_evidence()
+    evidence["pairs"][0]["semantic_anchor"]["checker"] = "semantic-anchor-checker/v0"
+    problems = validate_replay_evidence(evidence)
+    assert any("semantic_anchor.checker" in problem for problem in problems)
+
+
+def test_canonical_hash_mismatch_is_fail_closed():
+    evidence = make_anchor_evidence()
+    pair = evidence["pairs"][0]
+    pair["canonical_contract"]["hash"] = "0" * 64
+    result = evaluate_replay_evidence(evidence)["results"][0]
+    assert result["semantic_correspondence"]["anchor_current"] is False
+    assert result["certificate_promotion"]["state"] == "blocked"
+    assert "semantic_anchor_mismatch" in result["blocking_reasons"]
+
+
+def test_translator_input_drift_is_fail_closed_even_when_replay_digest_is_updated():
+    evidence = make_anchor_evidence()
+    pair = evidence["pairs"][0]
+    pair["input"]["requires"] = "x >= 1 && x <= 99"
+    pair["input_digest"]["value"] = canonical_sha256(pair["input"])
+    pair["pair_id"] = pair["input_digest"]["value"]
+    result = evaluate_replay_evidence(evidence)["results"][0]
+    assert result["replay_integrity"]["verified"] is True
+    assert result["semantic_correspondence"]["anchor_current"] is False
+    assert result["certificate_promotion"]["state"] == "blocked"
+    assert "semantic_anchor_mismatch" in result["blocking_reasons"]
+
+
+def test_generated_theorem_goal_drift_is_fail_closed():
+    evidence = make_anchor_evidence()
+    pair = evidence["pairs"][0]
+    pair["output"]["theorem_source"] = pair["output"]["theorem_source"].replace("x + 1 ≤ 100", "x + 2 ≤ 100")
+    pair["output_digest"]["value"] = canonical_sha256(pair["output"])
+    result = evaluate_replay_evidence(evidence)["results"][0]
+    assert result["replay_integrity"]["verified"] is True
+    assert result["semantic_correspondence"]["anchor_current"] is False
+    assert result["certificate_promotion"]["state"] == "blocked"
+
+
+def test_unsupported_fragment_is_outside_scope_not_accepted():
+    canonical = copy.deepcopy(load_canonical_pilot())
+    canonical["atoms"][0]["canonical"]["quantifiers"] = [{
+        "kind": "sum",
+        "var": "k",
+        "start": "0",
+        "end": "n",
+        "condition": "true",
+        "lowering_status": "lowered",
+    }]
+    canonical["atoms"][0]["canonical_contract_hash"] = canonical_sha256(canonical["atoms"][0]["canonical"])
+    evidence = make_anchor_evidence(canonical_report=canonical)
+    pair = evidence["pairs"][0]
+    assert pair["semantic_anchor"]["status"] == "outside_scope"
+    assert "quantifiers" in pair["semantic_anchor"]["unsupported_features"]
+    result = evaluate_replay_evidence(evidence)["results"][0]
+    assert result["semantic_correspondence"]["state"] == "outside_scope"
+    assert result["certificate_promotion"]["state"] == "blocked"
+    assert "semantic_correspondence_outside_scope" in result["blocking_reasons"]
+
+
+def test_canonical_report_missing_atom_or_malformed_report_fails_closed():
+    with pytest.raises(ValueError, match="does not disclose atom"):
+        make_anchor_evidence(canonical_report={"schema": "mumei.canonical-contract-report/v1", "atoms": []})
+    malformed = copy.deepcopy(load_canonical_pilot())
+    malformed["atoms"][0]["canonical_contract_hash"] = "not-a-hash"
+    with pytest.raises(ValueError, match="invalid canonical contract report"):
+        make_anchor_evidence(canonical_report=malformed)
+
+
+def test_semantic_anchor_and_canonical_contract_must_appear_together():
+    evidence = make_anchor_evidence()
+    pair = evidence["pairs"][0]
+    pair.pop("semantic_anchor")
+    problems = validate_replay_evidence(evidence)
+    assert any("present together" in problem for problem in problems)
+    with pytest.raises(jsonschema.ValidationError):
+        _schema_validator(EVIDENCE_SCHEMA_PATH).validate(evidence)
 
 
 @pytest.mark.parametrize(
@@ -646,6 +919,59 @@ def test_acceptance_cli_passes_clean_evidence_and_emits_schema_valid_report(tmp_
     _schema_validator(REPORT_SCHEMA_PATH).validate(report)
     assert report["summary"]["certificate_promotion_permitted"] == 1
     assert report["results"][0]["production_correctness_claim"] == "not_established"
+
+
+def test_acceptance_cli_emits_bounded_integer_semantic_correspondence(tmp_path):
+    evidence_path = tmp_path / "evidence.json"
+    report_path = tmp_path / "report.json"
+    evidence_path.write_text(json.dumps(make_anchor_evidence(), indent=2) + "\n", encoding="utf-8")
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "scripts" / "check_translator_acceptance.py"),
+            str(evidence_path),
+            "--output",
+            str(report_path),
+        ],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    report = json.loads(report_path.read_text())
+    _schema_validator(REPORT_SCHEMA_PATH).validate(report)
+    assert report["summary"]["semantic_correspondence_established"] == 1
+    assert report["results"][0]["semantic_correspondence"]["established"] is True
+    assert report["results"][0]["production_correctness_claim"] == "not_established"
+
+
+def test_acceptance_cli_blocks_semantic_anchor_mismatch(tmp_path):
+    evidence = make_anchor_evidence()
+    evidence["pairs"][0]["semantic_anchor"]["status"] = "established"
+    evidence["pairs"][0]["semantic_anchor"]["checks"][0]["result"] = "passed"
+    evidence["pairs"][0]["canonical_contract"]["hash"] = "0" * 64
+    evidence_path = tmp_path / "evidence.json"
+    report_path = tmp_path / "report.json"
+    evidence_path.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "scripts" / "check_translator_acceptance.py"),
+            str(evidence_path),
+            "--output",
+            str(report_path),
+        ],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+    assert completed.returncode == 1
+    report = json.loads(report_path.read_text())
+    assert "semantic_anchor_mismatch" in report["results"][0]["blocking_reasons"]
 
 
 def test_acceptance_cli_blocks_failed_kernel_by_default_and_report_only_relaxes_exit(tmp_path):

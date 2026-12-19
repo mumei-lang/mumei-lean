@@ -1,0 +1,57 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-12-20T00:00:00Z",
+  "mumei_version": "semantic-anchor-pilot-fixture",
+  "z3_version": "semantic-anchor-pilot-fixture",
+  "file": "pilot/bounded_increment.mm",
+  "atoms": [
+    {
+      "name": "bounded_increment",
+      "requires": "x >= 0 && x <= 99",
+      "ensures": "x + 1 <= 100",
+      "z3_check_result": "unknown",
+      "z3_result_class": "unknown",
+      "status": "unknown",
+      "escalation_reason": "z3_unknown",
+      "content_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "proof_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "dependencies": [],
+      "effects": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "binder_mapping": {
+        "x": "x"
+      },
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "x",
+            "lean_name": "x",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          }
+        ],
+        "theorem_goal": "(x >= 0 && x <= 99) -> (x + 1 <= 100)",
+        "provenance_span": {
+          "file": "pilot/bounded_increment.mm",
+          "line": 1,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      }
+    }
+  ],
+  "package_name": "semantic-anchor-pilot",
+  "package_version": "0",
+  "certificate_hash": "",
+  "all_verified": false
+}

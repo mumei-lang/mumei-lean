@@ -88,7 +88,7 @@ module rebuild logs use the same path with a `.build.log` suffix.
 
 If either `translator_version` or `bridge_lemma_hash` differs from the current mumei/mumei-lean contract, the failure condition is `stale_translator`. `sat`, `unsat`, parser failures, audit/spec issues, and ordinary mumei-agent findings are never upgraded by this bridge.
 
-The optional `--replay-evidence` artifact and its acceptance report are additional audit evidence, not a widened promotion rule. They separate kernel acceptance, semantic equivalence, translator freshness, axiom-audit status, replay integrity, and agent-generated candidate provenance. They never claim production translator correctness or semantic preservation unless explicit pair-level semantic evidence is present; see [`docs/TRANSLATOR_ACCEPTANCE_SURFACE.md`](TRANSLATOR_ACCEPTANCE_SURFACE.md).
+The optional `--replay-evidence` artifact and its acceptance report are additional audit evidence, not a widened promotion rule. They separate kernel acceptance, semantic equivalence, bounded-integer semantic correspondence, translator freshness, axiom-audit status, replay integrity, and agent-generated candidate provenance. `--canonical-contract-report` can anchor a narrow bounded-integer pilot, but that correspondence is structural only. They never claim production translator correctness or semantic preservation unless explicit pair-level semantic evidence is present; see [`docs/TRANSLATOR_ACCEPTANCE_SURFACE.md`](TRANSLATOR_ACCEPTANCE_SURFACE.md).
 
 ## Lean fallback contract
 

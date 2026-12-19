@@ -218,6 +218,11 @@ def _write_replay_evidence_if_requested(
         raise FileNotFoundError(
             f"replay evidence requires versioned bridge inventory: {inventory}"
         )
+    canonical_report = None
+    if args.canonical_contract_report is not None:
+        canonical_report = json.loads(
+            args.canonical_contract_report.read_text(encoding="utf-8")
+        )
     payload = write_replay_evidence(
         args.replay_evidence,
         atoms,
@@ -225,6 +230,7 @@ def _write_replay_evidence_if_requested(
         acceptance_inputs=acceptance_inputs,
         inventory_files=[inventory],
         repo_root=args.repo_dir,
+        canonical_contract_report=canonical_report,
     )
     print(
         f"wrote {args.replay_evidence} "
@@ -1466,6 +1472,15 @@ def build_parser() -> argparse.ArgumentParser:
         "The artifact separates kernel acceptance, semantic equivalence, "
         "translator freshness, axiom-audit status, and agent-generated proof "
         "provenance; it is not production translator correctness evidence.",
+    )
+    parser.add_argument(
+        "--canonical-contract-report",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="Optional mumei canonical-contract-report/v1 JSON used to anchor "
+        "bounded integer arithmetic translator input identity. This is a scoped "
+        "semantic-correspondence pilot, not production translator correctness evidence.",
     )
     parser.add_argument(
         "--repo-dir",

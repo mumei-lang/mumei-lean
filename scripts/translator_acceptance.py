@@ -23,6 +23,12 @@ try:
     from .expr_translator import BRIDGE_LEMMA_HASH, TRANSLATOR_VERSION
     from .external_proof import AI_GENERATED_PROOF
     from .ingest_cert import IngestedAtom, _lean_theorem_name, module_to_path, render_theorem
+    from .semantic_anchor import (
+        ANCHOR_BOUNDARY,
+        CANONICAL_HASH_ALGORITHM,
+        CANONICAL_HASH_SCOPE,
+        evaluate_anchor,
+    )
 except ImportError:  # pragma: no cover - direct ``python scripts/...`` use
     from expr_translator import BRIDGE_LEMMA_HASH, TRANSLATOR_VERSION  # type: ignore
     from external_proof import AI_GENERATED_PROOF  # type: ignore
@@ -31,6 +37,12 @@ except ImportError:  # pragma: no cover - direct ``python scripts/...`` use
         _lean_theorem_name,
         module_to_path,
         render_theorem,
+    )
+    from semantic_anchor import (  # type: ignore
+        ANCHOR_BOUNDARY,
+        CANONICAL_HASH_ALGORITHM,
+        CANONICAL_HASH_SCOPE,
+        evaluate_anchor,
     )
 
 REPLAY_EVIDENCE_SCHEMA = "mumei-lean.translator-replay-evidence/v1"
@@ -66,6 +78,28 @@ SEMANTIC_EQUIVALENCE_STATUSES = {
     "outside_scope",
     "stale",
 }
+SEMANTIC_CORRESPONDENCE_STATUSES = {"established", "not_established", "outside_scope", "stale"}
+CANONICAL_REFERENCE_KEYS = {
+    "hash",
+    "hash_algorithm",
+    "hash_scope",
+    "atom_content_hash",
+    "surface",
+    "warnings",
+    "canonical",
+}
+ANCHOR_KEYS = {
+    "fragment",
+    "checker",
+    "status",
+    "canonical_contract_hash",
+    "reference_proposition_sha256",
+    "theorem_proposition_sha256",
+    "bridge_inventory",
+    "checks",
+    "unsupported_features",
+    "boundary",
+}
 PROOF_ORIGIN_KINDS = {
     "deterministic_bridge",
     "tactic_search",
@@ -89,6 +123,7 @@ _PAIR_KEYS = {
     "acceptance_inputs",
     "semantic_equivalence",
 }
+_OPTIONAL_PAIR_KEYS = {"canonical_contract", "semantic_anchor"}
 _INPUT_KEYS = {
     "atom",
     "module_key",
@@ -174,10 +209,13 @@ def _expect_exact_keys(
     expected: set[str],
     path: str,
     problems: list[str],
+    *,
+    optional: Optional[set[str]] = None,
 ) -> None:
     actual = set(value)
+    optional = optional or set()
     missing = sorted(expected - actual)
-    extra = sorted(actual - expected)
+    extra = sorted(actual - expected - optional)
     if missing:
         problems.append(f"{path}: missing keys {missing}")
     if extra:
@@ -272,7 +310,17 @@ def validate_replay_evidence(payload: Any) -> list[str]:
         if not isinstance(pair, dict):
             problems.append(f"{path}: expected object")
             continue
-        _expect_exact_keys(pair, _PAIR_KEYS, path, problems)
+        _expect_exact_keys(
+            pair,
+            _PAIR_KEYS,
+            path,
+            problems,
+            optional=_OPTIONAL_PAIR_KEYS,
+        )
+        has_canonical = "canonical_contract" in pair
+        has_anchor = "semantic_anchor" in pair
+        if has_canonical != has_anchor:
+            problems.append(f"{path}: canonical_contract and semantic_anchor must be present together")
         for key in ("pair_id", "atom", "module_key"):
             if not isinstance(pair.get(key), str) or not pair.get(key):
                 problems.append(f"{path}.{key}: expected non-empty string")
@@ -283,6 +331,64 @@ def validate_replay_evidence(payload: Any) -> list[str]:
             if pair_id in seen_pair_ids:
                 problems.append(f"{path}.pair_id: duplicate pair id")
             seen_pair_ids.add(pair_id)
+
+        canonical_ref = pair.get("canonical_contract")
+        if has_canonical:
+            if not isinstance(canonical_ref, dict):
+                problems.append(f"{path}.canonical_contract: expected object")
+            else:
+                _expect_exact_keys(
+                    canonical_ref,
+                    CANONICAL_REFERENCE_KEYS,
+                    f"{path}.canonical_contract",
+                    problems,
+                )
+                if canonical_ref.get("hash_algorithm") != CANONICAL_HASH_ALGORITHM:
+                    problems.append(f"{path}.canonical_contract.hash_algorithm: expected {CANONICAL_HASH_ALGORITHM}")
+                if canonical_ref.get("hash_scope") != CANONICAL_HASH_SCOPE:
+                    problems.append(f"{path}.canonical_contract.hash_scope: expected {CANONICAL_HASH_SCOPE}")
+                if not _is_hex64(canonical_ref.get("hash")):
+                    problems.append(f"{path}.canonical_contract.hash: expected lowercase sha256 hex")
+                if not _is_hex64(canonical_ref.get("atom_content_hash")):
+                    problems.append(f"{path}.canonical_contract.atom_content_hash: expected lowercase sha256 hex")
+                if not isinstance(canonical_ref.get("surface"), dict):
+                    problems.append(f"{path}.canonical_contract.surface: expected object")
+                if not isinstance(canonical_ref.get("warnings"), list):
+                    problems.append(f"{path}.canonical_contract.warnings: expected list")
+                if not isinstance(canonical_ref.get("canonical"), dict):
+                    problems.append(f"{path}.canonical_contract.canonical: expected object")
+
+        anchor = pair.get("semantic_anchor")
+        if has_anchor:
+            if not isinstance(anchor, dict):
+                problems.append(f"{path}.semantic_anchor: expected object")
+            else:
+                _expect_exact_keys(anchor, ANCHOR_KEYS, f"{path}.semantic_anchor", problems)
+                if anchor.get("fragment") != "bounded_integer_arithmetic/v1":
+                    problems.append(f"{path}.semantic_anchor.fragment: expected bounded_integer_arithmetic/v1")
+                if anchor.get("checker") != "semantic-anchor-checker/v1":
+                    problems.append(f"{path}.semantic_anchor.checker: expected semantic-anchor-checker/v1")
+                if anchor.get("status") not in SEMANTIC_CORRESPONDENCE_STATUSES:
+                    problems.append(f"{path}.semantic_anchor.status: expected one of {sorted(SEMANTIC_CORRESPONDENCE_STATUSES)}")
+                if ANCHOR_BOUNDARY not in str(anchor.get("boundary", "")):
+                    problems.append(f"{path}.semantic_anchor.boundary: required pilot boundary is missing")
+                for key in ("canonical_contract_hash", "reference_proposition_sha256", "theorem_proposition_sha256"):
+                    if not _is_hex64(anchor.get(key)):
+                        problems.append(f"{path}.semantic_anchor.{key}: expected lowercase sha256 hex")
+                inventory = anchor.get("bridge_inventory")
+                if not isinstance(inventory, dict):
+                    problems.append(f"{path}.semantic_anchor.bridge_inventory: expected object")
+                elif not isinstance(inventory.get("entries"), list):
+                    problems.append(f"{path}.semantic_anchor.bridge_inventory.entries: expected list")
+                checks = anchor.get("checks")
+                if not isinstance(checks, list) or any(
+                    not isinstance(check, dict)
+                    or check.get("result") not in {"passed", "failed", "not_applicable"}
+                    for check in checks
+                ):
+                    problems.append(f"{path}.semantic_anchor.checks: expected check objects")
+                if not _list_of_strings(anchor.get("unsupported_features")):
+                    problems.append(f"{path}.semantic_anchor.unsupported_features: expected list of strings")
 
         input_value = pair.get("input")
         if not isinstance(input_value, dict):
@@ -357,6 +463,59 @@ def validate_replay_evidence(payload: Any) -> list[str]:
             if semantic.get("status") == "established" and not isinstance(semantic.get("evidence"), dict):
                 problems.append(f"{path}.semantic_equivalence.evidence: required when status is established")
     return problems
+
+
+def validate_canonical_contract_report(payload: Any) -> list[str]:
+    """Validate the minimal versioned mumei canonical-report interface used here."""
+    problems: list[str] = []
+    if not isinstance(payload, dict):
+        return ["$: expected object"]
+    if payload.get("schema") != "mumei.canonical-contract-report/v1":
+        problems.append("$.schema: expected mumei.canonical-contract-report/v1")
+    atoms = payload.get("atoms")
+    if not isinstance(atoms, list):
+        problems.append("$.atoms: expected list")
+        return problems
+    seen: set[str] = set()
+    for index, atom in enumerate(atoms):
+        path = f"$.atoms[{index}]"
+        if not isinstance(atom, dict):
+            problems.append(f"{path}: expected object")
+            continue
+        name = atom.get("name")
+        if not isinstance(name, str) or not name:
+            problems.append(f"{path}.name: expected non-empty string")
+        elif name in seen:
+            problems.append(f"{path}.name: duplicate canonical atom name")
+        else:
+            seen.add(name)
+        if not isinstance(atom.get("surface"), dict):
+            problems.append(f"{path}.surface: expected object")
+        if not isinstance(atom.get("canonical"), dict):
+            problems.append(f"{path}.canonical: expected object")
+        if not _is_hex64(atom.get("canonical_contract_hash")):
+            problems.append(f"{path}.canonical_contract_hash: expected lowercase sha256 hex")
+        if atom.get("canonical_contract_hash_algorithm") != CANONICAL_HASH_ALGORITHM:
+            problems.append(f"{path}.canonical_contract_hash_algorithm: expected {CANONICAL_HASH_ALGORITHM}")
+        if atom.get("canonical_contract_hash_scope") != CANONICAL_HASH_SCOPE:
+            problems.append(f"{path}.canonical_contract_hash_scope: expected {CANONICAL_HASH_SCOPE}")
+        if not _is_hex64(atom.get("atom_content_hash")):
+            problems.append(f"{path}.atom_content_hash: expected lowercase sha256 hex")
+        if not isinstance(atom.get("warnings"), list):
+            problems.append(f"{path}.warnings: expected list")
+    return problems
+
+
+def canonical_contract_reference(entry: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        "hash": entry["canonical_contract_hash"],
+        "hash_algorithm": entry["canonical_contract_hash_algorithm"],
+        "hash_scope": entry["canonical_contract_hash_scope"],
+        "atom_content_hash": entry["atom_content_hash"],
+        "surface": entry["surface"],
+        "warnings": entry["warnings"],
+        "canonical": entry["canonical"],
+    }
 
 
 def canonical_input(atom: IngestedAtom) -> dict[str, Any]:
@@ -447,11 +606,49 @@ def build_replay_evidence(
     acceptance_inputs: Optional[Mapping[tuple[str, str], Mapping[str, Any]]] = None,
     inventory_files: Optional[Iterable[Path]] = None,
     repo_root: Optional[Path] = None,
+    canonical_contract_report: Optional[Mapping[str, Any]] = None,
 ) -> dict[str, Any]:
-    """Build the minimal replayable input/output evidence artifact."""
+    """Build the minimal replayable input/output evidence artifact.
+
+    When a canonical contract report is supplied, every rendered atom must be
+    present in it and is checked by the bounded arithmetic anchor pilot. The
+    canonical path is opt-in so Horizon-1 replay artifacts remain additive.
+    """
     pairs: list[dict[str, Any]] = []
     omitted: list[dict[str, str]] = []
     acceptance_inputs = acceptance_inputs or {}
+    canonical_atoms: dict[str, Mapping[str, Any]] = {}
+    if canonical_contract_report is not None:
+        problems = validate_canonical_contract_report(canonical_contract_report)
+        if problems:
+            raise ValueError("invalid canonical contract report: " + "; ".join(problems))
+        canonical_atoms = {
+            atom["name"]: atom for atom in canonical_contract_report.get("atoms", [])
+        }
+    inventory_payloads: list[Mapping[str, Any]] = []
+    for inventory_path in inventory_files or []:
+        try:
+            inventory_payloads.append(json.loads(inventory_path.read_text(encoding="utf-8")))
+        except (OSError, json.JSONDecodeError):
+            inventory_payloads.append({})
+    integer_inventory = next(
+        (payload for payload in inventory_payloads if payload.get("inventory_id") == "integer_bounds"),
+        {},
+    )
+    integer_inventory_entries = integer_inventory.get("entries", [])
+    integer_inventory_sha256 = ""
+    if inventory_files:
+        inventory_references = [
+            inventory_reference(path, repo_root) for path in sorted(inventory_files)
+        ]
+        integer_reference = next(
+            (ref for ref in inventory_references if ref["inventory_id"] == "integer_bounds"),
+            None,
+        )
+        if integer_reference is not None:
+            integer_inventory_sha256 = integer_reference["sha256"]
+    else:
+        inventory_references = []
     for atom in atoms:
         try:
             theorem_source = render_theorem(atom)
@@ -477,7 +674,7 @@ def build_replay_evidence(
         if supplied is not None:
             acceptance.update(supplied)
         input_digest = digest_object(input_value)
-        pairs.append({
+        pair = {
             "pair_id": input_digest["value"],
             "atom": atom.name,
             "module_key": atom.module_key,
@@ -488,11 +685,19 @@ def build_replay_evidence(
             "proof_origin": proof_origin_for_atom(atom),
             "acceptance_inputs": acceptance,
             "semantic_equivalence": {"status": "not_established"},
-        })
-    inventories = [
-        inventory_reference(path, repo_root)
-        for path in sorted(inventory_files or [])
-    ]
+        }
+        if canonical_contract_report is not None:
+            entry = canonical_atoms.get(atom.name)
+            if entry is None:
+                raise ValueError(f"canonical contract report does not disclose atom {atom.name}")
+            pair["canonical_contract"] = canonical_contract_reference(entry)
+            pair["semantic_anchor"] = evaluate_anchor(
+                pair,
+                inventory_entries=integer_inventory_entries,
+                inventory_sha256=integer_inventory_sha256,
+            )
+        pairs.append(pair)
+    inventories = inventory_references
     return {
         "schema": REPLAY_EVIDENCE_SCHEMA,
         "boundary": REPLAY_BOUNDARY,
@@ -514,6 +719,7 @@ def write_replay_evidence(
     acceptance_inputs: Optional[Mapping[tuple[str, str], Mapping[str, Any]]] = None,
     inventory_files: Optional[Iterable[Path]] = None,
     repo_root: Optional[Path] = None,
+    canonical_contract_report: Optional[Mapping[str, Any]] = None,
 ) -> dict[str, Any]:
     payload = build_replay_evidence(
         atoms,
@@ -521,6 +727,7 @@ def write_replay_evidence(
         acceptance_inputs=acceptance_inputs,
         inventory_files=inventory_files,
         repo_root=repo_root,
+        canonical_contract_report=canonical_contract_report,
     )
     problems = validate_replay_evidence(payload)
     if problems:
@@ -540,6 +747,38 @@ def _digest_matches(pair: Mapping[str, Any], field: str) -> bool:
     )
 
 
+def _integer_inventory_payload(payload: Mapping[str, Any]) -> tuple[list[Mapping[str, Any]], str, bool]:
+    """Load the referenced integer inventory from this checkout for rechecking.
+
+    The evidence artifact remains portable: verification compares the recorded
+    byte digest before trusting the inventory metadata as checker input.
+    """
+    translator = payload.get("translator", {})
+    references = translator.get("bridge_inventories", [])
+    repo_root = Path(__file__).resolve().parents[1]
+    for reference in references:
+        if not isinstance(reference, dict):
+            continue
+        if reference.get("inventory_id") != "integer_bounds" or reference.get("inventory_version") != "v1":
+            continue
+        candidate = repo_root / str(reference.get("path", ""))
+        try:
+            digest = sha256_file_bytes(candidate)
+        except OSError:
+            return [], "", False
+        if digest != reference.get("sha256"):
+            return [], "", False
+        try:
+            inventory = json.loads(candidate.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            return [], "", False
+        entries = inventory.get("entries", [])
+        if not isinstance(entries, list):
+            return [], "", False
+        return entries, digest, True
+    return [], "", False
+
+
 def evaluate_replay_evidence(
     payload: Mapping[str, Any],
     *,
@@ -555,6 +794,8 @@ def evaluate_replay_evidence(
         observed_translator == expected_translator_version
         and observed_hash == expected_bridge_lemma_hash
     )
+
+    inventory_entries, inventory_sha256, inventory_current = _integer_inventory_payload(payload)
 
     results: list[dict[str, Any]] = []
     for pair in payload.get("pairs", []):
@@ -581,6 +822,27 @@ def evaluate_replay_evidence(
         semantic_status = pair["semantic_equivalence"]["status"]
         origin = pair["proof_origin"]
         agent_candidate = origin.get("kind") == "agent_generated_candidate"
+        recorded_anchor = pair.get("semantic_anchor")
+        anchor_present = "semantic_anchor" in pair or "canonical_contract" in pair
+        if inventory_current:
+            recomputed_anchor = evaluate_anchor(
+                pair,
+                inventory_entries=inventory_entries,
+                inventory_sha256=inventory_sha256,
+            )
+        else:
+            recomputed_anchor = evaluate_anchor(pair)
+        anchor_current = recorded_anchor == recomputed_anchor if recorded_anchor is not None else False
+        semantic_correspondence_status = (
+            str(recorded_anchor.get("status", "not_established"))
+            if isinstance(recorded_anchor, dict)
+            else "not_established"
+        )
+        semantic_correspondence_established = (
+            anchor_present
+            and anchor_current
+            and semantic_correspondence_status == "established"
+        )
 
         source_candidate = (
             input_value["z3_result_class"] == "unknown"
@@ -603,6 +865,12 @@ def evaluate_replay_evidence(
             blocking.append("manual_lemma_required")
         if acceptance["partial_translation"]:
             blocking.append("partial_translation")
+        if anchor_present and not anchor_current:
+            blocking.append("semantic_anchor_mismatch")
+        elif anchor_present and semantic_correspondence_status != "established":
+            blocking.append(f"semantic_correspondence_{semantic_correspondence_status}")
+        if agent_candidate and not semantic_correspondence_established:
+            blocking.append("agent_generated_candidate_without_deterministic_semantic_anchor")
 
         assurance_gaps: list[str] = []
         if semantic_status != "established":
@@ -635,6 +903,12 @@ def evaluate_replay_evidence(
             "semantic_equivalence": {
                 "state": semantic_status,
                 "established": semantic_status == "established",
+            },
+            "semantic_correspondence": {
+                "state": semantic_correspondence_status,
+                "established": semantic_correspondence_established,
+                "anchor_present": anchor_present,
+                "anchor_current": anchor_current,
             },
             "translator_current": {
                 "state": "current" if pair_translator_current else "stale",
@@ -687,6 +961,9 @@ def evaluate_replay_evidence(
             ),
             "semantic_equivalence_established": sum(
                 1 for result in results if result["semantic_equivalence"]["established"]
+            ),
+            "semantic_correspondence_established": sum(
+                1 for result in results if result["semantic_correspondence"]["established"]
             ),
             "agent_generated_candidates": sum(
                 1 for result in results if result["proof_origin"]["agent_generated_candidate"]

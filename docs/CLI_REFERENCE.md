@@ -16,10 +16,11 @@ An explicit command-line repository path takes precedence over its environment v
 | Script | Option count | Description |
 |---|---:|---|
 | `scripts/assess_structural_lemma_trigger_applicability.py` | 2 | Assess structural-lemma lane trigger applicability from pinned evidence. Audit-only analysis. This script never runs the solver, never promotes atoms, and never claims production translator correctness or semantic preservation. |
-| `scripts/bridge.py` | 21 | End-to-end orchestrator for the mumei ↔ mumei-lean bridge. |
+| `scripts/bridge.py` | 22 | End-to-end orchestrator for the mumei ↔ mumei-lean bridge. |
 | `scripts/build_structural_lemma_natural_case_scan.py` | 2 | Scan commit-pinned measurement/audit JSON/JSONL artifacts for recorded Z3 unknown markers. Artifact-inventory evidence only; never translator-correctness, proof-adequacy, approval, or production-acceptance evidence. |
 | `scripts/check_authorization_model.py` | 1 | Build and axiom-audit the independent record authorization model. This does not export certificates or promote any Mumei atom. |
 | `scripts/check_structural_lemmas.py` | 1 | Build and axiom-audit the phase-2 structural lemma lane. Audit-only evidence: this never exports certificates, never promotes atoms, and never claims production translator correctness. |
+| `scripts/check_translator_acceptance.py` | 2 | Validate mumei-lean translator replay evidence and write an acceptance-surface report. This checker does not prove production translator correctness or semantic preservation. |
 | `scripts/export_cert.py` | 5 | Emit a mumei-compatible .lean-cert.json from a lake build run. |
 | `scripts/ingest_cert.py` | 5 | Translate a mumei .proof-cert.json into Lean theorem sources. |
 | `scripts/lean_to_executable.py` | 9 | Compile a Lean 4 executable and copy its .lean-cert.json. |
@@ -72,6 +73,7 @@ End-to-end orchestrator for the mumei ↔ mumei-lean bridge.
 | `--tactic-search-timeout` | `<SECONDS>` | no | 300.0 | Per-obligation wall-clock budget for the automatic tactic search (default: 300s). |
 | `--failure-report` | `<PATH>` | no | — | Where to write the structured per-atom build failure JSON (default: <out-dir>/lake_build_failures.json). |
 | `--external-proofs` | `<PATH>` | no | — | JSON file of caller-supplied tactic scripts / witness lemmas (e.g. mumei-agent AI proofs) injected as proof bodies of the regenerated statements (docs/LEAN_TRANSLATOR_SPEC.md §13). Promotion still requires `lake build` and the export gates. |
+| `--replay-evidence` | `<PATH>` | no | — | Optional path for replayable translator input/output evidence. The artifact separates kernel acceptance, semantic equivalence, translator freshness, axiom-audit status, and agent-generated proof provenance; it is not production translator correctness evidence. |
 | `--repo-dir` | `<REPO_DIR>` | no | . | mumei-lean repo root used as the lake working directory (default: this repo). |
 
 
@@ -107,6 +109,24 @@ Build and axiom-audit the phase-2 structural lemma lane. Audit-only evidence: th
 | Option | Value | Required | Default | Description |
 |---|---|---|---|---|
 | `--out-dir` | `<OUT_DIR>` | no | out/structural-lemmas | — |
+
+
+## `scripts/check_translator_acceptance.py`
+
+Validate mumei-lean translator replay evidence and write an acceptance-surface report. This checker does not prove production translator correctness or semantic preservation.
+
+### Positional arguments
+
+| Argument | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `evidence` | `<EVIDENCE>` | yes | — | translator replay evidence JSON |
+
+### Options
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--output` | `<OUTPUT>` | no | — | write the acceptance report JSON here instead of stdout |
+| `--report-only` | — | no | — | emit the report but exit zero even when certificate promotion is blocked |
 
 
 ## `scripts/export_cert.py`

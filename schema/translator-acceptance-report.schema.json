@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mumei-lang.org/schema/translator-acceptance-report.schema.json",
+  "title": "Mumei Lean Translator Acceptance Report",
+  "description": "Acceptance-surface classification for replay evidence. Certificate promotion, semantic equivalence, and production translator correctness are separate claims and are never collapsed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "boundary", "evidence_sha256", "translator_expectation", "summary", "results"],
+  "properties": {
+    "schema": {"const": "mumei-lean.translator-acceptance-report/v1"},
+    "boundary": {
+      "type": "string",
+      "pattern": "no semantic-equivalence claim is inferred"
+    },
+    "evidence_sha256": {"type": ["string", "null"]},
+    "translator_expectation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expected", "observed", "current"],
+      "properties": {
+        "expected": {"$ref": "#/$defs/translatorContract"},
+        "observed": {"$ref": "#/$defs/translatorContract"},
+        "current": {"type": "boolean"}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_pairs",
+        "omitted_pairs",
+        "certificate_promotion_permitted",
+        "certificate_promotion_blocked",
+        "semantic_equivalence_established",
+        "agent_generated_candidates"
+      ],
+      "properties": {
+        "total_pairs": {"type": "integer", "minimum": 0},
+        "omitted_pairs": {"type": "integer", "minimum": 0},
+        "certificate_promotion_permitted": {"type": "integer", "minimum": 0},
+        "certificate_promotion_blocked": {"type": "integer", "minimum": 0},
+        "semantic_equivalence_established": {"type": "integer", "minimum": 0},
+        "agent_generated_candidates": {"type": "integer", "minimum": 0}
+      }
+    },
+    "results": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/result"}
+    }
+  },
+  "$defs": {
+    "translatorContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["translator_version", "bridge_lemma_hash"],
+      "properties": {
+        "translator_version": {"type": ["string", "null"]},
+        "bridge_lemma_hash": {"type": ["string", "null"]}
+      }
+    },
+    "kernelAcceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "accepted"],
+      "properties": {
+        "state": {"enum": ["passed", "failed", "not_run", "error"]},
+        "accepted": {"type": "boolean"}
+      }
+    },
+    "semanticEquivalence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "established"],
+      "properties": {
+        "state": {"enum": ["established", "not_established", "outside_scope", "stale"]},
+        "established": {"type": "boolean"}
+      }
+    },
+    "translatorCurrent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "current"],
+      "properties": {
+        "state": {"enum": ["current", "stale"]},
+        "current": {"type": "boolean"}
+      }
+    },
+    "axiomAudit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "passed"],
+      "properties": {
+        "state": {"enum": ["passed", "rejected", "error", "not_run"]},
+        "passed": {"type": "boolean"}
+      }
+    },
+    "proofOrigin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "agent_generated_candidate"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "deterministic_bridge",
+            "tactic_search",
+            "agent_generated_candidate",
+            "external_candidate",
+            "manual",
+            "unknown"
+          ]
+        },
+        "agent_generated_candidate": {"type": "boolean"}
+      }
+    },
+    "replayIntegrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "verified"],
+      "properties": {
+        "state": {"enum": ["verified", "mismatch"]},
+        "verified": {"type": "boolean"}
+      }
+    },
+    "certificatePromotion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "permitted"],
+      "properties": {
+        "state": {"enum": ["permitted", "blocked"]},
+        "permitted": {"type": "boolean"}
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pair_id",
+        "atom",
+        "module_key",
+        "kernel_acceptance",
+        "semantic_equivalence",
+        "translator_current",
+        "axiom_audit",
+        "proof_origin",
+        "replay_integrity",
+        "certificate_promotion",
+        "blocking_reasons",
+        "assurance_gaps",
+        "production_correctness_claim"
+      ],
+      "properties": {
+        "pair_id": {"type": "string", "minLength": 1},
+        "atom": {"type": "string", "minLength": 1},
+        "module_key": {"type": "string", "minLength": 1},
+        "kernel_acceptance": {"$ref": "#/$defs/kernelAcceptance"},
+        "semantic_equivalence": {"$ref": "#/$defs/semanticEquivalence"},
+        "translator_current": {"$ref": "#/$defs/translatorCurrent"},
+        "axiom_audit": {"$ref": "#/$defs/axiomAudit"},
+        "proof_origin": {"$ref": "#/$defs/proofOrigin"},
+        "replay_integrity": {"$ref": "#/$defs/replayIntegrity"},
+        "certificate_promotion": {"$ref": "#/$defs/certificatePromotion"},
+        "blocking_reasons": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "assurance_gaps": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "production_correctness_claim": {
+          "enum": ["not_established", "outside_scope", "stale"]
+        }
+      }
+    }
+  }
+}

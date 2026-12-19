@@ -107,6 +107,7 @@ try:
         _metric_bucket_success_rate,
         _summary_details,
     )
+    from .translator_acceptance import write_replay_evidence
 except ImportError:  # pragma: no cover - direct ``python scripts/bridge.py``
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from axiom_audit import (  # type: ignore
@@ -184,6 +185,7 @@ except ImportError:  # pragma: no cover - direct ``python scripts/bridge.py``
         _metric_bucket_success_rate,
         _summary_details,
     )
+    from translator_acceptance import write_replay_evidence  # type: ignore
 
 AtomKey = Tuple[str, str]
 _THEOREM_DECL_RE = re.compile(r"(?m)^\s*theorem\s+([^\s({:]+)")
@@ -202,6 +204,73 @@ def _write_axiom_audit_report(
     path.write_text(
         json.dumps(results, indent=2, ensure_ascii=False, sort_keys=True) + "\n"
     )
+
+
+def _write_replay_evidence_if_requested(
+    args: argparse.Namespace,
+    atoms: List[IngestedAtom],
+    acceptance_inputs: Optional[Dict[AtomKey, dict]] = None,
+) -> None:
+    if args.replay_evidence is None:
+        return
+    inventory = args.repo_dir / "bridge_inventory" / "integer_bounds.v1.json"
+    if not inventory.exists():
+        raise FileNotFoundError(
+            f"replay evidence requires versioned bridge inventory: {inventory}"
+        )
+    payload = write_replay_evidence(
+        args.replay_evidence,
+        atoms,
+        args.module_prefix,
+        acceptance_inputs=acceptance_inputs,
+        inventory_files=[inventory],
+        repo_root=args.repo_dir,
+    )
+    print(
+        f"wrote {args.replay_evidence} "
+        f"({len(payload['pairs'])} replay pair(s), "
+        f"{len(payload['omitted'])} omitted)"
+    )
+
+
+def _replay_acceptance_inputs(
+    atoms_per_payload: List[List[IngestedAtom]],
+    proved_per_payload: List[List[str]],
+    failed_per_payload: List[List[str]],
+    metadata_per_payload: List[Dict[str, dict]],
+    kernel_status_override: Optional[str] = None,
+) -> Dict[AtomKey, dict]:
+    inputs: Dict[AtomKey, dict] = {}
+    for atoms, proved, failed, metadata in zip(
+        atoms_per_payload,
+        proved_per_payload,
+        failed_per_payload,
+        metadata_per_payload,
+    ):
+        proved_names = set(proved)
+        failed_names = set(failed)
+        for atom in atoms:
+            if kernel_status_override is not None:
+                kernel_status = kernel_status_override
+            elif atom.name in failed_names:
+                kernel_status = "failed"
+            elif atom.name in proved_names:
+                kernel_status = "passed"
+            else:
+                kernel_status = "not_run"
+            atom_metadata = metadata.get(atom.name, {})
+            audit_status = atom_metadata.get("axiom_audit", "not_run")
+            if audit_status not in {"passed", "rejected", "error"}:
+                audit_status = "not_run"
+            inputs[(atom.module_key, atom.name)] = {
+                "kernel": {"status": kernel_status},
+                "axiom_audit": {"status": audit_status},
+                "manual_lemma_required": bool(
+                    atom_metadata.get("manual_lemma_reason")
+                ),
+                "partial_translation": bool(atom.is_partial_translation),
+            }
+    return inputs
 
 
 def _axiom_audit_counts(results: Dict[str, ScopedAuditResult]) -> dict[str, int]:
@@ -1389,6 +1458,16 @@ def build_parser() -> argparse.ArgumentParser:
         "Promotion still requires `lake build` and the export gates.",
     )
     parser.add_argument(
+        "--replay-evidence",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="Optional path for replayable translator input/output evidence. "
+        "The artifact separates kernel acceptance, semantic equivalence, "
+        "translator freshness, axiom-audit status, and agent-generated proof "
+        "provenance; it is not production translator correctness evidence.",
+    )
+    parser.add_argument(
         "--repo-dir",
         type=Path,
         default=Path(__file__).resolve().parent.parent,
@@ -1612,6 +1691,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         generated_atoms=all_atoms,
     )
     write_modules(all_atoms, args.out_dir, args.module_prefix)
+    _write_replay_evidence_if_requested(args, all_atoms)
     _mirror_generated_modules(args.out_dir, args.repo_dir, args.module_prefix)
     _remove_stale_generated_modules(
         out_dir=args.repo_dir / "generated",
@@ -1825,6 +1905,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
         if adopted:
             write_modules(all_atoms, args.out_dir, args.module_prefix)
+            _write_replay_evidence_if_requested(args, all_atoms)
             _mirror_generated_modules(
                 args.out_dir,
                 args.repo_dir,
@@ -1855,6 +1936,36 @@ def main(argv: Optional[List[str]] = None) -> int:
             "Lean files and skipping export.",
             file=sys.stderr,
         )
+        if args.replay_evidence is not None:
+            ci_failed = _attribute_failures(
+                build_log=build_log,
+                rc=rc,
+                lake_missing=lake_missing,
+                atoms_per_payload=atoms_per_payload,
+                proved_per_payload=proved_per_payload,
+                known_witness_proved=known_witness_proved,
+                out_dir=args.out_dir,
+                module_prefix=args.module_prefix,
+                repo_dir=args.repo_dir,
+            )
+            ci_metadata = [
+                {
+                    atom.name: {"manual_lemma_reason": atom.manual_lemma_reason}
+                    for atom in atoms
+                }
+                for atoms in atoms_per_payload
+            ]
+            _write_replay_evidence_if_requested(
+                args,
+                all_atoms,
+                acceptance_inputs=_replay_acceptance_inputs(
+                    atoms_per_payload,
+                    proved_per_payload,
+                    ci_failed,
+                    ci_metadata,
+                    kernel_status_override="not_run" if lake_missing else None,
+                ),
+            )
         if args.summary_json is not None:
             summary_payload["ci_mode_fallback"] = True
             summary_payload["failure_report"] = str(failure_report_path)
@@ -1955,6 +2066,17 @@ def main(argv: Optional[List[str]] = None) -> int:
             per_payload_failed,
         )
     ]
+    _write_replay_evidence_if_requested(
+        args,
+        all_atoms,
+        acceptance_inputs=_replay_acceptance_inputs(
+            atoms_per_payload,
+            proved_per_payload,
+            per_payload_failed,
+            metadata_per_payload,
+            kernel_status_override="not_run" if lake_missing else None,
+        ),
+    )
     if lean_solver_time_s is not None:
         print(f"lean escalation took {lean_solver_time_s:.3f}s")
     summary_payload["metrics"] = _aggregate_metrics(

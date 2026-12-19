@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mumei-lang.org/schema/translator-replay-evidence.schema.json",
+  "title": "Mumei Lean Translator Replay Evidence",
+  "description": "Minimal replayable evidence for translator input/output pairs. This schema deliberately distinguishes kernel acceptance, semantic equivalence, translator freshness, axiom audit status, and agent-generated proof provenance; it does not claim production translator correctness.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "boundary", "translator", "pairs", "omitted"],
+  "properties": {
+    "schema": {
+      "const": "mumei-lean.translator-replay-evidence/v1"
+    },
+    "boundary": {
+      "type": "string",
+      "pattern": "never claims production translator correctness"
+    },
+    "translator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["translator_version", "bridge_lemma_hash", "bridge_inventories"],
+      "properties": {
+        "translator_version": {"type": "string", "minLength": 1},
+        "bridge_lemma_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "bridge_inventories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "inventory_id", "inventory_version", "sha256"],
+            "properties": {
+              "path": {"type": "string", "minLength": 1},
+              "inventory_id": {"type": "string", "minLength": 1},
+              "inventory_version": {"type": "string", "minLength": 1},
+              "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+            }
+          }
+        }
+      }
+    },
+    "pairs": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/pair"}
+    },
+    "omitted": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["atom", "module_key", "reason"],
+        "properties": {
+          "atom": {"type": "string", "minLength": 1},
+          "module_key": {"type": "string", "minLength": 1},
+          "reason": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "value"],
+      "properties": {
+        "algorithm": {"const": "sha256-canonical-json-v1"},
+        "value": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "kernelInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["passed", "failed", "not_run", "error"]}
+      }
+    },
+    "axiomAuditInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["passed", "rejected", "error", "not_run"]}
+      }
+    },
+    "pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pair_id",
+        "atom",
+        "module_key",
+        "input",
+        "input_digest",
+        "output",
+        "output_digest",
+        "proof_origin",
+        "acceptance_inputs",
+        "semantic_equivalence"
+      ],
+      "properties": {
+        "pair_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "atom": {"type": "string", "minLength": 1},
+        "module_key": {"type": "string", "minLength": 1},
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "atom",
+            "module_key",
+            "encoding",
+            "z3_check_result",
+            "z3_result_class",
+            "status",
+            "escalation_reason",
+            "requires",
+            "ensures",
+            "body_expr",
+            "logic_fragment_tags",
+            "proof_hash"
+          ],
+          "properties": {
+            "atom": {"type": "string", "minLength": 1},
+            "module_key": {"type": "string", "minLength": 1},
+            "encoding": {"type": "string"},
+            "z3_check_result": {"type": "string"},
+            "z3_result_class": {"type": "string"},
+            "status": {"type": "string"},
+            "escalation_reason": {"type": "string"},
+            "requires": {"type": "string"},
+            "ensures": {"type": "string"},
+            "body_expr": {"type": "string"},
+            "logic_fragment_tags": {
+              "type": "array",
+              "items": {"type": "string"}
+            },
+            "proof_hash": {"type": "string"}
+          }
+        },
+        "input_digest": {"$ref": "#/$defs/digest"},
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lean_module",
+            "theorem_name",
+            "theorem_source",
+            "theorem_goal",
+            "translator_version",
+            "bridge_lemma_hash",
+            "lowering_rules",
+            "translator_ir",
+            "binder_mapping"
+          ],
+          "properties": {
+            "lean_module": {"type": "string", "minLength": 1},
+            "theorem_name": {"type": "string", "minLength": 1},
+            "theorem_source": {"type": "string"},
+            "theorem_goal": {"type": "string"},
+            "translator_version": {"type": "string"},
+            "bridge_lemma_hash": {"type": "string"},
+            "lowering_rules": {
+              "type": "array",
+              "items": {"type": "string"}
+            },
+            "translator_ir": {"type": "object"},
+            "binder_mapping": {
+              "type": "object",
+              "additionalProperties": {"type": "string"}
+            }
+          }
+        },
+        "output_digest": {"$ref": "#/$defs/digest"},
+        "proof_origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "enum": [
+                "deterministic_bridge",
+                "tactic_search",
+                "agent_generated_candidate",
+                "external_candidate",
+                "manual",
+                "unknown"
+              ]
+            },
+            "source": {"type": "string"},
+            "script_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "attempts": {"type": "integer", "minimum": 0}
+          }
+        },
+        "acceptance_inputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kernel", "axiom_audit", "manual_lemma_required", "partial_translation"],
+          "properties": {
+            "kernel": {"$ref": "#/$defs/kernelInput"},
+            "axiom_audit": {"$ref": "#/$defs/axiomAuditInput"},
+            "manual_lemma_required": {"type": "boolean"},
+            "partial_translation": {"type": "boolean"}
+          }
+        },
+        "semantic_equivalence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": {
+              "enum": ["established", "not_established", "outside_scope", "stale"]
+            },
+            "evidence": {"type": "object"}
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {"status": {"const": "established"}},
+                "required": ["status"]
+              },
+              "then": {"required": ["evidence"]}
+            }
+          ]
+        }
+      }
+    }
+  }
+}

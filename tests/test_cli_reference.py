@@ -265,6 +265,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--tactic-search-timeout",
             "--failure-report",
             "--external-proofs",
+            "--replay-evidence",
             "--repo-dir",
         ],
         "scripts/build_structural_lemma_natural_case_scan.py": [
@@ -273,6 +274,10 @@ def test_parser_option_strings_match_golden_lists() -> None:
         ],
         "scripts/check_authorization_model.py": ["--out-dir"],
         "scripts/check_structural_lemmas.py": ["--out-dir"],
+        "scripts/check_translator_acceptance.py": [
+            "--output",
+            "--report-only",
+        ],
         "scripts/export_cert.py": [
             "--input-cert",
             "--build-log",
@@ -329,7 +334,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         for action in parsers["scripts/bridge.py"]._actions
         if action.option_strings and action.dest != "help"
     ]
-    assert len(bridge_actions) == 21
+    assert len(bridge_actions) == 22
 
 
 def test_mutually_exclusive_groups_include_required_status() -> None:

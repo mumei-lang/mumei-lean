@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mumei-lang.org/schema/bridge-inventory.schema.json",
+  "title": "Mumei Lean Versioned Bridge Inventory",
+  "description": "Versioned inventory metadata for bridge helper lemmas in one narrow domain. Inventory entries document evidence state and boundaries; they do not establish production translator correctness or semantic preservation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "inventory_id", "inventory_version", "domain", "lane", "boundary", "entries"],
+  "properties": {
+    "schema": {"const": "mumei-lean.bridge-inventory/v1"},
+    "inventory_id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+    "inventory_version": {"type": "string", "pattern": "^v[0-9]+$"},
+    "domain": {"type": "string", "minLength": 1},
+    "lane": {"const": "inventory_only"},
+    "boundary": {
+      "type": "string",
+      "pattern": "do not establish production translator correctness"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/entry"}
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "module",
+        "theorem",
+        "fragment",
+        "obligation_class",
+        "property",
+        "acceptance_role",
+        "evidence",
+        "boundary"
+      ],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "module": {"type": "string", "minLength": 1},
+        "theorem": {"type": "string", "minLength": 1},
+        "fragment": {"type": "string", "minLength": 1},
+        "obligation_class": {"type": "string", "minLength": 1},
+        "property": {"type": "string", "minLength": 1},
+        "acceptance_role": {"const": "bridge_helper_candidate"},
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kernel", "semantic_equivalence", "axiom_audit"],
+          "properties": {
+            "kernel": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["state", "basis"],
+              "properties": {
+                "state": {"const": "kernel_checked_by_library_build"},
+                "basis": {"type": "string", "minLength": 1}
+              }
+            },
+            "semantic_equivalence": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["state", "basis"],
+              "properties": {
+                "state": {"enum": ["established", "not_established", "outside_scope", "stale"]},
+                "basis": {"type": "string", "minLength": 1}
+              }
+            },
+            "axiom_audit": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["state", "basis"],
+              "properties": {
+                "state": {"enum": ["passed", "rejected", "error", "not_run"]},
+                "basis": {"type": "string", "minLength": 1}
+              }
+            }
+          }
+        },
+        "boundary": {
+          "type": "string",
+          "pattern": "not production translator correctness"
+        }
+      }
+    }
+  }
+}

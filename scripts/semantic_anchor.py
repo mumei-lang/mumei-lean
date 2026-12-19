@@ -22,7 +22,7 @@ CHECKER_ID = "semantic-anchor-checker/v1"
 ANCHOR_BOUNDARY = (
     "bounded integer arithmetic semantic-correspondence pilot only; it checks a "
     "restricted structural fragment and never claims production translator correctness, "
-    "full semantic equivalence, loop/array/effect coverage, or correctness of unrelated fragments"
+    "full semantic equivalence, body-semantics/execution coverage, loop/array/effect coverage, or correctness of unrelated fragments"
 )
 
 Ast = tuple
@@ -150,9 +150,18 @@ class _Parser:
         return value
 
 
-def parse_mumei_bounded(source: str) -> Ast:
+def _contains_kind(value: Ast, kind: str) -> bool:
+    if value[0] == kind:
+        return True
+    return any(isinstance(part, tuple) and _contains_kind(part, kind) for part in value[1:])
+
+
+def parse_mumei_bounded(source: str, *, allow_implication: bool = False) -> Ast:
     """Parse the restricted source-side arithmetic fragment."""
-    return _Parser(source, lean=False).parse()
+    value = _Parser(source, lean=False).parse()
+    if not allow_implication and _contains_kind(value, "imp"):
+        raise FragmentError("implication inside a contract clause is outside the pilot fragment")
+    return value
 
 
 def parse_lean_bounded(source: str) -> Ast:
@@ -199,6 +208,14 @@ def extract_theorem_proposition(theorem_source: str) -> str:
     if match is None:
         raise FragmentError("theorem proposition is not the supported single-line shape")
     return match.group(1).strip()
+
+
+def _is_hex64(value: Any) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) == 64
+        and all(ch in "0123456789abcdef" for ch in value)
+    )
 
 
 def sha256_text(value: str) -> str:
@@ -339,6 +356,16 @@ def evaluate_anchor(
             bool(surface_ok),
             "canonical surface clauses must exactly match the replayed translator input text",
         )
+        atom_content_ok = (
+            _is_hex64(input_value.get("atom_content_hash"))
+            and input_value.get("atom_content_hash") == canonical_ref.get("atom_content_hash")
+        )
+        _check(
+            checks,
+            "canonical_atom_content_matches_translator_input",
+            bool(atom_content_ok),
+            "canonical atom content hash must match the source atom identity carried by translator input",
+        )
 
         fragment_ok = False
         requires_ast: Ast = ("bool", True)
@@ -430,7 +457,7 @@ def evaluate_anchor(
             theorem_match = theorem_prop == reference_prop
             theorem_goal = str(output_value.get("translator_ir", {}).get("theorem_goal", ""))
             source_reference_goal = ("imp", requires_ast, ensures_ast)
-            theorem_goal_match = parse_mumei_bounded(theorem_goal) == source_reference_goal
+            theorem_goal_match = parse_mumei_bounded(theorem_goal, allow_implication=True) == source_reference_goal
         except (FragmentError, AttributeError, TypeError):
             theorem_match = False
             theorem_goal_match = False

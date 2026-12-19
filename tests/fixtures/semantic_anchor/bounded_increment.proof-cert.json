@@ -13,7 +13,7 @@
       "z3_result_class": "unknown",
       "status": "unknown",
       "escalation_reason": "z3_unknown",
-      "content_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "content_hash": "fb0162695337ac1f44bbba4e0c672b9bc869d43122b7d65cddc189ca88330342",
       "proof_hash": "0000000000000000000000000000000000000000000000000000000000000000",
       "dependencies": [],
       "effects": [],
@@ -47,7 +47,9 @@
         "semantic_gap_notes": [],
         "proof_trace_hints": [],
         "requires_bridge_lemmas": []
-      }
+      },
+      "body_summary": "{ x + 1 }",
+      "body_expr": "{ x + 1 }"
     }
   ],
   "package_name": "semantic-anchor-pilot",

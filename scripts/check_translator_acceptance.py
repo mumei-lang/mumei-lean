@@ -19,6 +19,7 @@ try:
         acceptance_report_json,
         evaluate_replay_evidence,
         sha256_file_bytes,
+        strict_json_loads,
         validate_replay_evidence,
     )
 except ImportError:  # pragma: no cover - direct script execution
@@ -26,6 +27,7 @@ except ImportError:  # pragma: no cover - direct script execution
         acceptance_report_json,
         evaluate_replay_evidence,
         sha256_file_bytes,
+        strict_json_loads,
         validate_replay_evidence,
     )
 
@@ -60,8 +62,8 @@ def main() -> int:
         print(f"error: cannot read evidence: {exc}", file=sys.stderr)
         return 2
     try:
-        payload = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        payload = strict_json_loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
         print(f"error: evidence is not valid JSON: {exc}", file=sys.stderr)
         return 2
 

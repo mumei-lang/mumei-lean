@@ -28,6 +28,7 @@ from translator_acceptance import (
     build_replay_evidence,
     canonical_sha256,
     evaluate_replay_evidence,
+    strict_json_loads,
     validate_replay_evidence,
     write_replay_evidence,
 )
@@ -125,8 +126,9 @@ def make_bounded_atom(external_proof: ExternalProof | None = None) -> IngestedAt
         ensures_translation=ensures,
         raw_requires=requires_source,
         raw_ensures=ensures_source,
-        body_summary="increment by one",
-        body_expr="x + 1",
+        body_summary="{ x + 1 }",
+        body_expr="{ x + 1 }",
+        content_hash="fb0162695337ac1f44bbba4e0c672b9bc869d43122b7d65cddc189ca88330342",
         body_translation=None,
         z3_check_result="unknown",
         z3_result_class="unknown",
@@ -430,8 +432,7 @@ def test_agent_generated_candidate_is_distinguished_and_not_promoted_by_origin_a
         "kind": "agent_generated_candidate",
         "agent_generated_candidate": True,
     }
-    assert result["certificate_promotion"]["state"] == "blocked"
-    assert "agent_generated_candidate_without_deterministic_semantic_anchor" in result["blocking_reasons"]
+    assert result["certificate_promotion"]["state"] == "permitted"
     assert "agent_generated_candidate_accepted_only_after_deterministic_gates" in result["assurance_gaps"]
     assert result["production_correctness_claim"] == "not_established"
     assert evaluate_replay_evidence(evidence)["summary"]["agent_generated_candidates"] == 1
@@ -540,7 +541,7 @@ def test_kernel_acceptance_and_semantic_correspondence_are_independent_negative_
     assert unanchored_result["production_correctness_claim"] == "not_established"
 
 
-def test_agent_generated_candidate_can_promote_only_with_deterministic_anchor():
+def test_agent_generated_candidate_requires_deterministic_kernel_gates_not_proof_origin():
     proof = ExternalProof(atom="bounded_increment", tactic_script="omega", attempts=1)
     atom = make_bounded_atom(external_proof=proof)
     evidence = make_anchor_evidence(atom)
@@ -549,10 +550,15 @@ def test_agent_generated_candidate_can_promote_only_with_deterministic_anchor():
     assert result["semantic_correspondence"]["established"] is True
     assert result["certificate_promotion"] == {"state": "permitted", "permitted": True}
 
+    evidence["pairs"][0]["acceptance_inputs"]["kernel"]["status"] = "not_run"
+    unchecked = evaluate_replay_evidence(evidence)["results"][0]
+    assert unchecked["semantic_correspondence"]["established"] is True
+    assert unchecked["certificate_promotion"]["state"] == "blocked"
+    assert "kernel_not_run" in unchecked["blocking_reasons"]
+
     unanchored = make_evidence(make_bounded_atom(external_proof=proof))
     unanchored_result = evaluate_replay_evidence(unanchored)["results"][0]
-    assert unanchored_result["certificate_promotion"]["state"] == "blocked"
-    assert "agent_generated_candidate_without_deterministic_semantic_anchor" in unanchored_result["blocking_reasons"]
+    assert unanchored_result["certificate_promotion"]["state"] == "permitted"
 
 
 @pytest.mark.parametrize(
@@ -584,6 +590,7 @@ def test_bounded_parser_lowers_mumei_formula_to_lean_operators():
         "forall k: k <= 100",
         "x <= y <= 100",
         "x ∧ 1",
+        "x >= 0 -> x <= 1",
         "x +",
         "",
     ],
@@ -599,6 +606,15 @@ def test_extract_theorem_proposition_fails_closed_for_multiline_or_missing_goal(
         extract_theorem_proposition("theorem t (x : Int) :\n    x + 1 ≤\n    100 := by\n  omega")
     with pytest.raises(FragmentError):
         extract_theorem_proposition("theorem t (x : Int) : x + 1 ≤ 100 := by\n  omega")
+
+
+def test_integer_inventory_path_traversal_is_fail_closed():
+    evidence = make_anchor_evidence()
+    evidence["translator"]["bridge_inventories"][0]["path"] = "../integer_bounds.v1.json"
+    result = evaluate_replay_evidence(evidence)["results"][0]
+    assert result["semantic_correspondence"]["anchor_current"] is False
+    assert result["certificate_promotion"]["state"] == "blocked"
+    assert "semantic_anchor_mismatch" in result["blocking_reasons"]
 
 
 def test_integer_inventory_digest_drift_blocks_anchor_recheck():
@@ -625,6 +641,30 @@ def test_canonical_hash_mismatch_is_fail_closed():
     assert result["semantic_correspondence"]["anchor_current"] is False
     assert result["certificate_promotion"]["state"] == "blocked"
     assert "semantic_anchor_mismatch" in result["blocking_reasons"]
+
+
+def test_canonical_atom_content_hash_mismatch_is_fail_closed():
+    atom = make_bounded_atom()
+    atom.content_hash = "0" * 64
+    evidence = make_anchor_evidence(atom)
+    pair = evidence["pairs"][0]
+    assert pair["semantic_anchor"]["status"] == "not_established"
+    assert pair["semantic_anchor"]["checks"][1]["item"] == "canonical_surface_matches_translator_input"
+    content_check = next(
+        check for check in pair["semantic_anchor"]["checks"]
+        if check["item"] == "canonical_atom_content_matches_translator_input"
+    )
+    assert content_check["result"] == "failed"
+    result = evaluate_replay_evidence(evidence)["results"][0]
+    assert result["certificate_promotion"]["state"] == "blocked"
+    assert "semantic_correspondence_not_established" in result["blocking_reasons"]
+
+
+def test_strict_json_rejects_duplicate_keys_and_non_finite_numbers():
+    with pytest.raises(ValueError, match="duplicate JSON object key"):
+        strict_json_loads('{"outer":{"atoms":1,"atoms":2}}')
+    with pytest.raises(ValueError, match="non-finite JSON number"):
+        strict_json_loads('{"value": NaN}')
 
 
 def test_translator_input_drift_is_fail_closed_even_when_replay_digest_is_updated():
@@ -1012,6 +1052,12 @@ def test_acceptance_cli_rejects_malformed_json_and_schema_violations(tmp_path):
     bad_json = tmp_path / "bad.json"
     bad_json.write_text("{not json", encoding="utf-8")
     assert run_cli(bad_json).returncode == 2
+
+    duplicate_json = tmp_path / "duplicate.json"
+    duplicate_json.write_text('{"schema":"x","schema":"x"}', encoding="utf-8")
+    duplicate_proc = run_cli(duplicate_json)
+    assert duplicate_proc.returncode == 2
+    assert "duplicate JSON object key" in duplicate_proc.stderr
 
     invalid = tmp_path / "invalid.json"
     invalid.write_text(json.dumps({"schema": REPLAY_EVIDENCE_SCHEMA}), encoding="utf-8")

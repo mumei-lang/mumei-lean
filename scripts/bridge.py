@@ -107,7 +107,7 @@ try:
         _metric_bucket_success_rate,
         _summary_details,
     )
-    from .translator_acceptance import write_replay_evidence
+    from .translator_acceptance import strict_json_loads, write_replay_evidence
 except ImportError:  # pragma: no cover - direct ``python scripts/bridge.py``
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from axiom_audit import (  # type: ignore
@@ -185,7 +185,7 @@ except ImportError:  # pragma: no cover - direct ``python scripts/bridge.py``
         _metric_bucket_success_rate,
         _summary_details,
     )
-    from translator_acceptance import write_replay_evidence  # type: ignore
+    from translator_acceptance import strict_json_loads, write_replay_evidence  # type: ignore
 
 AtomKey = Tuple[str, str]
 _THEOREM_DECL_RE = re.compile(r"(?m)^\s*theorem\s+([^\s({:]+)")
@@ -220,7 +220,7 @@ def _write_replay_evidence_if_requested(
         )
     canonical_report = None
     if args.canonical_contract_report is not None:
-        canonical_report = json.loads(
+        canonical_report = strict_json_loads(
             args.canonical_contract_report.read_text(encoding="utf-8")
         )
     payload = write_replay_evidence(

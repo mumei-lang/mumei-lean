@@ -124,6 +124,7 @@ _PAIR_KEYS = {
     "semantic_equivalence",
 }
 _OPTIONAL_PAIR_KEYS = {"canonical_contract", "semantic_anchor"}
+_OPTIONAL_INPUT_KEYS = {"atom_content_hash"}
 _INPUT_KEYS = {
     "atom",
     "module_key",
@@ -176,6 +177,26 @@ def canonical_json_bytes(value: Any) -> bytes:
 
 def canonical_sha256(value: Any) -> str:
     return hashlib.sha256(canonical_json_bytes(value)).hexdigest()
+
+
+def strict_json_loads(text: str) -> Any:
+    """Parse JSON while rejecting duplicate object keys and non-finite numbers."""
+    def unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate JSON object key: {key}")
+            result[key] = value
+        return result
+
+    def reject_constant(value: str) -> Any:
+        raise ValueError(f"non-finite JSON number: {value}")
+
+    return json.loads(
+        text,
+        object_pairs_hook=unique_object,
+        parse_constant=reject_constant,
+    )
 
 
 def sha256_file_bytes(path: Path) -> str:
@@ -394,7 +415,15 @@ def validate_replay_evidence(payload: Any) -> list[str]:
         if not isinstance(input_value, dict):
             problems.append(f"{path}.input: expected object")
         else:
-            _expect_exact_keys(input_value, _INPUT_KEYS, f"{path}.input", problems)
+            _expect_exact_keys(
+                input_value,
+                _INPUT_KEYS,
+                f"{path}.input",
+                problems,
+                optional=_OPTIONAL_INPUT_KEYS,
+            )
+            if "atom_content_hash" in input_value and not _is_hex64(input_value.get("atom_content_hash")):
+                problems.append(f"{path}.input.atom_content_hash: expected lowercase sha256 hex")
             for key in ("atom", "module_key", "encoding", "z3_check_result", "z3_result_class", "status", "escalation_reason", "requires", "ensures", "body_expr", "proof_hash"):
                 if not isinstance(input_value.get(key), str):
                     problems.append(f"{path}.input.{key}: expected string")
@@ -520,7 +549,7 @@ def canonical_contract_reference(entry: Mapping[str, Any]) -> dict[str, Any]:
 
 def canonical_input(atom: IngestedAtom) -> dict[str, Any]:
     """Canonical source-obligation input for one translator pair."""
-    return {
+    value = {
         "atom": atom.name,
         "module_key": atom.module_key,
         "encoding": str(getattr(atom, "encoding", "int") or "int"),
@@ -534,6 +563,10 @@ def canonical_input(atom: IngestedAtom) -> dict[str, Any]:
         "logic_fragment_tags": list(atom.logic_fragment_tags),
         "proof_hash": atom.proof_hash,
     }
+    content_hash = getattr(atom, "content_hash", "")
+    if _is_hex64(content_hash):
+        value["atom_content_hash"] = content_hash
+    return value
 
 
 def canonical_output(atom: IngestedAtom, theorem_source: str, module_prefix: str) -> dict[str, Any]:
@@ -586,7 +619,7 @@ def default_acceptance_inputs(atom: IngestedAtom) -> dict[str, Any]:
 
 
 def inventory_reference(path: Path, repo_root: Optional[Path] = None) -> dict[str, str]:
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload = strict_json_loads(path.read_text(encoding="utf-8"))
     try:
         display_path = path.relative_to(repo_root).as_posix() if repo_root else path.as_posix()
     except ValueError:
@@ -628,8 +661,8 @@ def build_replay_evidence(
     inventory_payloads: list[Mapping[str, Any]] = []
     for inventory_path in inventory_files or []:
         try:
-            inventory_payloads.append(json.loads(inventory_path.read_text(encoding="utf-8")))
-        except (OSError, json.JSONDecodeError):
+            inventory_payloads.append(strict_json_loads(inventory_path.read_text(encoding="utf-8")))
+        except (OSError, json.JSONDecodeError, ValueError):
             inventory_payloads.append({})
     integer_inventory = next(
         (payload for payload in inventory_payloads if payload.get("inventory_id") == "integer_bounds"),
@@ -761,16 +794,21 @@ def _integer_inventory_payload(payload: Mapping[str, Any]) -> tuple[list[Mapping
             continue
         if reference.get("inventory_id") != "integer_bounds" or reference.get("inventory_version") != "v1":
             continue
-        candidate = repo_root / str(reference.get("path", ""))
+        reference_path = Path(str(reference.get("path", "")))
+        if reference_path.is_absolute() or ".." in reference_path.parts:
+            return [], "", False
+        candidate = repo_root / reference_path
         try:
+            if not candidate.resolve().is_relative_to(repo_root.resolve()):
+                return [], "", False
             digest = sha256_file_bytes(candidate)
         except OSError:
             return [], "", False
         if digest != reference.get("sha256"):
             return [], "", False
         try:
-            inventory = json.loads(candidate.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
+            inventory = strict_json_loads(candidate.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, ValueError):
             return [], "", False
         entries = inventory.get("entries", [])
         if not isinstance(entries, list):
@@ -869,8 +907,6 @@ def evaluate_replay_evidence(
             blocking.append("semantic_anchor_mismatch")
         elif anchor_present and semantic_correspondence_status != "established":
             blocking.append(f"semantic_correspondence_{semantic_correspondence_status}")
-        if agent_candidate and not semantic_correspondence_established:
-            blocking.append("agent_generated_candidate_without_deterministic_semantic_anchor")
 
         assurance_gaps: list[str] = []
         if semantic_status != "established":

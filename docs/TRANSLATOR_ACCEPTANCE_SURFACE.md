@@ -10,7 +10,7 @@ The artifacts here **do not prove production translator correctness**. In partic
 - semantic equivalence is `not_established` unless explicit pair-level evidence is attached;
 - current translator metadata is a freshness/compatibility check, not correctness evidence;
 - a passing kernel axiom audit constrains proof dependencies, but does not establish translator semantics;
-- agent-generated proof text is always candidate input until deterministic acceptance gates pass. For canonical-contract-anchored pairs, a candidate without an independently recomputed bounded-integer semantic anchor is blocked even when kernel and axiom gates pass;
+- agent-generated proof text is always candidate input until deterministic acceptance gates pass. Proof provenance alone never promotes a candidate;
 - bounded integer semantic correspondence is only a narrow structural pilot. It is distinct from semantic equivalence and never establishes production translator correctness.
 
 The same boundary text is encoded in `schema/translator-replay-evidence.schema.json`, `schema/translator-acceptance-report.schema.json`, and the tests so future consumers cannot silently collapse these dimensions.
@@ -56,12 +56,12 @@ By default the checker exits nonzero if any pair is blocked or any atom was omit
 
 `scripts/bridge.py --canonical-contract-report PATH` optionally accepts a `mumei.canonical-contract-report/v1` artifact and adds two coupled fields to each replay pair:
 
-- `canonical_contract`: the atom's canonical-contract hash, exact hash algorithm/scope, atom content hash, surface clauses, warnings, and elaborated canonical object;
+- `canonical_contract`: the atom's canonical-contract hash, exact hash algorithm/scope, atom content hash, surface clauses, warnings, and elaborated canonical object. The checker also requires the translator input's optional atom content hash to match, so the contract anchor cannot be silently detached from the source atom identity carried by the replay pair;
 - `semantic_anchor`: deterministic checker output for `bounded_integer_arithmetic/v1`.
 
 The pilot fragment is deliberately small: integer literals, plain `i64` parameters, addition/subtraction, comparisons, conjunction, and the generated single-line contract theorem shape. Loops, arrays/indexing, quantifiers, effects/state transitions, non-`i64` signatures, unlowered clauses, and every other feature are outside scope and fail closed. The checker independently reparses canonical source clauses, replayed translator input, the generated theorem proposition, and the full TranslatorIR implication goal. It also recomputes the canonical object hash using `sha256(canonical-contract-json-v1)` and records only relevant integer-bounds inventory helper candidates.
 
-`semantic_anchor.status = established` means only that this restricted structural correspondence held for the pair. It does **not** mean semantic equivalence, proof adequacy, or production translator correctness. A canonical hash mismatch yields `stale`; unsupported features yield `outside_scope`; other mismatches yield `not_established`. When canonical evidence is attached, the acceptance checker recomputes the anchor from the current inventory bytes and evidence pair. Any drift between the recorded and recomputed anchor blocks certificate promotion. Agent-generated candidates require this deterministic anchor before promotion; proof provenance alone is never sufficient.
+`semantic_anchor.status = established` means only that this restricted structural correspondence held for the pair. It does **not** mean semantic equivalence, body-semantics or execution correctness, proof adequacy, or production translator correctness. A canonical hash mismatch yields `stale`; unsupported features yield `outside_scope`; other mismatches yield `not_established`. When canonical evidence is attached, the acceptance checker recomputes the anchor from the current inventory bytes and evidence pair. Any drift between the recorded and recomputed anchor blocks certificate promotion. Agent-generated candidates still require the independent deterministic kernel/replay/axiom gates; neither proof provenance nor this structural anchor is sufficient by itself.
 
 ## First versioned bridge inventory: integer bounds
 

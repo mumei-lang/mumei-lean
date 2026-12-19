@@ -525,6 +525,22 @@ def test_bounded_integer_anchor_dry_run_records_replayable_input_output_pair(tmp
     assert result["production_correctness_claim"] == "not_established"
 
 
+def test_canonical_contract_report_duplicate_keys_fail_closed(tmp_path: Path):
+    replay_path = tmp_path / "replay.json"
+    duplicate_report = tmp_path / "duplicate-canonical.json"
+    source = _semantic_anchor_fixture("bounded_increment.canonical-contract.json").read_text()
+    duplicate_report.write_text(
+        source.replace('"atoms": [', '"atoms": [], "atoms": [', 1),
+        encoding="utf-8",
+    )
+    args = _semantic_anchor_args(tmp_path, replay_path)
+    args[args.index("--canonical-contract-report") + 1] = str(duplicate_report)
+
+    with pytest.raises(ValueError, match="duplicate JSON object key"):
+        main(args + ["--no-build"])
+    assert not replay_path.exists()
+
+
 @pytest.mark.skipif(not _have_lake(),
                     reason="lake not on PATH; skipping live bridge E2E")
 @pytest.mark.skipif(os.environ.get("MUMEI_LEAN_SKIP_LIVE") == "1",

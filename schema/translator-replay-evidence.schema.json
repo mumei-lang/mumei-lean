@@ -136,7 +136,8 @@
               "type": "array",
               "items": {"type": "string"}
             },
-            "proof_hash": {"type": "string"}
+            "proof_hash": {"type": "string"},
+            "atom_content_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
           }
         },
         "input_digest": {"$ref": "#/$defs/digest"},

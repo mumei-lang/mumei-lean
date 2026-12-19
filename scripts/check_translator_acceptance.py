@@ -79,7 +79,10 @@ def main() -> int:
     else:
         print(rendered, end="")
 
-    if args.report_only or report["summary"]["certificate_promotion_blocked"] == 0:
+    if args.report_only or (
+        report["summary"]["certificate_promotion_blocked"] == 0
+        and report["summary"]["omitted_pairs"] == 0
+    ):
         return 0
     return 1
 

@@ -46,9 +46,9 @@ Each result keeps these dimensions separate:
 | `certificate_promotion` | whether deterministic certificate-promotion gates are satisfied |
 | `production_correctness_claim` | whether production translator correctness is established for the pair |
 
-`certificate_promotion` can be `permitted` while `production_correctness_claim` remains `not_established`. That is deliberate: certificate promotion records that the generated Lean artifact passed deterministic gates; it is not a global correctness proof for the translator.
+`certificate_promotion` can be `permitted` while `production_correctness_claim` remains `not_established`. That is deliberate: certificate promotion records that the generated Lean artifact passed deterministic gates; it is not a global correctness proof for the translator. In v1 the checker reports explicit semantic evidence as its own dimension but does not verify that evidence, so even `semantic_equivalence = established` does not upgrade `production_correctness_claim`.
 
-By default the checker exits nonzero if any pair is blocked. Use `--report-only` to inspect blocked evidence without using the result as a gate.
+By default the checker exits nonzero if any pair is blocked or any atom was omitted from the replay pairs. Use `--report-only` to inspect blocked or incomplete evidence without using the result as a gate.
 
 ## First versioned bridge inventory: integer bounds
 

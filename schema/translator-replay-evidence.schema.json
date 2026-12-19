@@ -144,6 +144,8 @@
             "theorem_name",
             "theorem_source",
             "theorem_goal",
+            "translator_version",
+            "bridge_lemma_hash",
             "lowering_rules",
             "translator_ir",
             "binder_mapping"
@@ -153,6 +155,8 @@
             "theorem_name": {"type": "string", "minLength": 1},
             "theorem_source": {"type": "string"},
             "theorem_goal": {"type": "string"},
+            "translator_version": {"type": "string"},
+            "bridge_lemma_hash": {"type": "string"},
             "lowering_rules": {
               "type": "array",
               "items": {"type": "string"}

@@ -238,6 +238,7 @@ def _replay_acceptance_inputs(
     proved_per_payload: List[List[str]],
     failed_per_payload: List[List[str]],
     metadata_per_payload: List[Dict[str, dict]],
+    kernel_status_override: Optional[str] = None,
 ) -> Dict[AtomKey, dict]:
     inputs: Dict[AtomKey, dict] = {}
     for atoms, proved, failed, metadata in zip(
@@ -249,7 +250,9 @@ def _replay_acceptance_inputs(
         proved_names = set(proved)
         failed_names = set(failed)
         for atom in atoms:
-            if atom.name in failed_names:
+            if kernel_status_override is not None:
+                kernel_status = kernel_status_override
+            elif atom.name in failed_names:
                 kernel_status = "failed"
             elif atom.name in proved_names:
                 kernel_status = "passed"
@@ -1933,6 +1936,36 @@ def main(argv: Optional[List[str]] = None) -> int:
             "Lean files and skipping export.",
             file=sys.stderr,
         )
+        if args.replay_evidence is not None:
+            ci_failed = _attribute_failures(
+                build_log=build_log,
+                rc=rc,
+                lake_missing=lake_missing,
+                atoms_per_payload=atoms_per_payload,
+                proved_per_payload=proved_per_payload,
+                known_witness_proved=known_witness_proved,
+                out_dir=args.out_dir,
+                module_prefix=args.module_prefix,
+                repo_dir=args.repo_dir,
+            )
+            ci_metadata = [
+                {
+                    atom.name: {"manual_lemma_reason": atom.manual_lemma_reason}
+                    for atom in atoms
+                }
+                for atoms in atoms_per_payload
+            ]
+            _write_replay_evidence_if_requested(
+                args,
+                all_atoms,
+                acceptance_inputs=_replay_acceptance_inputs(
+                    atoms_per_payload,
+                    proved_per_payload,
+                    ci_failed,
+                    ci_metadata,
+                    kernel_status_override="not_run" if lake_missing else None,
+                ),
+            )
         if args.summary_json is not None:
             summary_payload["ci_mode_fallback"] = True
             summary_payload["failure_report"] = str(failure_report_path)
@@ -2041,6 +2074,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             proved_per_payload,
             per_payload_failed,
             metadata_per_payload,
+            kernel_status_override="not_run" if lake_missing else None,
         ),
     )
     if lean_solver_time_s is not None:

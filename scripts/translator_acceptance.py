@@ -108,6 +108,8 @@ _OUTPUT_KEYS = {
     "theorem_name",
     "theorem_source",
     "theorem_goal",
+    "translator_version",
+    "bridge_lemma_hash",
     "lowering_rules",
     "translator_ir",
     "binder_mapping",
@@ -122,6 +124,8 @@ _ACCEPTANCE_INPUT_KEYS = {
 }
 _STATUS_KEYS = {"status"}
 _SEMANTIC_KEYS = {"status", "evidence"}
+_INVENTORY_REFERENCE_KEYS = {"path", "inventory_id", "inventory_version", "sha256"}
+_OMITTED_KEYS = {"atom", "module_key", "reason"}
 
 
 def canonical_json_bytes(value: Any) -> bytes:
@@ -131,6 +135,7 @@ def canonical_json_bytes(value: Any) -> bytes:
         sort_keys=True,
         separators=(",", ":"),
         ensure_ascii=False,
+        allow_nan=False,
     ).encode("utf-8")
 
 
@@ -153,6 +158,14 @@ def _list_of_strings(value: Any) -> bool:
 def _string_dict(value: Any) -> bool:
     return isinstance(value, dict) and all(
         isinstance(key, str) and isinstance(item, str) for key, item in value.items()
+    )
+
+
+def _is_hex64(value: Any) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) == 64
+        and all(ch in "0123456789abcdef" for ch in value)
     )
 
 
@@ -179,9 +192,7 @@ def _validate_digest(value: Any, path: str, problems: list[str]) -> None:
     if value.get("algorithm") != DIGEST_ALGORITHM:
         problems.append(f"{path}.algorithm: expected {DIGEST_ALGORITHM}")
     digest = value.get("value")
-    if not isinstance(digest, str) or len(digest) != 64 or any(
-        ch not in "0123456789abcdef" for ch in digest
-    ):
+    if not _is_hex64(digest):
         problems.append(f"{path}.value: expected lowercase sha256 hex")
 
 
@@ -219,8 +230,8 @@ def validate_replay_evidence(payload: Any) -> list[str]:
         _expect_exact_keys(translator, _TRANSLATOR_KEYS, "$.translator", problems)
         if not isinstance(translator.get("translator_version"), str):
             problems.append("$.translator.translator_version: expected string")
-        if not isinstance(translator.get("bridge_lemma_hash"), str):
-            problems.append("$.translator.bridge_lemma_hash: expected string")
+        if not _is_hex64(translator.get("bridge_lemma_hash")):
+            problems.append("$.translator.bridge_lemma_hash: expected lowercase sha256 hex")
         inventories = translator.get("bridge_inventories")
         if not isinstance(inventories, list):
             problems.append("$.translator.bridge_inventories: expected list")
@@ -230,9 +241,12 @@ def validate_replay_evidence(payload: Any) -> list[str]:
                 if not isinstance(inventory, dict):
                     problems.append(f"{path}: expected object")
                     continue
-                for key in ("path", "inventory_id", "inventory_version", "sha256"):
+                _expect_exact_keys(inventory, _INVENTORY_REFERENCE_KEYS, path, problems)
+                for key in ("path", "inventory_id", "inventory_version"):
                     if not isinstance(inventory.get(key), str) or not inventory.get(key):
                         problems.append(f"{path}.{key}: expected non-empty string")
+                if not _is_hex64(inventory.get("sha256")):
+                    problems.append(f"{path}.sha256: expected lowercase sha256 hex")
 
     pairs = payload.get("pairs")
     if not isinstance(pairs, list):
@@ -241,6 +255,16 @@ def validate_replay_evidence(payload: Any) -> list[str]:
     omitted = payload.get("omitted")
     if not isinstance(omitted, list):
         problems.append("$.omitted: expected list")
+    else:
+        for index, item in enumerate(omitted):
+            path = f"$.omitted[{index}]"
+            if not isinstance(item, dict):
+                problems.append(f"{path}: expected object")
+                continue
+            _expect_exact_keys(item, _OMITTED_KEYS, path, problems)
+            for key in ("atom", "module_key", "reason"):
+                if not isinstance(item.get(key), str) or not item.get(key):
+                    problems.append(f"{path}.{key}: expected non-empty string")
 
     seen_pair_ids: set[str] = set()
     for index, pair in enumerate(pairs):
@@ -253,6 +277,8 @@ def validate_replay_evidence(payload: Any) -> list[str]:
             if not isinstance(pair.get(key), str) or not pair.get(key):
                 problems.append(f"{path}.{key}: expected non-empty string")
         pair_id = pair.get("pair_id")
+        if not _is_hex64(pair_id):
+            problems.append(f"{path}.pair_id: expected lowercase sha256 hex")
         if isinstance(pair_id, str):
             if pair_id in seen_pair_ids:
                 problems.append(f"{path}.pair_id: duplicate pair id")
@@ -274,7 +300,7 @@ def validate_replay_evidence(payload: Any) -> list[str]:
             problems.append(f"{path}.output: expected object")
         else:
             _expect_exact_keys(output_value, _OUTPUT_KEYS, f"{path}.output", problems)
-            for key in ("lean_module", "theorem_name", "theorem_source", "theorem_goal"):
+            for key in ("lean_module", "theorem_name", "theorem_source", "theorem_goal", "translator_version", "bridge_lemma_hash"):
                 if not isinstance(output_value.get(key), str):
                     problems.append(f"{path}.output.{key}: expected string")
             if not _list_of_strings(output_value.get("lowering_rules")):
@@ -298,7 +324,15 @@ def validate_replay_evidence(payload: Any) -> list[str]:
             for key in ("source", "script_sha256"):
                 if key in origin and not isinstance(origin.get(key), str):
                     problems.append(f"{path}.proof_origin.{key}: expected string when present")
-            if "attempts" in origin and (not isinstance(origin.get("attempts"), int) or origin.get("attempts", 0) < 0):
+            script_hash = origin.get("script_sha256")
+            if script_hash is not None and not _is_hex64(script_hash):
+                problems.append(f"{path}.proof_origin.script_sha256: expected lowercase sha256 hex")
+            attempts = origin.get("attempts")
+            if "attempts" in origin and (
+                not isinstance(attempts, int)
+                or isinstance(attempts, bool)
+                or attempts < 0
+            ):
                 problems.append(f"{path}.proof_origin.attempts: expected non-negative integer")
 
         acceptance = pair.get("acceptance_inputs")
@@ -353,6 +387,8 @@ def canonical_output(atom: IngestedAtom, theorem_source: str, module_prefix: str
         "theorem_name": _lean_theorem_name(atom.name),
         "theorem_source": theorem_source,
         "theorem_goal": str(ir.get("theorem_goal", "")),
+        "translator_version": atom.translator_version,
+        "bridge_lemma_hash": atom.bridge_lemma_hash,
         "lowering_rules": [str(rule) for rule in ir.get("lowering_rules", [])],
         "translator_ir": ir,
         "binder_mapping": {str(k): str(v) for k, v in atom.binder_mapping.items()},
@@ -426,6 +462,13 @@ def build_replay_evidence(
                 "reason": str(exc),
             })
             continue
+        if not theorem_source.strip():
+            omitted.append({
+                "atom": atom.name,
+                "module_key": atom.module_key,
+                "reason": "renderer_returned_empty_theorem",
+            })
+            continue
         input_value = canonical_input(atom)
         output_value = canonical_output(atom, theorem_source, module_prefix)
         key = (atom.module_key, atom.name)
@@ -479,6 +522,9 @@ def write_replay_evidence(
         inventory_files=inventory_files,
         repo_root=repo_root,
     )
+    problems = validate_replay_evidence(payload)
+    if problems:
+        raise ValueError("invalid replay evidence: " + "; ".join(problems))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return payload
@@ -517,6 +563,12 @@ def evaluate_replay_evidence(
             input_value["atom"] == pair["atom"]
             and input_value["module_key"] == pair["module_key"]
         )
+        output_value = pair["output"]
+        pair_translator_current = (
+            translator_current
+            and output_value["translator_version"] == expected_translator_version
+            and output_value["bridge_lemma_hash"] == expected_bridge_lemma_hash
+        )
         replay_verified = (
             _digest_matches(pair, "input")
             and _digest_matches(pair, "output")
@@ -541,7 +593,7 @@ def evaluate_replay_evidence(
             blocking.append("source_not_lean_candidate")
         if not replay_verified:
             blocking.append("replay_digest_mismatch")
-        if not translator_current:
+        if not pair_translator_current:
             blocking.append("stale_translator_or_bridge_inventory")
         if kernel_status != "passed":
             blocking.append(f"kernel_{kernel_status}")
@@ -559,7 +611,11 @@ def evaluate_replay_evidence(
             assurance_gaps.append("agent_generated_candidate_accepted_only_after_deterministic_gates")
 
         if semantic_status == "established":
-            production_claim = "established_for_declared_pair"
+            # v1 records semantic evidence as a distinct dimension but does not
+            # verify that evidence. Self-attested pair evidence therefore must
+            # not upgrade the production-correctness claim.
+            production_claim = "not_established"
+            assurance_gaps.append("production_correctness_evidence_unverified")
         elif semantic_status == "outside_scope":
             production_claim = "outside_scope"
         elif semantic_status == "stale":
@@ -581,8 +637,8 @@ def evaluate_replay_evidence(
                 "established": semantic_status == "established",
             },
             "translator_current": {
-                "state": "current" if translator_current else "stale",
-                "current": translator_current,
+                "state": "current" if pair_translator_current else "stale",
+                "current": pair_translator_current,
             },
             "axiom_audit": {
                 "state": audit_status,
@@ -622,6 +678,7 @@ def evaluate_replay_evidence(
         },
         "summary": {
             "total_pairs": len(results),
+            "omitted_pairs": len(payload.get("omitted", [])),
             "certificate_promotion_permitted": sum(
                 1 for result in results if result["certificate_promotion"]["permitted"]
             ),

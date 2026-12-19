@@ -28,6 +28,7 @@
       "additionalProperties": false,
       "required": [
         "total_pairs",
+        "omitted_pairs",
         "certificate_promotion_permitted",
         "certificate_promotion_blocked",
         "semantic_equivalence_established",
@@ -35,6 +36,7 @@
       ],
       "properties": {
         "total_pairs": {"type": "integer", "minimum": 0},
+        "omitted_pairs": {"type": "integer", "minimum": 0},
         "certificate_promotion_permitted": {"type": "integer", "minimum": 0},
         "certificate_promotion_blocked": {"type": "integer", "minimum": 0},
         "semantic_equivalence_established": {"type": "integer", "minimum": 0},
@@ -166,7 +168,7 @@
           "items": {"type": "string"}
         },
         "production_correctness_claim": {
-          "enum": ["established_for_declared_pair", "not_established", "outside_scope", "stale"]
+          "enum": ["not_established", "outside_scope", "stale"]
         }
       }
     }

@@ -9,7 +9,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from bridge import build_parser, main as bridge_main
+from bridge import _replay_acceptance_inputs, build_parser, main as bridge_main
 from expr_translator import BRIDGE_LEMMA_HASH, TRANSLATOR_VERSION, translate_contract
 from external_proof import ExternalProof
 from ingest_cert import IngestedAtom, _translator_ir_payload
@@ -134,6 +134,8 @@ def test_build_replay_evidence_shape_matches_schema_and_replay_digests():
     assert pair["output"]["theorem_name"] == "sample_atom_correct"
     assert "theorem sample_atom_correct" in pair["output"]["theorem_source"]
     assert pair["output"]["translator_ir"]["theorem_goal"]
+    assert pair["output"]["translator_version"] == TRANSLATOR_VERSION
+    assert pair["output"]["bridge_lemma_hash"] == BRIDGE_LEMMA_HASH
     assert pair["input_digest"]["algorithm"] == DIGEST_ALGORITHM
     assert pair["input_digest"]["value"] == canonical_sha256(pair["input"])
     assert pair["output_digest"]["value"] == canonical_sha256(pair["output"])
@@ -180,6 +182,7 @@ def test_acceptance_report_matches_schema_and_keeps_production_correctness_separ
     assert "semantic_equivalence_not_established" in result["assurance_gaps"]
     assert report["summary"] == {
         "total_pairs": 1,
+        "omitted_pairs": 0,
         "certificate_promotion_permitted": 1,
         "certificate_promotion_blocked": 0,
         "semantic_equivalence_established": 0,
@@ -308,6 +311,36 @@ def test_partial_translation_blocks_even_when_kernel_and_audit_pass():
     assert result["certificate_promotion"]["state"] == "blocked"
 
 
+def test_pair_level_stale_translator_blocks_even_when_artifact_is_current():
+    evidence = make_evidence()
+    pair = evidence["pairs"][0]
+    pair["output"]["translator_version"] = "mumei-lean-translator-ir-v1"
+    pair["output_digest"]["value"] = canonical_sha256(pair["output"])
+    result = evaluate_replay_evidence(evidence)["results"][0]
+    assert result["translator_current"] == {"state": "stale", "current": False}
+    assert "stale_translator_or_bridge_inventory" in result["blocking_reasons"]
+    assert result["replay_integrity"]["verified"] is True
+
+
+def test_empty_rendered_theorem_is_omitted_not_replayed(monkeypatch):
+    import translator_acceptance
+
+    monkeypatch.setattr(translator_acceptance, "render_theorem", lambda atom: "")
+    evidence = build_replay_evidence([make_atom()], "Generated")
+    assert evidence["pairs"] == []
+    assert evidence["omitted"] == [{
+        "atom": "sample_atom",
+        "module_key": "std/math/sample.mm",
+        "reason": "renderer_returned_empty_theorem",
+    }]
+    assert validate_replay_evidence(evidence) == []
+
+
+def test_canonical_json_rejects_non_finite_numbers():
+    with pytest.raises(ValueError):
+        canonical_sha256({"value": float("nan")})
+
+
 def test_manual_lemma_requirement_blocks_even_when_kernel_and_audit_pass():
     atom = make_atom()
     inputs = passing_inputs(atom)
@@ -351,7 +384,7 @@ def test_external_witness_is_not_classified_as_agent_generated():
     assert result["proof_origin"]["agent_generated_candidate"] is False
 
 
-def test_semantic_evidence_is_never_inferred_but_can_be_reported_when_explicit():
+def test_semantic_evidence_is_reported_without_production_correctness_upgrade():
     evidence = make_evidence()
     pair = evidence["pairs"][0]
     pair["semantic_equivalence"] = {
@@ -365,8 +398,9 @@ def test_semantic_evidence_is_never_inferred_but_can_be_reported_when_explicit()
     _schema_validator(EVIDENCE_SCHEMA_PATH).validate(evidence)
     result = evaluate_replay_evidence(evidence)["results"][0]
     assert result["semantic_equivalence"]["established"] is True
-    assert result["production_correctness_claim"] == "established_for_declared_pair"
+    assert result["production_correctness_claim"] == "not_established"
     assert "semantic_equivalence_not_established" not in result["assurance_gaps"]
+    assert "production_correctness_evidence_unverified" in result["assurance_gaps"]
 
 
 @pytest.mark.parametrize(
@@ -396,16 +430,19 @@ def test_non_established_semantic_states_are_propagated(status, claim):
         (lambda p: p["pairs"][0]["input_digest"].update(algorithm="sha256"), "algorithm"),
         (lambda p: p["pairs"][0]["acceptance_inputs"]["kernel"].update(status="yes"), "kernel"),
         (lambda p: p["pairs"][0]["proof_origin"].update(kind="trusted"), "proof_origin.kind"),
-        (lambda p: p["pairs"][0].update(pair_id=p["pairs"][0]["pair_id"]), "placeholder-never-raised"),
+        (lambda p: p["pairs"][0]["proof_origin"].update(script_sha256="nothex"), "script_sha256"),
+        (lambda p: p["pairs"][0]["proof_origin"].update(attempts=True), "attempts"),
+        (lambda p: p["translator"]["bridge_inventories"].append({"path": "x", "inventory_id": "i", "inventory_version": "v1", "sha256": "bad"}), "sha256"),
+        (lambda p: p["omitted"].append({"atom": "a"}), "missing keys"),
+        (lambda p: p["pairs"][0].update(pair_id="nothex"), "pair_id"),
     ],
 )
 def test_validate_replay_evidence_rejects_malformed_shapes(mutate, expected):
     evidence = make_evidence()
     mutate(evidence)
     problems = validate_replay_evidence(evidence)
-    if expected != "placeholder-never-raised":
-        assert problems
-        assert any(expected in problem for problem in problems)
+    assert problems
+    assert any(expected in problem for problem in problems)
 
 
 def test_validate_replay_evidence_rejects_duplicate_pair_ids():
@@ -484,6 +521,38 @@ def test_write_replay_evidence_round_trip_validates(tmp_path):
 
 
 
+def test_replay_acceptance_inputs_distinguish_lake_missing_not_run():
+    atom = make_atom()
+    metadata = {atom.name: {"manual_lemma_reason": None, "axiom_audit": "error"}}
+    inputs = _replay_acceptance_inputs(
+        [[atom]],
+        [[atom.name]],
+        [[atom.name]],
+        [metadata],
+        kernel_status_override="not_run",
+    )
+    assert inputs[(atom.module_key, atom.name)] == {
+        "kernel": {"status": "not_run"},
+        "axiom_audit": {"status": "error"},
+        "manual_lemma_required": False,
+        "partial_translation": False,
+    }
+
+
+def test_replay_acceptance_inputs_preserve_metadata_manual_state():
+    atom = make_atom()
+    metadata = {atom.name: {"manual_lemma_reason": "needs_manual", "axiom_audit": "passed"}}
+    inputs = _replay_acceptance_inputs(
+        [[atom]],
+        [[atom.name]],
+        [[]],
+        [metadata],
+    )
+    assert inputs[(atom.module_key, atom.name)]["kernel"] == {"status": "passed"}
+    assert inputs[(atom.module_key, atom.name)]["manual_lemma_required"] is True
+    assert inputs[(atom.module_key, atom.name)]["axiom_audit"] == {"status": "passed"}
+
+
 def test_bridge_no_build_writes_replayable_evidence_with_inventory_reference(tmp_path):
     cert_path = tmp_path / "cert.json"
     cert_path.write_text(
@@ -547,6 +616,15 @@ def test_bridge_no_build_writes_replayable_evidence_with_inventory_reference(tmp
     assert "theorem open_obligation_correct" in pair["output"]["theorem_source"]
 
 
+def test_write_replay_evidence_fails_before_writing_invalid_inventory_reference(tmp_path):
+    bad_inventory = tmp_path / "bad-inventory.json"
+    bad_inventory.write_text(json.dumps({"inventory_id": "", "inventory_version": ""}), encoding="utf-8")
+    target = tmp_path / "evidence.json"
+    with pytest.raises(ValueError, match="invalid replay evidence"):
+        write_replay_evidence(target, [], "Generated", inventory_files=[bad_inventory])
+    assert not target.exists()
+
+
 def run_cli(*args: object) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, str(REPO_ROOT / "scripts" / "check_translator_acceptance.py"), *map(str, args)],
@@ -586,6 +664,22 @@ def test_acceptance_cli_blocks_failed_kernel_by_default_and_report_only_relaxes_
     report_only = run_cli(evidence_path, "--report-only")
     assert report_only.returncode == 0
     assert json.loads(report_only.stdout)["results"][0]["kernel_acceptance"]["state"] == "failed"
+
+
+def test_acceptance_cli_fails_closed_when_pairs_are_omitted(tmp_path, monkeypatch):
+    import translator_acceptance
+
+    monkeypatch.setattr(translator_acceptance, "render_theorem", lambda atom: "")
+    evidence = build_replay_evidence([make_atom()], "Generated")
+    evidence_path = tmp_path / "omitted.json"
+    evidence_path.write_text(json.dumps(evidence), encoding="utf-8")
+
+    proc = run_cli(evidence_path)
+    assert proc.returncode == 1
+    report = json.loads(proc.stdout)
+    assert report["summary"]["total_pairs"] == 0
+    assert report["summary"]["omitted_pairs"] == 1
+    assert run_cli(evidence_path, "--report-only").returncode == 0
 
 
 def test_acceptance_cli_rejects_malformed_json_and_schema_violations(tmp_path):

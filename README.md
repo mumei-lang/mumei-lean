@@ -100,7 +100,7 @@ AI-generated Lean proofs (mumei-agent Task 2-D, `--enable-lean-ai-proof`) alread
 | [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) | Build, test, CI smoke, and Lean fallback development guide |
 | [`docs/LEAN_HARNESS_CONTRACT.md`](docs/LEAN_HARNESS_CONTRACT.md) | Bridge acceptance invariant and live theorem paths |
 | [`docs/LEAN_TRANSLATOR_SPEC.md`](docs/LEAN_TRANSLATOR_SPEC.md) | Translator IR, lowering rules, and contract constants |
-| [`docs/TRANSLATOR_ACCEPTANCE_SURFACE.md`](docs/TRANSLATOR_ACCEPTANCE_SURFACE.md) | Replayable evidence schema, acceptance dimensions, and integer-bounds bridge inventory boundary |
+| [`docs/TRANSLATOR_ACCEPTANCE_SURFACE.md`](docs/TRANSLATOR_ACCEPTANCE_SURFACE.md) | Replayable evidence schema, acceptance dimensions, bounded-integer semantic-anchor pilot, and integer-bounds bridge inventory boundary |
 | [`docs/BRIDGE_PIPELINE.md`](docs/BRIDGE_PIPELINE.md) | Body-semantics bridge pipeline |
 | [`docs/INTEGRATION.md`](docs/INTEGRATION.md) | mumei-side certificate integration |
 | [`docs/BRIDGE_HARNESS_SPEC.md`](docs/BRIDGE_HARNESS_SPEC.md) | Escalation and harness contract |

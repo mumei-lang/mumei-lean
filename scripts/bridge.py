@@ -107,7 +107,7 @@ try:
         _metric_bucket_success_rate,
         _summary_details,
     )
-    from .translator_acceptance import write_replay_evidence
+    from .translator_acceptance import strict_json_loads, write_replay_evidence
 except ImportError:  # pragma: no cover - direct ``python scripts/bridge.py``
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from axiom_audit import (  # type: ignore
@@ -185,7 +185,7 @@ except ImportError:  # pragma: no cover - direct ``python scripts/bridge.py``
         _metric_bucket_success_rate,
         _summary_details,
     )
-    from translator_acceptance import write_replay_evidence  # type: ignore
+    from translator_acceptance import strict_json_loads, write_replay_evidence  # type: ignore
 
 AtomKey = Tuple[str, str]
 _THEOREM_DECL_RE = re.compile(r"(?m)^\s*theorem\s+([^\s({:]+)")
@@ -218,6 +218,11 @@ def _write_replay_evidence_if_requested(
         raise FileNotFoundError(
             f"replay evidence requires versioned bridge inventory: {inventory}"
         )
+    canonical_report = None
+    if args.canonical_contract_report is not None:
+        canonical_report = strict_json_loads(
+            args.canonical_contract_report.read_text(encoding="utf-8")
+        )
     payload = write_replay_evidence(
         args.replay_evidence,
         atoms,
@@ -225,6 +230,7 @@ def _write_replay_evidence_if_requested(
         acceptance_inputs=acceptance_inputs,
         inventory_files=[inventory],
         repo_root=args.repo_dir,
+        canonical_contract_report=canonical_report,
     )
     print(
         f"wrote {args.replay_evidence} "
@@ -1466,6 +1472,15 @@ def build_parser() -> argparse.ArgumentParser:
         "The artifact separates kernel acceptance, semantic equivalence, "
         "translator freshness, axiom-audit status, and agent-generated proof "
         "provenance; it is not production translator correctness evidence.",
+    )
+    parser.add_argument(
+        "--canonical-contract-report",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="Optional mumei canonical-contract-report/v1 JSON used to anchor "
+        "bounded integer arithmetic translator input identity. This is a scoped "
+        "semantic-correspondence pilot, not production translator correctness evidence.",
     )
     parser.add_argument(
         "--repo-dir",

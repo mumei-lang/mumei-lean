@@ -1,0 +1,101 @@
+{
+  "schema": "mumei.canonical-contract-report/v1",
+  "version": "0.7.6",
+  "file": "tests/fixtures/semantic_anchor/bounded_increment.mm",
+  "boundary": "read-only elaborated contract inspection; no solver verdict, proof acceptance, termination proof, progress claim, semantic equivalence, or certificate validation",
+  "atoms": [
+    {
+      "name": "bounded_increment",
+      "surface": {
+        "requires": "x >= 0 && x <= 99",
+        "ensures": "x + 1 <= 100",
+        "covers": [],
+        "decreases": null,
+        "effects": [],
+        "effect_pre": {},
+        "effect_post": {}
+      },
+      "canonical": {
+        "signature": {
+          "name": "bounded_increment",
+          "type_params": [],
+          "where_bounds": [],
+          "params": [
+            {
+              "name": "x",
+              "type_name": "i64",
+              "consume": false,
+              "reference": "value",
+              "fn_contract_requires": null,
+              "fn_contract_ensures": null
+            }
+          ],
+          "return_type": "i64",
+          "inferred_return_type": null,
+          "is_async": false
+        },
+        "clauses": [
+          {
+            "kind": "requires",
+            "mode": "plain",
+            "label": null,
+            "text": "x >= 0",
+            "lowering_status": "lowered"
+          },
+          {
+            "kind": "requires",
+            "mode": "plain",
+            "label": null,
+            "text": "x <= 99",
+            "lowering_status": "lowered"
+          },
+          {
+            "kind": "ensures",
+            "mode": "plain",
+            "label": null,
+            "text": "x + 1 <= 100",
+            "lowering_status": "lowered"
+          }
+        ],
+        "quantifiers": [],
+        "hir_requires_text": "x >= 0 && x <= 99",
+        "hir_ensures_text": "x + 1 <= 100",
+        "caller_requires_obligation": "x >= 0 && x <= 99",
+        "verification_views": {
+          "body_requires": "x >= 0 && x <= 99",
+          "caller_requires": "x >= 0 && x <= 99",
+          "body_ensures": "x + 1 <= 100",
+          "caller_ensures": "x + 1 <= 100",
+          "dropped_conjuncts": []
+        },
+        "decreases": null,
+        "invariant": null,
+        "effects": [],
+        "effect_pre": {},
+        "effect_post": {},
+        "resources": [],
+        "type_contracts": [],
+        "consumed_params": [],
+        "max_unroll": null,
+        "str_bound": null,
+        "trust_level": "Verified",
+        "trust_boundaries": [],
+        "semantic_mode": "int",
+        "unsupported_semantics_value": null,
+        "logic_fragment_tags": [],
+        "decidable_fragment_status": "inside_z3_stable_fragment"
+      },
+      "canonical_contract_hash": "c9afab5a73a2e98ebe72ee4177caaeee31fb5df93a7351d30ce6f0abadd45252",
+      "canonical_contract_hash_algorithm": "sha256(canonical-contract-json-v1)",
+      "canonical_contract_hash_scope": "elaborated_representation_not_semantic_equivalence",
+      "atom_content_hash": "fb0162695337ac1f44bbba4e0c672b9bc869d43122b7d65cddc189ca88330342",
+      "warnings": []
+    }
+  ],
+  "summary": {
+    "total_atoms": 1,
+    "warning_count": 0,
+    "unlowerable_clauses": 0,
+    "unlowerable_quantifiers": 0
+  }
+}

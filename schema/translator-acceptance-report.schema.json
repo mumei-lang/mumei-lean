@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://mumei-lang.org/schema/translator-acceptance-report.schema.json",
   "title": "Mumei Lean Translator Acceptance Report",
-  "description": "Acceptance-surface classification for replay evidence. Certificate promotion, semantic equivalence, and production translator correctness are separate claims and are never collapsed.",
+  "description": "Acceptance-surface classification for replay evidence. Certificate promotion, semantic equivalence, and production translator correctness are separate claims and are never collapsed. Semantic correspondence in the bounded pilot is structural and remains distinct from semantic equivalence.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "boundary", "evidence_sha256", "translator_expectation", "summary", "results"],
@@ -32,6 +32,7 @@
         "certificate_promotion_permitted",
         "certificate_promotion_blocked",
         "semantic_equivalence_established",
+        "semantic_correspondence_established",
         "agent_generated_candidates"
       ],
       "properties": {
@@ -40,6 +41,7 @@
         "certificate_promotion_permitted": {"type": "integer", "minimum": 0},
         "certificate_promotion_blocked": {"type": "integer", "minimum": 0},
         "semantic_equivalence_established": {"type": "integer", "minimum": 0},
+        "semantic_correspondence_established": {"type": "integer", "minimum": 0},
         "agent_generated_candidates": {"type": "integer", "minimum": 0}
       }
     },
@@ -74,6 +76,17 @@
       "properties": {
         "state": {"enum": ["established", "not_established", "outside_scope", "stale"]},
         "established": {"type": "boolean"}
+      }
+    },
+    "semanticCorrespondence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "established", "anchor_present", "anchor_current"],
+      "properties": {
+        "state": {"enum": ["established", "not_established", "outside_scope", "stale"]},
+        "established": {"type": "boolean"},
+        "anchor_present": {"type": "boolean"},
+        "anchor_current": {"type": "boolean"}
       }
     },
     "translatorCurrent": {
@@ -139,6 +152,7 @@
         "module_key",
         "kernel_acceptance",
         "semantic_equivalence",
+        "semantic_correspondence",
         "translator_current",
         "axiom_audit",
         "proof_origin",
@@ -154,6 +168,7 @@
         "module_key": {"type": "string", "minLength": 1},
         "kernel_acceptance": {"$ref": "#/$defs/kernelAcceptance"},
         "semantic_equivalence": {"$ref": "#/$defs/semanticEquivalence"},
+        "semantic_correspondence": {"$ref": "#/$defs/semanticCorrespondence"},
         "translator_current": {"$ref": "#/$defs/translatorCurrent"},
         "axiom_audit": {"$ref": "#/$defs/axiomAudit"},
         "proof_origin": {"$ref": "#/$defs/proofOrigin"},

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://mumei-lang.org/schema/translator-replay-evidence.schema.json",
   "title": "Mumei Lean Translator Replay Evidence",
-  "description": "Minimal replayable evidence for translator input/output pairs. This schema deliberately distinguishes kernel acceptance, semantic equivalence, translator freshness, axiom audit status, and agent-generated proof provenance; it does not claim production translator correctness.",
+  "description": "Minimal replayable evidence for translator input/output pairs. This schema deliberately distinguishes kernel acceptance, semantic equivalence, translator freshness, axiom audit status, and agent-generated proof provenance; it does not claim production translator correctness. Optional canonical-contract/semantic-anchor fields are a bounded integer correspondence pilot only and never upgrade that boundary.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "boundary", "translator", "pairs", "omitted"],
@@ -96,6 +96,10 @@
         "acceptance_inputs",
         "semantic_equivalence"
       ],
+      "dependentRequired": {
+        "canonical_contract": ["semantic_anchor"],
+        "semantic_anchor": ["canonical_contract"]
+      },
       "properties": {
         "pair_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
         "atom": {"type": "string", "minLength": 1},
@@ -132,7 +136,8 @@
               "type": "array",
               "items": {"type": "string"}
             },
-            "proof_hash": {"type": "string"}
+            "proof_hash": {"type": "string"},
+            "atom_content_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
           }
         },
         "input_digest": {"$ref": "#/$defs/digest"},
@@ -198,6 +203,86 @@
             "axiom_audit": {"$ref": "#/$defs/axiomAuditInput"},
             "manual_lemma_required": {"type": "boolean"},
             "partial_translation": {"type": "boolean"}
+          }
+        },
+        "canonical_contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hash", "hash_algorithm", "hash_scope", "atom_content_hash", "surface", "warnings", "canonical"],
+          "properties": {
+            "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "hash_algorithm": {"const": "sha256(canonical-contract-json-v1)"},
+            "hash_scope": {"const": "elaborated_representation_not_semantic_equivalence"},
+            "atom_content_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "surface": {"type": "object"},
+            "warnings": {"type": "array"},
+            "canonical": {"type": "object"}
+          }
+        },
+        "semantic_anchor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fragment",
+            "checker",
+            "status",
+            "canonical_contract_hash",
+            "reference_proposition_sha256",
+            "theorem_proposition_sha256",
+            "bridge_inventory",
+            "checks",
+            "unsupported_features",
+            "boundary"
+          ],
+          "properties": {
+            "fragment": {"const": "bounded_integer_arithmetic/v1"},
+            "checker": {"const": "semantic-anchor-checker/v1"},
+            "status": {"enum": ["established", "not_established", "outside_scope", "stale"]},
+            "canonical_contract_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "reference_proposition_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "theorem_proposition_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "bridge_inventory": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["inventory_id", "inventory_version", "sha256", "entries"],
+              "properties": {
+                "inventory_id": {"const": "integer_bounds"},
+                "inventory_version": {"const": "v1"},
+                "sha256": {"type": "string", "pattern": "^([0-9a-f]{64})?$"},
+                "entries": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["name", "module", "theorem", "acceptance_role"],
+                    "properties": {
+                      "name": {"type": "string", "minLength": 1},
+                      "module": {"type": "string", "minLength": 1},
+                      "theorem": {"type": "string", "minLength": 1},
+                      "acceptance_role": {"const": "bridge_helper_candidate"}
+                    }
+                  }
+                }
+              }
+            },
+            "checks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["item", "result", "detail"],
+                "properties": {
+                  "item": {"type": "string"},
+                  "result": {"enum": ["passed", "failed", "not_applicable"]},
+                  "detail": {"type": "string"}
+                }
+              }
+            },
+            "unsupported_features": {
+              "type": "array",
+              "items": {"type": "string"}
+            },
+            "boundary": {"type": "string", "pattern": "never claims production translator correctness"}
           }
         },
         "semantic_equivalence": {

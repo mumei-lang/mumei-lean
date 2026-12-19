@@ -235,6 +235,7 @@ class IngestedAtom:
     binder_mapping: dict[str, str]
     manual_lemma_reason: Optional[str]
     translator_ir: dict
+    content_hash: str = ""
     encoding: str = "int"
     """SMT encoding of the obligation (``int`` or ``bv64``), disclosed by the
     escalation export schema. ``bv64`` candidates carry fixed-width wrapping
@@ -628,6 +629,7 @@ def collect_unknown_atoms(
                     logic_fragment_tag=logic_fragment_tag,
                     logic_fragment_tags=tags,
                     proof_hash=str(atom.get("proof_hash", "")),
+                    content_hash=str(atom.get("content_hash", "")),
                     # Absent identifiers stay empty so the stale-translator
                     # gate in bridge.py marks them stale instead of adopting
                     # the current constants (mumei-side parity).

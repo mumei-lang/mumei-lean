@@ -266,6 +266,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--failure-report",
             "--external-proofs",
             "--replay-evidence",
+            "--canonical-contract-report",
             "--repo-dir",
         ],
         "scripts/build_structural_lemma_natural_case_scan.py": [
@@ -334,7 +335,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         for action in parsers["scripts/bridge.py"]._actions
         if action.option_strings and action.dest != "help"
     ]
-    assert len(bridge_actions) == 22
+    assert len(bridge_actions) == 23
 
 
 def test_mutually_exclusive_groups_include_required_status() -> None:

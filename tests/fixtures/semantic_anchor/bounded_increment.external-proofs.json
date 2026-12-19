@@ -1,0 +1,11 @@
+{
+  "proofs": [
+    {
+      "atom": "bounded_increment",
+      "module_key": "pilot/bounded_increment",
+      "tactic_script": "intro h\nexact MumeiLean.Algebra.arith_add_upper_bound x 1 100 (by omega)",
+      "source": "ai_generated_proof",
+      "attempts": 1
+    }
+  ]
+}

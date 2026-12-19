@@ -1647,7 +1647,7 @@ def test_main_does_not_falsely_mark_when_lake_missing(
     assert inc["z3_check_result"] == "unknown"
 
 
-def test_main_lake_missing_no_export_returns_zero(
+def test_main_lake_missing_no_export_is_build_failure(
     tmp_path: Path, monkeypatch
 ):
     cert_path = tmp_path / "cert.json"
@@ -1678,8 +1678,9 @@ def test_main_lake_missing_no_export_returns_zero(
     assert failure_report["failure_classes"] == ["lake_toolchain_missing"]
 
 
+@pytest.mark.parametrize("no_export", [False, True])
 def test_main_ci_mode_falls_back_on_lake_failure(
-    tmp_path: Path, monkeypatch, capsys
+    tmp_path: Path, monkeypatch, capsys, no_export: bool
 ):
     cert_path = tmp_path / "cert.json"
     cert_path.write_text(
@@ -1689,16 +1690,19 @@ def test_main_ci_mode_falls_back_on_lake_failure(
     out_dir = tmp_path / "generated"
     _patch_lake(monkeypatch, rc=1, log="error: cannot resolve dependency 'mathlib'\n")
 
-    rc = main(
-        [
-            "--cert", str(cert_path),
-            "--out-dir", str(out_dir),
-            "--module-prefix", "Generated",
-            "--lean-cert-out", str(tmp_path / "out.lean-cert.json"),
-            "--summary-json", str(summary),
-            "--ci-mode",
-        ]
-    )
+    argv = [
+        "--cert", str(cert_path),
+        "--out-dir", str(out_dir),
+        "--module-prefix", "Generated",
+        "--summary-json", str(summary),
+        "--ci-mode",
+    ]
+    if no_export:
+        argv.append("--no-export")
+    else:
+        argv.extend(["--lean-cert-out", str(tmp_path / "out.lean-cert.json")])
+
+    rc = main(argv)
 
     assert rc == 0
     assert (out_dir / "Generated" / "Std" / "Math.lean").exists()
@@ -1708,7 +1712,9 @@ def test_main_ci_mode_falls_back_on_lake_failure(
     assert payload["total_unknown"] == 1
     assert payload["execution"]["operational_state"] == "degraded"
     assert payload["execution"]["build_state"] == "failed"
-    assert payload["execution"]["certificate_output_state"] == "skipped_build_failure"
+    assert payload["execution"]["certificate_output_state"] == (
+        "not_requested" if no_export else "skipped_build_failure"
+    )
     assert payload["execution"]["promotion_state"] == "not_run"
     assert "--ci-mode is deprecated" in capsys.readouterr().err
 
@@ -1793,6 +1799,54 @@ def test_missing_scan_root_is_invalid_input(tmp_path: Path):
     payload = json.loads(summary.read_text())
     assert payload["execution"]["input_state"] == "invalid_input"
     assert payload["execution"]["operational_state"] == "input_rejected"
+
+
+def test_file_scan_root_is_invalid_input(tmp_path: Path):
+    scan_root = tmp_path / "not-a-directory"
+    scan_root.write_text("{}")
+    summary = tmp_path / "summary.json"
+
+    rc = main(
+        [
+            "--scan-unknown", str(scan_root),
+            "--out-dir", str(tmp_path / "generated"),
+            "--summary-json", str(summary),
+            "--no-build",
+            "--no-export",
+        ]
+    )
+
+    assert rc == 2
+    payload = json.loads(summary.read_text())
+    assert payload["execution"]["input_state"] == "invalid_input"
+    assert payload["execution"]["operational_state"] == "input_rejected"
+
+
+def test_malformed_external_proofs_are_invalid_input(tmp_path: Path):
+    cert_path = tmp_path / "cert.json"
+    cert_path.write_text(
+        json.dumps(_cert("std/math.mm", [_atom("inc", z3="unknown")]))
+    )
+    external_proofs = tmp_path / "external-proofs.json"
+    external_proofs.write_text("{not json")
+    summary = tmp_path / "summary.json"
+
+    rc = main(
+        [
+            "--cert", str(cert_path),
+            "--out-dir", str(tmp_path / "generated"),
+            "--summary-json", str(summary),
+            "--external-proofs", str(external_proofs),
+            "--no-build",
+            "--no-export",
+        ]
+    )
+
+    assert rc == 2
+    payload = json.loads(summary.read_text())
+    assert payload["execution"]["input_state"] == "invalid_input"
+    assert payload["execution"]["operational_state"] == "input_rejected"
+    assert "external proofs" in payload["input_error"]["message"]
 
 
 def test_no_build_no_export_is_explicit_diagnostic_success(tmp_path: Path):

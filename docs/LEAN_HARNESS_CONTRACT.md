@@ -363,8 +363,8 @@ export.
   conservative: no lifted atoms may be marked `lean_verified`.
 - `--ci-mode` is deprecated legacy observability mode. During the migration
   window it may preserve generated artifacts and write fallback summaries after
-  build failure, but certificate-shaped export remains disabled unless verifier
-  gates pass. Strict verification consumers should omit `--ci-mode`; see
+  build failure, while skipping certificate-shaped output for that fallback
+  execution. Strict verification consumers should omit `--ci-mode`; see
   [`BRIDGE_CI_MODE_MIGRATION.md`](BRIDGE_CI_MODE_MIGRATION.md).
 
 ### Certificate-shaped output and proof promotion
@@ -438,8 +438,9 @@ Summary JSON is the harness-facing telemetry artifact.
   ```
 
 - `input_state` is one of `invalid_input`, `no_candidates`, or
-  `candidates_found`. Invalid input exits early with `operational_state =
-  "input_rejected"` rather than looking like a completed lane.
+  `candidates_found`. Invalid primary scan/certificate input exits early with
+  `operational_state = "input_rejected"` rather than looking like a completed
+  lane.
 - `operational_state` is `in_progress`, `input_rejected`, `degraded`, or
   `completed`. `degraded` is used for the legacy `--ci-mode` fallback.
 - `build_state` is `not_applicable`, `not_requested`, `pending`, `success`,

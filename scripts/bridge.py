@@ -1524,7 +1524,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--no-export",
         action="store_true",
-        help="Skip writing the final .lean-cert.json (implies dry run).",
+        help="Skip writing the final .lean-cert.json. Combine with --no-build "
+        "for the explicit generation-only diagnostic path.",
     )
     parser.add_argument(
         "--no-tactic-search",
@@ -1699,11 +1700,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                 (args.escalation_bundle, _load_cert(args.escalation_bundle))
             ]
         else:
-            if not args.scan_unknown.exists():
+            if not args.scan_unknown.is_dir():
                 return _invalid_input_exit(
                     args,
                     harness_contract,
-                    f"scan root does not exist: {args.scan_unknown}",
+                    f"scan root is not a directory: {args.scan_unknown}",
                 )
             payloads = _scan_unknown_certs(
                 args.scan_unknown / "std" / "certs",
@@ -1778,11 +1779,24 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.no_tactic_search_history
         else load_history(args.tactic_search_history)
     )
-    external_proofs = (
-        load_external_proofs(args.external_proofs)
-        if args.external_proofs is not None
-        else []
-    )
+    try:
+        external_proofs = (
+            load_external_proofs(args.external_proofs)
+            if args.external_proofs is not None
+            else []
+        )
+    except (
+        OSError,
+        json.JSONDecodeError,
+        UnicodeDecodeError,
+        TypeError,
+        ValueError,
+    ) as exc:
+        return _invalid_input_exit(
+            args,
+            harness_contract,
+            f"could not load external proofs: {exc}",
+        )
     external_proof_application = ExternalProofApplication()
     for src_path, payload in payloads:
         try:
@@ -2040,8 +2054,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     log_path = args.out_dir / "lake_build.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     lean_solver_time_s: Optional[float] = None
-    build_skipped_for_known_witnesses = not all_atoms and bool(known_witness_proved)
-    if build_skipped_for_known_witnesses:
+    if not all_atoms and known_witness_proved:
         rc = 0
         log_path.write_text(
             "skipped generated lake build: all lifted atoms were discharged "
@@ -2166,7 +2179,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             input_state=execution["input_state"],
             operational_state="degraded",
             build_state="toolchain_missing" if lake_missing else "failed",
-            certificate_output_state="skipped_build_failure",
+            certificate_output_state=(
+                "not_requested" if args.no_export else "skipped_build_failure"
+            ),
             candidate_count=promotion_candidate_count,
             promotion_evaluation_completed=False,
         )
@@ -2306,8 +2321,6 @@ def main(argv: Optional[List[str]] = None) -> int:
     build_state = (
         "toolchain_missing"
         if lake_missing
-        else "not_applicable"
-        if build_skipped_for_known_witnesses
         else "success"
         if rc == 0
         else "failed"

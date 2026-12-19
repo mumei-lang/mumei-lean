@@ -163,9 +163,13 @@ jobs:
               bridge_rc == 0
               and operational_state == "completed"
               and (
-                  input_state == "no_candidates"
+                  (
+                      input_state == "no_candidates"
+                      and build_state in {"success", "not_applicable"}
+                      and promotion_state == "no_candidates"
+                  )
                   or (
-                      build_state in {"success", "not_applicable"}
+                      build_state == "success"
                       and certificate_state == "written"
                       and promotion_state == "complete"
                   )

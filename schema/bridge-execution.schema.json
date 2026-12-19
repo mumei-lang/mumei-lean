@@ -1,7 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://mumei-lang.github.io/mumei-lean/schema/bridge-execution.schema.json",
+  "$id": "https://mumei-lang.org/schema/bridge-execution.schema.json",
   "title": "Mumei Lean bridge execution state",
+  "description": "Versioned orthogonal bridge execution telemetry. Certificate-shaped output state never implies proof promotion, and promotion state is only a derived aggregate over authoritative per-atom evidence.",
   "type": "object",
   "additionalProperties": false,
   "required": [

@@ -65,7 +65,7 @@ End-to-end orchestrator for the mumei ↔ mumei-lean bridge.
 | `--no-build` | — | no | — | Skip the `lake build` step (useful for dry runs). |
 | `--dual-check` | — | no | — | Also Lean-check verified Z3-unsat atoms without changing their proof status. |
 | `--ci-mode` | — | no | — | Deprecated legacy observability mode: on lake build failure, preserve artifacts, skip export, and still return success. Strict verification consumers should omit this flag. |
-| `--no-export` | — | no | — | Skip writing the final .lean-cert.json (implies dry run). |
+| `--no-export` | — | no | — | Skip writing the final .lean-cert.json. Combine with --no-build for the explicit generation-only diagnostic path. |
 | `--no-tactic-search` | — | no | — | Disable the automatic tactic search for residual obligations (docs/LEAN_TRANSLATOR_SPEC.md §12). |
 | `--tactic-search-history` | `<PATH>` | no | data/tactic_search_history.json | Pinned artifact whose recorded successes deterministically re-rank the tactic search ladder (docs/LEAN_TRANSLATOR_SPEC.md §12.5). |
 | `--no-tactic-search-history` | — | no | — | Probe the declared ladder order, ignoring the learned ranking. |

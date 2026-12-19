@@ -1,6 +1,6 @@
 # `--ci-mode` migration note
 
-`--ci-mode` is a deprecated legacy observability alias. During the migration window it keeps its historical meaning: after a `lake build` failure the bridge preserves generated artifacts, skips certificate export, records `ci_mode_fallback = true`, and returns exit status 0.
+`--ci-mode` is a deprecated legacy observability alias. During the migration window it keeps its historical meaning: after a `lake build` failure the bridge preserves generated artifacts, skips certificate-shaped output, records `ci_mode_fallback = true`, and returns exit status 0.
 
 Strict verification consumers should omit `--ci-mode`. Without it, the bridge exit status reports the requested build execution result: toolchain/build failure is nonzero. Proof-promotion completeness is reported separately in the versioned `execution` object rather than flattened into process status; strict consumers must validate that object and per-atom evidence. Generated files, logs, failure reports, replay evidence, and certificate-shaped artifacts may still be written before a nonzero exit; artifact preservation is independent of exit status.
 

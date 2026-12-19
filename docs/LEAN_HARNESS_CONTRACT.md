@@ -361,9 +361,32 @@ export.
   attributed to the owning atom when possible.
 - Import-level, infrastructure, or otherwise unattributable Lean failures are
   conservative: no lifted atoms may be marked `lean_verified`.
-- `--ci-mode` may preserve generated artifacts and write fallback summaries
-  after build failure, but export must remain disabled unless verifier gates
-  pass.
+- `--ci-mode` is deprecated legacy observability mode. During the migration
+  window it may preserve generated artifacts and write fallback summaries after
+  build failure, while skipping certificate-shaped output for that fallback
+  execution. Strict verification consumers should omit `--ci-mode`; see
+  [`BRIDGE_CI_MODE_MIGRATION.md`](BRIDGE_CI_MODE_MIGRATION.md).
+
+### Certificate-shaped output and proof promotion
+
+The word "export" covers two concepts that must stay separate:
+
+- **certificate-shaped output** means a `.lean-cert.json`-shaped file was
+  written. Dry runs, failed builds, missing-toolchain runs, and incomplete
+  scans may still write such diagnostic artifacts when export is requested.
+- **proof promotion** means per-atom evidence actually upgrades an atom to
+  `z3_check_result = "lean_verified"` and `status = "verified"` after the
+  Lean kernel, translator freshness, manual-review, and axiom-audit gates pass.
+
+A written unresolved certificate is diagnostic evidence, never acceptance
+evidence. Artifact preservation is independent of process exit status: logs,
+generated Lean files, failure reports, replay evidence, and certificate-shaped
+artifacts may be written before a nonzero exit.
+
+This terminology repair closes a contract mismatch in the previous wording:
+the implementation was not violating an already-explicit prohibition; the old
+contract had not separated certificate-shaped file output from proof promotion
+clearly enough.
 
 ### `.lean-cert.json`
 
@@ -396,14 +419,55 @@ Summary JSON is the harness-facing telemetry artifact.
 
 - Location: `--summary-json`.
 - Written for scan mode even when no unknown atoms are found.
-- Includes `harness_contract.policy = "mumei-lean-bridge-harness/v1"`.
+- Includes `harness_contract.policy = "mumei-lean-bridge-harness/v1"` and the
+  additive producer capability `execution_object_schema_versions: [1]`.
 - Includes `input_kind`, `acceptance_path`, `build_mode`, `module_prefix`, and
   `state_paths.generated_lean_dir` / `state_paths.lean_cert_out`.
+- Includes the versioned orthogonal `execution` object validated by
+  `schema/bridge-execution.schema.json`:
+
+  ```json
+  {
+    "schema_version": 1,
+    "input_state": "candidates_found",
+    "operational_state": "completed",
+    "build_state": "success",
+    "certificate_output_state": "written",
+    "promotion_state": "complete"
+  }
+  ```
+
+- `input_state` is one of `invalid_input`, `no_candidates`, or
+  `candidates_found`. Invalid primary scan/certificate input exits early with
+  `operational_state = "input_rejected"` rather than looking like a completed
+  lane.
+- `operational_state` is `in_progress`, `input_rejected`, `degraded`, or
+  `completed`. `degraded` is used for the legacy `--ci-mode` fallback.
+- `build_state` is `not_applicable`, `not_requested`, `pending`, `success`,
+  `failed`, or `toolchain_missing`.
+- `certificate_output_state` is `not_applicable`, `not_requested`, `pending`,
+  `written`, or `skipped_build_failure`. `written` only means a
+  certificate-shaped file exists; it does not imply proof success.
+- `promotion_state` is `not_applicable`, `not_run`, `no_candidates`, `none`,
+  `partial`, or `complete`. It is a derived aggregate over per-atom
+  certificate/status evidence; per-atom evidence remains authoritative.
 - Reports generated module counts, candidate counts, proved/failed atom sets,
-  CI fallback status, and escalation metrics.
+  transitional `ci_mode_fallback` compatibility status, and escalation metrics.
 - Aggregates metrics by atom, logic fragment, and failure reason.
 - Per-atom metadata records theorem name, proof path, translator contract
   fields, diagnostics, and mapped failure taxonomy.
+- The structured failure report carries `failure_classes` containing
+  `generated_proof_failure`, `lake_or_infrastructure_failure`, and/or
+  `lake_toolchain_missing` so generated proof failure is machine-distinguishable
+  from Lake/toolchain/infrastructure failure.
+
+Strict mode (the default, without `--ci-mode`) returns nonzero when the
+requested Lake execution fails. Process status is not a flattened proof state:
+a strict scan can be evidence-incomplete even when the build command itself
+succeeds, and consumers detect that through `execution.promotion_state` and
+per-atom evidence. This includes scans whose candidates produce no generated
+proof atoms. `--no-build --no-export` is the explicit generation-only
+diagnostic path and remains successful when generation itself succeeds.
 
 ## Failure Taxonomy
 
@@ -438,6 +502,9 @@ exported `.lean-cert.json` files:
   ],
   "build_mode": "lake_build",
   "module_prefix": "Generated",
+  "producer_capabilities": {
+    "execution_object_schema_versions": [1]
+  },
   "state_paths": {
     "generated_lean_dir": "generated",
     "lean_cert_out": "out/std_math.lean-cert.json"
@@ -455,6 +522,14 @@ exported `.lean-cert.json` files:
   }
 }
 ```
+
+Versioning decision: the outer policy remains
+`mumei-lean-bridge-harness/v1` because the execution object is additive and
+does not rename or remove any v1 field. Consumers distinguish old and new
+producers through `harness_contract.producer_capabilities.execution_object_schema_versions`;
+the nested object carries its own `execution.schema_version = 1` so a future
+breaking execution-state change can advance independently of the harness
+policy.
 
 Atom-level `lean_metadata.harness` records the compact stage metadata:
 

@@ -3,6 +3,11 @@ from __future__ import annotations
 
 from typing import Any
 
+try:
+    from .bridge_execution import EXECUTION_SCHEMA_VERSION
+except ImportError:  # pragma: no cover - direct script import
+    from bridge_execution import EXECUTION_SCHEMA_VERSION  # type: ignore
+
 BRIDGE_HARNESS_POLICY = "mumei-lean-bridge-harness/v1"
 
 
@@ -41,6 +46,9 @@ def bridge_harness_contract(
         ],
         "build_mode": build_mode,
         "module_prefix": module_prefix,
+        "producer_capabilities": {
+            "execution_object_schema_versions": [EXECUTION_SCHEMA_VERSION],
+        },
         "state_paths": {
             "generated_lean_dir": out_dir,
             "lean_cert_out": lean_cert_out,

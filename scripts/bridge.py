@@ -72,6 +72,7 @@ try:
         bridge_harness_contract,
         bridge_stage_metadata,
     )
+    from .bridge_execution import make_execution_state
     from .external_proof import (
         ExternalProofApplication,
         AI_GENERATED_PROOF,
@@ -147,6 +148,7 @@ except ImportError:  # pragma: no cover - direct ``python scripts/bridge.py``
         bridge_harness_contract,
         bridge_stage_metadata,
     )
+    from bridge_execution import make_execution_state  # type: ignore
     from external_proof import (  # type: ignore
         ExternalProofApplication,
         AI_GENERATED_PROOF,
@@ -204,6 +206,105 @@ def _write_axiom_audit_report(
     path.write_text(
         json.dumps(results, indent=2, ensure_ascii=False, sort_keys=True) + "\n"
     )
+
+
+def _write_summary_json(path: Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
+
+
+def _empty_summary_payload(
+    *,
+    harness_contract: dict,
+    execution: dict,
+    dual_check: bool = False,
+) -> dict:
+    payload = {
+        "total_candidates": 0,
+        "total_unknown": 0,
+        "total_generated": 0,
+        "modules": [],
+        "ci_mode_fallback": False,
+        "execution": execution,
+        "harness_contract": harness_contract,
+        "axiom_audit": _empty_axiom_audit_counts(),
+        "details": [],
+    }
+    if dual_check:
+        payload["dual_checked"] = 0
+        payload["dual_check_passed"] = 0
+    return payload
+
+
+def _invalid_input_exit(
+    args: argparse.Namespace,
+    harness_contract: dict,
+    message: str,
+) -> int:
+    execution = make_execution_state(
+        input_state="invalid_input",
+        operational_state="input_rejected",
+        build_state="not_applicable",
+        certificate_output_state="not_applicable",
+        candidate_count=0,
+    )
+    payload = _empty_summary_payload(
+        harness_contract=harness_contract,
+        execution=execution,
+        dual_check=args.dual_check,
+    )
+    payload["input_error"] = {"kind": "invalid_input", "message": message}
+    if args.summary_json is not None:
+        _write_summary_json(args.summary_json, payload)
+    print(f"error: invalid bridge input: {message}", file=sys.stderr)
+    return 2
+
+
+def _promotion_candidates(atoms: List[IngestedAtom]) -> List[IngestedAtom]:
+    """Atoms whose proof promotion is being requested.
+
+    Opt-in dual-check atoms are cross-check inputs, not atoms awaiting
+    promotion, so they do not make a strict lane incomplete.
+    """
+    return [atom for atom in atoms if _is_unknown_candidate(atom)]
+
+
+def _count_promoted_candidates(
+    atoms_per_payload: List[List[IngestedAtom]],
+    metadata_per_payload: List[Dict[str, dict]],
+) -> Tuple[int, int]:
+    candidate_count = 0
+    promoted_count = 0
+    for atoms, metadata_by_name in zip(atoms_per_payload, metadata_per_payload):
+        for atom in _promotion_candidates(atoms):
+            candidate_count += 1
+            if metadata_by_name.get(atom.name, {}).get("status") == LEAN_VERIFIED:
+                promoted_count += 1
+    return candidate_count, promoted_count
+
+
+def _final_strict_exit_status(*, rc: int) -> int:
+    """Return strict-lane status from the requested build execution.
+
+    Proof-promotion completeness is reported through the orthogonal execution
+    object instead of being flattened into process status. Certificate-shaped
+    artifacts may still be written before a nonzero exit; they are diagnostic
+    output, not acceptance evidence.
+    """
+    return rc
+
+
+def _failure_classes(report: dict, *, rc: int, lake_missing: bool) -> List[str]:
+    classes: Set[str] = set()
+    if lake_missing or rc == 127:
+        classes.add("lake_toolchain_missing")
+    if report.get("failures"):
+        classes.add("generated_proof_failure")
+    if report.get("unattributed") or (
+        rc != 0 and not lake_missing and not report.get("failures")
+    ):
+        classes.add("lake_or_infrastructure_failure")
+    return sorted(classes)
 
 
 def _write_replay_evidence_if_requested(
@@ -1200,11 +1301,23 @@ def _attribute_failures(
     return per_payload_failed
 
 
-def _write_failure_report(build_log: str, repo_dir: Path, path: Path) -> dict:
+def _write_failure_report(
+    build_log: str,
+    repo_dir: Path,
+    path: Path,
+    *,
+    rc: int = 0,
+    lake_missing: bool = False,
+) -> dict:
     """Write the structured ``lake build`` failure report (B-3) for
     ``build_log`` to ``path`` and return it. Written for every build,
     including ``--ci-mode`` fallbacks, so repair loops always find it."""
     report = build_failure_report(build_log, source_root=repo_dir)
+    report["failure_classes"] = _failure_classes(
+        report,
+        rc=rc,
+        lake_missing=lake_missing,
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         json.dumps(report, indent=2, ensure_ascii=False, sort_keys=True) + "\n"
@@ -1404,13 +1517,15 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--ci-mode",
         action="store_true",
-        help="CI mode: on lake build failure, fall back to --no-build and "
-        "preserve generated .lean files as artifacts.",
+        help="Deprecated legacy observability mode: on lake build failure, "
+        "preserve artifacts, skip export, and still return success. Strict "
+        "verification consumers should omit this flag.",
     )
     parser.add_argument(
         "--no-export",
         action="store_true",
-        help="Skip writing the final .lean-cert.json (implies dry run).",
+        help="Skip writing the final .lean-cert.json. Combine with --no-build "
+        "for the explicit generation-only diagnostic path.",
     )
     parser.add_argument(
         "--no-tactic-search",
@@ -1496,10 +1611,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    try:
-        _validate_module_prefix(args.module_prefix)
-    except ValueError as exc:
-        parser.error(str(exc))
+    if args.cert is not None:
+        input_kind = "cert"
+    elif args.bundle is not None:
+        input_kind = "bundle"
+    elif args.escalation_bundle is not None:
+        input_kind = "escalation_bundle"
+    else:
+        input_kind = "scan_unknown"
 
     if (
         args.lean_cert_out is None
@@ -1516,14 +1635,6 @@ def main(argv: Optional[List[str]] = None) -> int:
             stem = args.escalation_bundle.stem
         args.lean_cert_out = Path("out") / f"{stem}.lean-cert.json"
 
-    if args.cert is not None:
-        input_kind = "cert"
-    elif args.bundle is not None:
-        input_kind = "bundle"
-    elif args.escalation_bundle is not None:
-        input_kind = "escalation_bundle"
-    else:
-        input_kind = "scan_unknown"
     build_mode = (
         "no_build"
         if args.no_build
@@ -1555,54 +1666,91 @@ def main(argv: Optional[List[str]] = None) -> int:
         ),
     )
 
-    # 1. Build the input payload + remember the originating cert(s).
-    if args.cert is not None:
-        payloads: List[Tuple[Path, dict]] = [(args.cert, _load_cert(args.cert))]
-    elif args.bundle is not None:
-        payloads = [(args.bundle, _load_cert(args.bundle))]
-    elif args.escalation_bundle is not None:
-        payloads = [(args.escalation_bundle, _load_cert(args.escalation_bundle))]
-    else:
-        payloads = _scan_unknown_certs(
-            args.scan_unknown / "std" / "certs",
-            include_z3_unsat=args.dual_check,
+    try:
+        _validate_module_prefix(args.module_prefix)
+    except ValueError as exc:
+        return _invalid_input_exit(args, harness_contract, str(exc))
+
+    if not args.no_build and not args.no_export and args.lean_cert_out is None:
+        return _invalid_input_exit(
+            args,
+            harness_contract,
+            "--lean-cert-out is required unless --no-export is set",
         )
-        if not payloads:
-            print(
-                f"info: no certificates with unknown atoms found under "
-                f"{args.scan_unknown / 'std' / 'certs'}"
-            )
-            _write_axiom_audit_report(args.out_dir, {})
-            if args.summary_json is not None:
-                # Still emit a summary so downstream CI artifacts have
-                # a deterministic file to upload even when the scan is
-                # empty.
-                args.summary_json.parent.mkdir(parents=True, exist_ok=True)
-                args.summary_json.write_text(
-                    json.dumps(
-                        {
-                            "total_unknown": 0,
-                            "modules": [],
-                            "ci_mode_fallback": False,
-                            "harness_contract": harness_contract,
-                            "axiom_audit": _empty_axiom_audit_counts(),
-                            "details": [],
-                            **(
-                                {
-                                    "dual_checked": 0,
-                                    "dual_check_passed": 0,
-                                }
-                                if args.dual_check
-                                else {}
-                            ),
-                        },
-                        indent=2,
-                        ensure_ascii=False,
-                    )
-                    + "\n"
+
+    if args.ci_mode:
+        print(
+            "warning: --ci-mode is deprecated as a legacy observability "
+            "alias; strict verification consumers should omit it. The "
+            "migration window keeps its existing artifact-preserving "
+            "fallback semantics unchanged.",
+            file=sys.stderr,
+        )
+
+    # 1. Build the input payload + remember the originating cert(s).
+    try:
+        if args.cert is not None:
+            payloads: List[Tuple[Path, dict]] = [
+                (args.cert, _load_cert(args.cert))
+            ]
+        elif args.bundle is not None:
+            payloads = [(args.bundle, _load_cert(args.bundle))]
+        elif args.escalation_bundle is not None:
+            payloads = [
+                (args.escalation_bundle, _load_cert(args.escalation_bundle))
+            ]
+        else:
+            if not args.scan_unknown.is_dir():
+                return _invalid_input_exit(
+                    args,
+                    harness_contract,
+                    f"scan root is not a directory: {args.scan_unknown}",
                 )
-                print(f"wrote {args.summary_json} (0 unknown atoms)")
-            return 0
+            payloads = _scan_unknown_certs(
+                args.scan_unknown / "std" / "certs",
+                include_z3_unsat=args.dual_check,
+            )
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
+        return _invalid_input_exit(args, harness_contract, str(exc))
+
+    if input_kind != "scan_unknown":
+        invalid_payloads = [
+            str(src_path) for src_path, payload in payloads if not isinstance(payload, dict)
+        ]
+        if invalid_payloads:
+            return _invalid_input_exit(
+                args,
+                harness_contract,
+                "input payload must be a JSON object: " + ", ".join(invalid_payloads),
+            )
+
+    if input_kind == "scan_unknown" and not payloads:
+        print(
+            f"info: no certificates with unknown atoms found under "
+            f"{args.scan_unknown / 'std' / 'certs'}"
+        )
+        _write_axiom_audit_report(args.out_dir, {})
+        execution = make_execution_state(
+            input_state="no_candidates",
+            operational_state="completed",
+            build_state="not_applicable",
+            certificate_output_state=(
+                "not_requested" if args.no_export else "not_applicable"
+            ),
+            candidate_count=0,
+        )
+        if args.summary_json is not None:
+            # Still emit a summary so downstream CI artifacts have
+            # a deterministic file to upload even when the scan is
+            # empty.
+            payload = _empty_summary_payload(
+                harness_contract=harness_contract,
+                execution=execution,
+                dual_check=args.dual_check,
+            )
+            _write_summary_json(args.summary_json, payload)
+            print(f"wrote {args.summary_json} (0 unknown atoms)")
+        return 0
 
     # Track proved atom names *per payload* so that, in multi-cert
     # mode, an ``unknown`` atom in one cert cannot accidentally
@@ -1631,17 +1779,37 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.no_tactic_search_history
         else load_history(args.tactic_search_history)
     )
-    external_proofs = (
-        load_external_proofs(args.external_proofs)
-        if args.external_proofs is not None
-        else []
-    )
+    try:
+        external_proofs = (
+            load_external_proofs(args.external_proofs)
+            if args.external_proofs is not None
+            else []
+        )
+    except (
+        OSError,
+        json.JSONDecodeError,
+        UnicodeDecodeError,
+        TypeError,
+        ValueError,
+    ) as exc:
+        return _invalid_input_exit(
+            args,
+            harness_contract,
+            f"could not load external proofs: {exc}",
+        )
     external_proof_application = ExternalProofApplication()
     for src_path, payload in payloads:
-        atoms = collect_unknown_atoms(
-            payload,
-            include_z3_unsat=args.dual_check,
-        )
+        try:
+            atoms = collect_unknown_atoms(
+                payload,
+                include_z3_unsat=args.dual_check,
+            )
+        except (AttributeError, KeyError, TypeError, ValueError) as exc:
+            return _invalid_input_exit(
+                args,
+                harness_contract,
+                f"could not collect Lean candidates from {src_path}: {exc}",
+            )
         if external_proofs:
             applied = apply_external_proofs(
                 atoms, external_proofs, renders_override=external_proof_rendered
@@ -1739,12 +1907,25 @@ def main(argv: Optional[List[str]] = None) -> int:
     unknown_count = sum(
         1 for atom in all_candidate_atoms if _is_unknown_candidate(atom)
     )
+    promotion_candidate_count = len(_promotion_candidates(all_candidate_atoms))
+    execution = make_execution_state(
+        input_state=(
+            "candidates_found" if all_candidate_atoms else "no_candidates"
+        ),
+        operational_state="in_progress",
+        build_state="not_requested" if args.no_build else "pending",
+        certificate_output_state=(
+            "not_requested" if args.no_export else "pending"
+        ),
+        candidate_count=promotion_candidate_count,
+    )
     summary_payload = {
         "total_candidates": len(all_candidate_atoms),
         "total_unknown": unknown_count,
         "total_generated": len(all_atoms),
         "modules": modules_list,
         "ci_mode_fallback": False,
+        "execution": execution,
         "harness_contract": harness_contract,
         "axiom_audit": _empty_axiom_audit_counts(),
         "lean_fallback": {
@@ -1762,10 +1943,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         summary_payload["dual_check_passed"] = 0
     _write_axiom_audit_report(args.out_dir, {})
     if args.summary_json is not None:
-        args.summary_json.parent.mkdir(parents=True, exist_ok=True)
-        args.summary_json.write_text(
-            json.dumps(summary_payload, indent=2, ensure_ascii=False) + "\n"
-        )
+        _write_summary_json(args.summary_json, summary_payload)
         print(
             f"wrote {args.summary_json} "
             f"({summary_payload['total_candidates']} Lean candidate(s) across "
@@ -1805,9 +1983,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             dual_check=args.dual_check,
         )
         if args.summary_json is not None:
-            args.summary_json.write_text(
-                json.dumps(summary_payload, indent=2, ensure_ascii=False) + "\n"
-            )
+            _write_summary_json(args.summary_json, summary_payload)
         if not args.no_export and args.lean_cert_out is not None:
             if len(payloads) == 1:
                 upgraded = upgrade_certificate(
@@ -1857,6 +2033,20 @@ def main(argv: Optional[List[str]] = None) -> int:
                         json.dumps(upgraded, indent=2, ensure_ascii=False) + "\n"
                     )
                     print(f"wrote {target}")
+        summary_payload["execution"] = make_execution_state(
+            input_state=execution["input_state"],
+            operational_state="completed",
+            build_state="not_requested",
+            certificate_output_state=(
+                "written"
+                if not args.no_export and args.lean_cert_out is not None
+                else "not_requested"
+            ),
+            candidate_count=promotion_candidate_count,
+            promotion_evaluation_completed=False,
+        )
+        if args.summary_json is not None:
+            _write_summary_json(args.summary_json, summary_payload)
         print("dry run: skipping `lake build`")
         return 0
 
@@ -1884,8 +2074,6 @@ def main(argv: Optional[List[str]] = None) -> int:
             "Install Lean 4 / Lake to enable end-to-end verification.",
             file=sys.stderr,
         )
-        if args.no_export:
-            return 0
 
     # Stage ``build_failure``: obligations whose generic-fallback proof did not
     # build are probed for a tactic that closes them, then rebuilt once.
@@ -1943,7 +2131,13 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     build_log = log_path.read_text()
     failure_report_path = args.failure_report or (args.out_dir / "lake_build_failures.json")
-    failure_report = _write_failure_report(build_log, args.repo_dir, failure_report_path)
+    failure_report = _write_failure_report(
+        build_log,
+        args.repo_dir,
+        failure_report_path,
+        rc=rc,
+        lake_missing=lake_missing,
+    )
 
     if args.ci_mode and rc != 0:
         print(
@@ -1981,12 +2175,21 @@ def main(argv: Optional[List[str]] = None) -> int:
                     kernel_status_override="not_run" if lake_missing else None,
                 ),
             )
+        execution = make_execution_state(
+            input_state=execution["input_state"],
+            operational_state="degraded",
+            build_state="toolchain_missing" if lake_missing else "failed",
+            certificate_output_state=(
+                "not_requested" if args.no_export else "skipped_build_failure"
+            ),
+            candidate_count=promotion_candidate_count,
+            promotion_evaluation_completed=False,
+        )
+        summary_payload["execution"] = execution
         if args.summary_json is not None:
             summary_payload["ci_mode_fallback"] = True
             summary_payload["failure_report"] = str(failure_report_path)
-            args.summary_json.write_text(
-                json.dumps(summary_payload, indent=2, ensure_ascii=False) + "\n"
-            )
+            _write_summary_json(args.summary_json, summary_payload)
         return 0
 
     print(f"`lake build` exited with status {rc}; log: {log_path}")
@@ -2016,9 +2219,6 @@ def main(argv: Optional[List[str]] = None) -> int:
                     existing.add(name)
 
     # 3. Export per-input certificate.
-    if not args.no_export and args.lean_cert_out is None:
-        parser.error("--lean-cert-out is required unless --no-export is set")
-
     per_payload_failed = _attribute_failures(
         build_log=build_log,
         rc=rc,
@@ -2114,13 +2314,34 @@ def main(argv: Optional[List[str]] = None) -> int:
         atoms_per_payload,
         dual_check=args.dual_check,
     )
+    promotion_candidate_count, promoted_count = _count_promoted_candidates(
+        atoms_per_payload,
+        metadata_per_payload,
+    )
+    build_state = (
+        "toolchain_missing"
+        if lake_missing
+        else "success"
+        if rc == 0
+        else "failed"
+    )
+    execution = make_execution_state(
+        input_state=execution["input_state"],
+        operational_state="completed",
+        build_state=build_state,
+        certificate_output_state=(
+            "not_requested" if args.no_export else "pending"
+        ),
+        candidate_count=promotion_candidate_count,
+        promoted_count=promoted_count,
+        promotion_evaluation_completed=not lake_missing,
+    )
+    summary_payload["execution"] = execution
     if args.summary_json is not None:
-        args.summary_json.write_text(
-            json.dumps(summary_payload, indent=2, ensure_ascii=False) + "\n"
-        )
+        _write_summary_json(args.summary_json, summary_payload)
 
     if args.no_export:
-        return rc
+        return _final_strict_exit_status(rc=rc)
 
     lean_toolchain = (
         lake_cmd[2]
@@ -2147,7 +2368,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             json.dumps(upgraded, indent=2, ensure_ascii=False) + "\n"
         )
         print(f"wrote {args.lean_cert_out}")
-        return 0 if rc == 0 or not any(per_payload_failed) else rc
+        execution["certificate_output_state"] = "written"
+        summary_payload["execution"] = execution
+        if args.summary_json is not None:
+            _write_summary_json(args.summary_json, summary_payload)
+        return _final_strict_exit_status(rc=rc)
 
     # Multi-input mode: write one .lean-cert.json per input alongside
     # ``args.lean_cert_out`` interpreted as a directory.
@@ -2177,7 +2402,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         target = out_dir / src_path.name
         target.write_text(json.dumps(upgraded, indent=2, ensure_ascii=False) + "\n")
         print(f"wrote {target}")
-    return 0 if rc == 0 or not any(per_payload_failed) else rc
+    execution["certificate_output_state"] = "written"
+    summary_payload["execution"] = execution
+    if args.summary_json is not None:
+        _write_summary_json(args.summary_json, summary_payload)
+    return _final_strict_exit_status(rc=rc)
 
 
 if __name__ == "__main__":  # pragma: no cover

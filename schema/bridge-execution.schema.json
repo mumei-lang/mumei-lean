@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mumei-lang.org/schema/bridge-execution.schema.json",
+  "title": "Mumei Lean bridge execution state",
+  "description": "Versioned orthogonal bridge execution telemetry. Certificate-shaped output state never implies proof promotion, and promotion state is only a derived aggregate over authoritative per-atom evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "input_state",
+    "operational_state",
+    "build_state",
+    "certificate_output_state",
+    "promotion_state"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "input_state": {
+      "enum": ["invalid_input", "no_candidates", "candidates_found"]
+    },
+    "operational_state": {
+      "enum": ["input_rejected", "in_progress", "degraded", "completed"]
+    },
+    "build_state": {
+      "enum": [
+        "not_applicable",
+        "not_requested",
+        "pending",
+        "success",
+        "failed",
+        "toolchain_missing"
+      ]
+    },
+    "certificate_output_state": {
+      "enum": [
+        "not_applicable",
+        "not_requested",
+        "pending",
+        "written",
+        "skipped_build_failure"
+      ],
+      "description": "Whether a certificate-shaped file was written. This never implies proof success."
+    },
+    "promotion_state": {
+      "enum": [
+        "not_applicable",
+        "not_run",
+        "no_candidates",
+        "none",
+        "partial",
+        "complete"
+      ],
+      "description": "Derived aggregate over per-atom certificate/status evidence; per-atom evidence remains authoritative."
+    }
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "schema": "mumei-lean.bridge-inventory/v1",
+  "inventory_id": "integer_bounds",
+  "inventory_version": "v1",
+  "domain": "bounded_integer_arithmetic",
+  "lane": "inventory_only",
+  "boundary": "versioned bridge-inventory metadata for the bounded-integer arithmetic domain; kernel-checked helper lemmas do not establish production translator correctness, semantic preservation, soundness of unrelated fragments, or proof adequacy.",
+  "entries": [
+    {
+      "name": "sc_subtraction_nonnegative",
+      "module": "MumeiLean.Algebra",
+      "theorem": "MumeiLean.Algebra.sc_subtraction_nonnegative",
+      "fragment": "bounded_integer_arithmetic",
+      "obligation_class": "arithmetic_obligation",
+      "property": "a subtraction bounded by an available integer balance is non-negative",
+      "acceptance_role": "bridge_helper_candidate",
+      "evidence": {
+        "kernel": {
+          "state": "kernel_checked_by_library_build",
+          "basis": "theorem is committed in MumeiLean.Algebra and checked by the Lake library build"
+        },
+        "semantic_equivalence": {
+          "state": "not_established",
+          "basis": "no pair-level proof that the translator maps a source obligation to this helper is attached in v1"
+        },
+        "axiom_audit": {
+          "state": "not_run",
+          "basis": "v1 records no theorem-specific kernel axiom audit for inventory entries"
+        }
+      },
+      "boundary": "helper inventory metadata only; not production translator correctness, semantic preservation, or proof adequacy evidence"
+    },
+    {
+      "name": "arith_add_upper_bound",
+      "module": "MumeiLean.Algebra",
+      "theorem": "MumeiLean.Algebra.arith_add_upper_bound",
+      "fragment": "bounded_integer_arithmetic",
+      "obligation_class": "arithmetic_obligation",
+      "property": "an additive step stays under an integer upper bound when its pre-step slack is bounded",
+      "acceptance_role": "bridge_helper_candidate",
+      "evidence": {
+        "kernel": {
+          "state": "kernel_checked_by_library_build",
+          "basis": "theorem is committed in MumeiLean.Algebra and checked by the Lake library build"
+        },
+        "semantic_equivalence": {
+          "state": "not_established",
+          "basis": "no pair-level proof that the translator maps a source obligation to this helper is attached in v1"
+        },
+        "axiom_audit": {
+          "state": "not_run",
+          "basis": "v1 records no theorem-specific kernel axiom audit for inventory entries"
+        }
+      },
+      "boundary": "helper inventory metadata only; not production translator correctness, semantic preservation, or proof adequacy evidence"
+    },
+    {
+      "name": "arith_add_monotone",
+      "module": "MumeiLean.Algebra",
+      "theorem": "MumeiLean.Algebra.arith_add_monotone",
+      "fragment": "bounded_integer_arithmetic",
+      "obligation_class": "arithmetic_obligation",
+      "property": "adding the same integer to both sides preserves the integer ordering",
+      "acceptance_role": "bridge_helper_candidate",
+      "evidence": {
+        "kernel": {
+          "state": "kernel_checked_by_library_build",
+          "basis": "theorem is committed in MumeiLean.Algebra and checked by the Lake library build"
+        },
+        "semantic_equivalence": {
+          "state": "not_established",
+          "basis": "no pair-level proof that the translator maps a source obligation to this helper is attached in v1"
+        },
+        "axiom_audit": {
+          "state": "not_run",
+          "basis": "v1 records no theorem-specific kernel axiom audit for inventory entries"
+        }
+      },
+      "boundary": "helper inventory metadata only; not production translator correctness, semantic preservation, or proof adequacy evidence"
+    },
+    {
+      "name": "arith_mul_nonneg_of_nonneg",
+      "module": "MumeiLean.Algebra",
+      "theorem": "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+      "fragment": "bounded_integer_arithmetic",
+      "obligation_class": "arithmetic_obligation",
+      "property": "the product of non-negative integers is non-negative",
+      "acceptance_role": "bridge_helper_candidate",
+      "evidence": {
+        "kernel": {
+          "state": "kernel_checked_by_library_build",
+          "basis": "theorem is committed in MumeiLean.Algebra and checked by the Lake library build"
+        },
+        "semantic_equivalence": {
+          "state": "not_established",
+          "basis": "no pair-level proof that the translator maps a source obligation to this helper is attached in v1"
+        },
+        "axiom_audit": {
+          "state": "not_run",
+          "basis": "v1 records no theorem-specific kernel axiom audit for inventory entries"
+        }
+      },
+      "boundary": "helper inventory metadata only; not production translator correctness, semantic preservation, or proof adequacy evidence"
+    },
+    {
+      "name": "arith_square_nonneg",
+      "module": "MumeiLean.Algebra",
+      "theorem": "MumeiLean.Algebra.arith_square_nonneg",
+      "fragment": "bounded_integer_arithmetic",
+      "obligation_class": "arithmetic_obligation",
+      "property": "the square of an integer is non-negative",
+      "acceptance_role": "bridge_helper_candidate",
+      "evidence": {
+        "kernel": {
+          "state": "kernel_checked_by_library_build",
+          "basis": "theorem is committed in MumeiLean.Algebra and checked by the Lake library build"
+        },
+        "semantic_equivalence": {
+          "state": "not_established",
+          "basis": "no pair-level proof that the translator maps a source obligation to this helper is attached in v1"
+        },
+        "axiom_audit": {
+          "state": "not_run",
+          "basis": "v1 records no theorem-specific kernel axiom audit for inventory entries"
+        }
+      },
+      "boundary": "helper inventory metadata only; not production translator correctness, semantic preservation, or proof adequacy evidence"
+    },
+    {
+      "name": "arith_bounded_of_interval",
+      "module": "MumeiLean.Algebra",
+      "theorem": "MumeiLean.Algebra.arith_bounded_of_interval",
+      "fragment": "bounded_integer_arithmetic",
+      "obligation_class": "arithmetic_obligation",
+      "property": "separate lower and upper integer bounds combine into one interval membership proposition",
+      "acceptance_role": "bridge_helper_candidate",
+      "evidence": {
+        "kernel": {
+          "state": "kernel_checked_by_library_build",
+          "basis": "theorem is committed in MumeiLean.Algebra and checked by the Lake library build"
+        },
+        "semantic_equivalence": {
+          "state": "not_established",
+          "basis": "no pair-level proof that the translator maps a source obligation to this helper is attached in v1"
+        },
+        "axiom_audit": {
+          "state": "not_run",
+          "basis": "v1 records no theorem-specific kernel axiom audit for inventory entries"
+        }
+      },
+      "boundary": "helper inventory metadata only; not production translator correctness, semantic preservation, or proof adequacy evidence"
+    },
+    {
+      "name": "arithmetic_obligation_bounded_combination",
+      "module": "MumeiLean.AdvancedPatterns",
+      "theorem": "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+      "fragment": "bounded_integer_arithmetic",
+      "obligation_class": "arithmetic_obligation",
+      "property": "a bounded integer combination instantiated at concrete operands remains inside its declared bounds",
+      "acceptance_role": "bridge_helper_candidate",
+      "evidence": {
+        "kernel": {
+          "state": "kernel_checked_by_library_build",
+          "basis": "theorem is committed in MumeiLean.AdvancedPatterns and checked by the Lake library build"
+        },
+        "semantic_equivalence": {
+          "state": "not_established",
+          "basis": "no pair-level proof that the translator maps a source obligation to this helper is attached in v1"
+        },
+        "axiom_audit": {
+          "state": "not_run",
+          "basis": "v1 records no theorem-specific kernel axiom audit for inventory entries"
+        }
+      },
+      "boundary": "helper inventory metadata only; not production translator correctness, semantic preservation, or proof adequacy evidence"
+    },
+    {
+      "name": "arithmetic_obligation_monotone_step",
+      "module": "MumeiLean.AdvancedPatterns",
+      "theorem": "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
+      "fragment": "bounded_integer_arithmetic",
+      "obligation_class": "arithmetic_obligation",
+      "property": "a monotone integer step preserves a source integer ordering",
+      "acceptance_role": "bridge_helper_candidate",
+      "evidence": {
+        "kernel": {
+          "state": "kernel_checked_by_library_build",
+          "basis": "theorem is committed in MumeiLean.AdvancedPatterns and checked by the Lake library build"
+        },
+        "semantic_equivalence": {
+          "state": "not_established",
+          "basis": "no pair-level proof that the translator maps a source obligation to this helper is attached in v1"
+        },
+        "axiom_audit": {
+          "state": "not_run",
+          "basis": "v1 records no theorem-specific kernel axiom audit for inventory entries"
+        }
+      },
+      "boundary": "helper inventory metadata only; not production translator correctness, semantic preservation, or proof adequacy evidence"
+    }
+  ]
+}

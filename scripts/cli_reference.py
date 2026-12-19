@@ -18,6 +18,7 @@ CLI_SCRIPTS = (
     ("scripts/build_structural_lemma_natural_case_scan.py", "build_structural_lemma_natural_case_scan"),
     ("scripts/check_authorization_model.py", "check_authorization_model"),
     ("scripts/check_structural_lemmas.py", "check_structural_lemmas"),
+    ("scripts/check_translator_acceptance.py", "check_translator_acceptance"),
     ("scripts/export_cert.py", "export_cert"),
     ("scripts/ingest_cert.py", "ingest_cert"),
     ("scripts/lean_to_executable.py", "lean_to_executable"),

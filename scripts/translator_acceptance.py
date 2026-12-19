@@ -1,0 +1,643 @@
+"""Replayable translator evidence and acceptance-surface evaluation.
+
+This module fixes the Horizon-1 machine-readable boundary between four
+independent facts that are easy to confuse:
+
+* the Lean kernel accepted a generated theorem;
+* the generated theorem is semantically the same obligation as the Mumei input;
+* the translator and bridge-lemma inventory are current;
+* an agent supplied proof text as a candidate.
+
+None of these facts implies another one. In particular, this module never
+infers production translator correctness from a successful ``lake build``.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Any, Iterable, Mapping, Optional
+
+try:
+    from .expr_translator import BRIDGE_LEMMA_HASH, TRANSLATOR_VERSION
+    from .external_proof import AI_GENERATED_PROOF
+    from .ingest_cert import IngestedAtom, _lean_theorem_name, module_to_path, render_theorem
+except ImportError:  # pragma: no cover - direct ``python scripts/...`` use
+    from expr_translator import BRIDGE_LEMMA_HASH, TRANSLATOR_VERSION  # type: ignore
+    from external_proof import AI_GENERATED_PROOF  # type: ignore
+    from ingest_cert import (  # type: ignore
+        IngestedAtom,
+        _lean_theorem_name,
+        module_to_path,
+        render_theorem,
+    )
+
+REPLAY_EVIDENCE_SCHEMA = "mumei-lean.translator-replay-evidence/v1"
+ACCEPTANCE_REPORT_SCHEMA = "mumei-lean.translator-acceptance-report/v1"
+BRIDGE_INVENTORY_SCHEMA = "mumei-lean.bridge-inventory/v1"
+DIGEST_ALGORITHM = "sha256-canonical-json-v1"
+
+REPLAY_BOUNDARY = (
+    "translator input/output replay evidence only; kernel acceptance, semantic "
+    "equivalence, translator freshness, axiom audit status, and proof origin are "
+    "independent dimensions. This artifact never claims production translator "
+    "correctness or semantic preservation unless explicit semantic evidence is present."
+)
+
+ACCEPTANCE_BOUNDARY = (
+    "acceptance-surface classification only; certificate promotion is reported "
+    "separately from production translator correctness. Agent-generated proof text "
+    "is always candidate input until deterministic kernel, translator, replay, and "
+    "axiom-audit gates pass; no semantic-equivalence claim is inferred from those gates."
+)
+
+INVENTORY_BOUNDARY = (
+    "versioned bridge-inventory metadata for the bounded-integer arithmetic domain; "
+    "kernel-checked helper lemmas do not establish production translator correctness, "
+    "semantic preservation, soundness of unrelated fragments, or proof adequacy."
+)
+
+KERNEL_STATUSES = {"passed", "failed", "not_run", "error"}
+AXIOM_AUDIT_STATUSES = {"passed", "rejected", "error", "not_run"}
+SEMANTIC_EQUIVALENCE_STATUSES = {
+    "established",
+    "not_established",
+    "outside_scope",
+    "stale",
+}
+PROOF_ORIGIN_KINDS = {
+    "deterministic_bridge",
+    "tactic_search",
+    "agent_generated_candidate",
+    "external_candidate",
+    "manual",
+    "unknown",
+}
+
+_EVIDENCE_TOP_KEYS = {"schema", "boundary", "translator", "pairs", "omitted"}
+_TRANSLATOR_KEYS = {"translator_version", "bridge_lemma_hash", "bridge_inventories"}
+_PAIR_KEYS = {
+    "pair_id",
+    "atom",
+    "module_key",
+    "input",
+    "input_digest",
+    "output",
+    "output_digest",
+    "proof_origin",
+    "acceptance_inputs",
+    "semantic_equivalence",
+}
+_INPUT_KEYS = {
+    "atom",
+    "module_key",
+    "encoding",
+    "z3_check_result",
+    "z3_result_class",
+    "status",
+    "escalation_reason",
+    "requires",
+    "ensures",
+    "body_expr",
+    "logic_fragment_tags",
+    "proof_hash",
+}
+_OUTPUT_KEYS = {
+    "lean_module",
+    "theorem_name",
+    "theorem_source",
+    "theorem_goal",
+    "lowering_rules",
+    "translator_ir",
+    "binder_mapping",
+}
+_DIGEST_KEYS = {"algorithm", "value"}
+_PROOF_ORIGIN_KEYS = {"kind", "source", "script_sha256", "attempts"}
+_ACCEPTANCE_INPUT_KEYS = {
+    "kernel",
+    "axiom_audit",
+    "manual_lemma_required",
+    "partial_translation",
+}
+_STATUS_KEYS = {"status"}
+_SEMANTIC_KEYS = {"status", "evidence"}
+
+
+def canonical_json_bytes(value: Any) -> bytes:
+    """Canonical JSON bytes used for replay input/output digests."""
+    return json.dumps(
+        value,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    ).encode("utf-8")
+
+
+def canonical_sha256(value: Any) -> str:
+    return hashlib.sha256(canonical_json_bytes(value)).hexdigest()
+
+
+def sha256_file_bytes(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def digest_object(value: Any) -> dict[str, str]:
+    return {"algorithm": DIGEST_ALGORITHM, "value": canonical_sha256(value)}
+
+
+def _list_of_strings(value: Any) -> bool:
+    return isinstance(value, list) and all(isinstance(item, str) for item in value)
+
+
+def _string_dict(value: Any) -> bool:
+    return isinstance(value, dict) and all(
+        isinstance(key, str) and isinstance(item, str) for key, item in value.items()
+    )
+
+
+def _expect_exact_keys(
+    value: Mapping[str, Any],
+    expected: set[str],
+    path: str,
+    problems: list[str],
+) -> None:
+    actual = set(value)
+    missing = sorted(expected - actual)
+    extra = sorted(actual - expected)
+    if missing:
+        problems.append(f"{path}: missing keys {missing}")
+    if extra:
+        problems.append(f"{path}: unexpected keys {extra}")
+
+
+def _validate_digest(value: Any, path: str, problems: list[str]) -> None:
+    if not isinstance(value, dict):
+        problems.append(f"{path}: expected object")
+        return
+    _expect_exact_keys(value, _DIGEST_KEYS, path, problems)
+    if value.get("algorithm") != DIGEST_ALGORITHM:
+        problems.append(f"{path}.algorithm: expected {DIGEST_ALGORITHM}")
+    digest = value.get("value")
+    if not isinstance(digest, str) or len(digest) != 64 or any(
+        ch not in "0123456789abcdef" for ch in digest
+    ):
+        problems.append(f"{path}.value: expected lowercase sha256 hex")
+
+
+def _validate_status(value: Any, allowed: set[str], path: str, problems: list[str]) -> None:
+    if not isinstance(value, dict):
+        problems.append(f"{path}: expected object")
+        return
+    _expect_exact_keys(value, _STATUS_KEYS, path, problems)
+    if value.get("status") not in allowed:
+        problems.append(f"{path}.status: expected one of {sorted(allowed)}")
+
+
+def validate_replay_evidence(payload: Any) -> list[str]:
+    """Dependency-free structural validation for replay evidence.
+
+    The JSON Schema in ``schema/translator-replay-evidence.schema.json`` is the
+    machine-readable contract. This checker intentionally mirrors its required
+    v1 shape so the acceptance CLI remains fail-closed even in environments
+    without the optional ``jsonschema`` package.
+    """
+    problems: list[str] = []
+    if not isinstance(payload, dict):
+        return ["$: expected object"]
+    _expect_exact_keys(payload, _EVIDENCE_TOP_KEYS, "$", problems)
+    if payload.get("schema") != REPLAY_EVIDENCE_SCHEMA:
+        problems.append(f"$.schema: expected {REPLAY_EVIDENCE_SCHEMA}")
+    if not isinstance(payload.get("boundary"), str) or "never claims production translator correctness" not in payload.get("boundary", ""):
+        problems.append("$.boundary: required production-correctness boundary is missing")
+
+    translator = payload.get("translator")
+    if not isinstance(translator, dict):
+        problems.append("$.translator: expected object")
+        translator = {}
+    else:
+        _expect_exact_keys(translator, _TRANSLATOR_KEYS, "$.translator", problems)
+        if not isinstance(translator.get("translator_version"), str):
+            problems.append("$.translator.translator_version: expected string")
+        if not isinstance(translator.get("bridge_lemma_hash"), str):
+            problems.append("$.translator.bridge_lemma_hash: expected string")
+        inventories = translator.get("bridge_inventories")
+        if not isinstance(inventories, list):
+            problems.append("$.translator.bridge_inventories: expected list")
+        else:
+            for index, inventory in enumerate(inventories):
+                path = f"$.translator.bridge_inventories[{index}]"
+                if not isinstance(inventory, dict):
+                    problems.append(f"{path}: expected object")
+                    continue
+                for key in ("path", "inventory_id", "inventory_version", "sha256"):
+                    if not isinstance(inventory.get(key), str) or not inventory.get(key):
+                        problems.append(f"{path}.{key}: expected non-empty string")
+
+    pairs = payload.get("pairs")
+    if not isinstance(pairs, list):
+        problems.append("$.pairs: expected list")
+        pairs = []
+    omitted = payload.get("omitted")
+    if not isinstance(omitted, list):
+        problems.append("$.omitted: expected list")
+
+    seen_pair_ids: set[str] = set()
+    for index, pair in enumerate(pairs):
+        path = f"$.pairs[{index}]"
+        if not isinstance(pair, dict):
+            problems.append(f"{path}: expected object")
+            continue
+        _expect_exact_keys(pair, _PAIR_KEYS, path, problems)
+        for key in ("pair_id", "atom", "module_key"):
+            if not isinstance(pair.get(key), str) or not pair.get(key):
+                problems.append(f"{path}.{key}: expected non-empty string")
+        pair_id = pair.get("pair_id")
+        if isinstance(pair_id, str):
+            if pair_id in seen_pair_ids:
+                problems.append(f"{path}.pair_id: duplicate pair id")
+            seen_pair_ids.add(pair_id)
+
+        input_value = pair.get("input")
+        if not isinstance(input_value, dict):
+            problems.append(f"{path}.input: expected object")
+        else:
+            _expect_exact_keys(input_value, _INPUT_KEYS, f"{path}.input", problems)
+            for key in ("atom", "module_key", "encoding", "z3_check_result", "z3_result_class", "status", "escalation_reason", "requires", "ensures", "body_expr", "proof_hash"):
+                if not isinstance(input_value.get(key), str):
+                    problems.append(f"{path}.input.{key}: expected string")
+            if not _list_of_strings(input_value.get("logic_fragment_tags")):
+                problems.append(f"{path}.input.logic_fragment_tags: expected list of strings")
+
+        output_value = pair.get("output")
+        if not isinstance(output_value, dict):
+            problems.append(f"{path}.output: expected object")
+        else:
+            _expect_exact_keys(output_value, _OUTPUT_KEYS, f"{path}.output", problems)
+            for key in ("lean_module", "theorem_name", "theorem_source", "theorem_goal"):
+                if not isinstance(output_value.get(key), str):
+                    problems.append(f"{path}.output.{key}: expected string")
+            if not _list_of_strings(output_value.get("lowering_rules")):
+                problems.append(f"{path}.output.lowering_rules: expected list of strings")
+            if not isinstance(output_value.get("translator_ir"), dict):
+                problems.append(f"{path}.output.translator_ir: expected object")
+            if not _string_dict(output_value.get("binder_mapping")):
+                problems.append(f"{path}.output.binder_mapping: expected string-to-string object")
+
+        _validate_digest(pair.get("input_digest"), f"{path}.input_digest", problems)
+        _validate_digest(pair.get("output_digest"), f"{path}.output_digest", problems)
+
+        origin = pair.get("proof_origin")
+        if not isinstance(origin, dict):
+            problems.append(f"{path}.proof_origin: expected object")
+        else:
+            if not set(origin).issubset(_PROOF_ORIGIN_KEYS):
+                problems.append(f"{path}.proof_origin: unexpected keys {sorted(set(origin) - _PROOF_ORIGIN_KEYS)}")
+            if origin.get("kind") not in PROOF_ORIGIN_KINDS:
+                problems.append(f"{path}.proof_origin.kind: expected one of {sorted(PROOF_ORIGIN_KINDS)}")
+            for key in ("source", "script_sha256"):
+                if key in origin and not isinstance(origin.get(key), str):
+                    problems.append(f"{path}.proof_origin.{key}: expected string when present")
+            if "attempts" in origin and (not isinstance(origin.get("attempts"), int) or origin.get("attempts", 0) < 0):
+                problems.append(f"{path}.proof_origin.attempts: expected non-negative integer")
+
+        acceptance = pair.get("acceptance_inputs")
+        if not isinstance(acceptance, dict):
+            problems.append(f"{path}.acceptance_inputs: expected object")
+        else:
+            _expect_exact_keys(acceptance, _ACCEPTANCE_INPUT_KEYS, f"{path}.acceptance_inputs", problems)
+            _validate_status(acceptance.get("kernel"), KERNEL_STATUSES, f"{path}.acceptance_inputs.kernel", problems)
+            _validate_status(acceptance.get("axiom_audit"), AXIOM_AUDIT_STATUSES, f"{path}.acceptance_inputs.axiom_audit", problems)
+            for key in ("manual_lemma_required", "partial_translation"):
+                if not isinstance(acceptance.get(key), bool):
+                    problems.append(f"{path}.acceptance_inputs.{key}: expected boolean")
+
+        semantic = pair.get("semantic_equivalence")
+        if not isinstance(semantic, dict):
+            problems.append(f"{path}.semantic_equivalence: expected object")
+        else:
+            if not set(semantic).issubset(_SEMANTIC_KEYS):
+                problems.append(f"{path}.semantic_equivalence: unexpected keys {sorted(set(semantic) - _SEMANTIC_KEYS)}")
+            if semantic.get("status") not in SEMANTIC_EQUIVALENCE_STATUSES:
+                problems.append(f"{path}.semantic_equivalence.status: expected one of {sorted(SEMANTIC_EQUIVALENCE_STATUSES)}")
+            if semantic.get("status") == "established" and not isinstance(semantic.get("evidence"), dict):
+                problems.append(f"{path}.semantic_equivalence.evidence: required when status is established")
+    return problems
+
+
+def canonical_input(atom: IngestedAtom) -> dict[str, Any]:
+    """Canonical source-obligation input for one translator pair."""
+    return {
+        "atom": atom.name,
+        "module_key": atom.module_key,
+        "encoding": str(getattr(atom, "encoding", "int") or "int"),
+        "z3_check_result": atom.z3_check_result,
+        "z3_result_class": atom.z3_result_class,
+        "status": atom.status,
+        "escalation_reason": atom.escalation_reason,
+        "requires": atom.raw_requires,
+        "ensures": atom.raw_ensures,
+        "body_expr": atom.body_expr,
+        "logic_fragment_tags": list(atom.logic_fragment_tags),
+        "proof_hash": atom.proof_hash,
+    }
+
+
+def canonical_output(atom: IngestedAtom, theorem_source: str, module_prefix: str) -> dict[str, Any]:
+    """Canonical generated-theorem output for one translator pair."""
+    rel = module_to_path(atom.module_key, module_prefix)
+    lean_module = ".".join(rel.with_suffix("").parts)
+    ir = atom.translator_ir if isinstance(atom.translator_ir, dict) else {}
+    return {
+        "lean_module": lean_module,
+        "theorem_name": _lean_theorem_name(atom.name),
+        "theorem_source": theorem_source,
+        "theorem_goal": str(ir.get("theorem_goal", "")),
+        "lowering_rules": [str(rule) for rule in ir.get("lowering_rules", [])],
+        "translator_ir": ir,
+        "binder_mapping": {str(k): str(v) for k, v in atom.binder_mapping.items()},
+    }
+
+
+def proof_origin_for_atom(atom: IngestedAtom) -> dict[str, Any]:
+    if atom.external_proof is not None:
+        kind = (
+            "agent_generated_candidate"
+            if atom.external_proof.source == AI_GENERATED_PROOF
+            else "external_candidate"
+        )
+        payload: dict[str, Any] = {
+            "kind": kind,
+            "source": atom.external_proof.source,
+            "script_sha256": atom.external_proof.script_sha256,
+        }
+        if atom.external_proof.attempts is not None:
+            payload["attempts"] = atom.external_proof.attempts
+        return payload
+    if atom.auto_tactic is not None:
+        return {"kind": "tactic_search", "source": "scripts/tactic_search.py"}
+    return {"kind": "deterministic_bridge"}
+
+
+def default_acceptance_inputs(atom: IngestedAtom) -> dict[str, Any]:
+    return {
+        "kernel": {"status": "not_run"},
+        "axiom_audit": {"status": "not_run"},
+        "manual_lemma_required": bool(
+            atom.manual_lemma_reason and atom.proof_body_override is None
+        ),
+        "partial_translation": bool(atom.is_partial_translation),
+    }
+
+
+def inventory_reference(path: Path, repo_root: Optional[Path] = None) -> dict[str, str]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        display_path = path.relative_to(repo_root).as_posix() if repo_root else path.as_posix()
+    except ValueError:
+        display_path = path.as_posix()
+    return {
+        "path": display_path,
+        "inventory_id": str(payload.get("inventory_id", "")),
+        "inventory_version": str(payload.get("inventory_version", "")),
+        "sha256": sha256_file_bytes(path),
+    }
+
+
+def build_replay_evidence(
+    atoms: Iterable[IngestedAtom],
+    module_prefix: str,
+    *,
+    acceptance_inputs: Optional[Mapping[tuple[str, str], Mapping[str, Any]]] = None,
+    inventory_files: Optional[Iterable[Path]] = None,
+    repo_root: Optional[Path] = None,
+) -> dict[str, Any]:
+    """Build the minimal replayable input/output evidence artifact."""
+    pairs: list[dict[str, Any]] = []
+    omitted: list[dict[str, str]] = []
+    acceptance_inputs = acceptance_inputs or {}
+    for atom in atoms:
+        try:
+            theorem_source = render_theorem(atom)
+        except ValueError as exc:
+            omitted.append({
+                "atom": atom.name,
+                "module_key": atom.module_key,
+                "reason": str(exc),
+            })
+            continue
+        input_value = canonical_input(atom)
+        output_value = canonical_output(atom, theorem_source, module_prefix)
+        key = (atom.module_key, atom.name)
+        acceptance = dict(default_acceptance_inputs(atom))
+        supplied = acceptance_inputs.get(key)
+        if supplied is not None:
+            acceptance.update(supplied)
+        input_digest = digest_object(input_value)
+        pairs.append({
+            "pair_id": input_digest["value"],
+            "atom": atom.name,
+            "module_key": atom.module_key,
+            "input": input_value,
+            "input_digest": input_digest,
+            "output": output_value,
+            "output_digest": digest_object(output_value),
+            "proof_origin": proof_origin_for_atom(atom),
+            "acceptance_inputs": acceptance,
+            "semantic_equivalence": {"status": "not_established"},
+        })
+    inventories = [
+        inventory_reference(path, repo_root)
+        for path in sorted(inventory_files or [])
+    ]
+    return {
+        "schema": REPLAY_EVIDENCE_SCHEMA,
+        "boundary": REPLAY_BOUNDARY,
+        "translator": {
+            "translator_version": TRANSLATOR_VERSION,
+            "bridge_lemma_hash": BRIDGE_LEMMA_HASH,
+            "bridge_inventories": inventories,
+        },
+        "pairs": pairs,
+        "omitted": omitted,
+    }
+
+
+def write_replay_evidence(
+    path: Path,
+    atoms: Iterable[IngestedAtom],
+    module_prefix: str,
+    *,
+    acceptance_inputs: Optional[Mapping[tuple[str, str], Mapping[str, Any]]] = None,
+    inventory_files: Optional[Iterable[Path]] = None,
+    repo_root: Optional[Path] = None,
+) -> dict[str, Any]:
+    payload = build_replay_evidence(
+        atoms,
+        module_prefix,
+        acceptance_inputs=acceptance_inputs,
+        inventory_files=inventory_files,
+        repo_root=repo_root,
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return payload
+
+
+def _digest_matches(pair: Mapping[str, Any], field: str) -> bool:
+    value = pair.get(field)
+    digest = pair.get(f"{field}_digest")
+    return (
+        isinstance(digest, dict)
+        and digest.get("algorithm") == DIGEST_ALGORITHM
+        and digest.get("value") == canonical_sha256(value)
+    )
+
+
+def evaluate_replay_evidence(
+    payload: Mapping[str, Any],
+    *,
+    expected_translator_version: str = TRANSLATOR_VERSION,
+    expected_bridge_lemma_hash: str = BRIDGE_LEMMA_HASH,
+    evidence_sha256: Optional[str] = None,
+) -> dict[str, Any]:
+    """Classify one replay-evidence artifact on the acceptance surface."""
+    translator = payload.get("translator", {})
+    observed_translator = translator.get("translator_version")
+    observed_hash = translator.get("bridge_lemma_hash")
+    translator_current = (
+        observed_translator == expected_translator_version
+        and observed_hash == expected_bridge_lemma_hash
+    )
+
+    results: list[dict[str, Any]] = []
+    for pair in payload.get("pairs", []):
+        input_value = pair["input"]
+        identity_matches = (
+            input_value["atom"] == pair["atom"]
+            and input_value["module_key"] == pair["module_key"]
+        )
+        replay_verified = (
+            _digest_matches(pair, "input")
+            and _digest_matches(pair, "output")
+            and pair.get("pair_id") == pair.get("input_digest", {}).get("value")
+            and identity_matches
+        )
+        acceptance = pair["acceptance_inputs"]
+        kernel_status = acceptance["kernel"]["status"]
+        audit_status = acceptance["axiom_audit"]["status"]
+        semantic_status = pair["semantic_equivalence"]["status"]
+        origin = pair["proof_origin"]
+        agent_candidate = origin.get("kind") == "agent_generated_candidate"
+
+        source_candidate = (
+            input_value["z3_result_class"] == "unknown"
+            or input_value["z3_check_result"] == "unknown"
+            or input_value["escalation_reason"] == "spurious_candidate"
+        )
+
+        blocking: list[str] = []
+        if not source_candidate:
+            blocking.append("source_not_lean_candidate")
+        if not replay_verified:
+            blocking.append("replay_digest_mismatch")
+        if not translator_current:
+            blocking.append("stale_translator_or_bridge_inventory")
+        if kernel_status != "passed":
+            blocking.append(f"kernel_{kernel_status}")
+        if audit_status != "passed":
+            blocking.append(f"axiom_audit_{audit_status}")
+        if acceptance["manual_lemma_required"]:
+            blocking.append("manual_lemma_required")
+        if acceptance["partial_translation"]:
+            blocking.append("partial_translation")
+
+        assurance_gaps: list[str] = []
+        if semantic_status != "established":
+            assurance_gaps.append(f"semantic_equivalence_{semantic_status}")
+        if agent_candidate:
+            assurance_gaps.append("agent_generated_candidate_accepted_only_after_deterministic_gates")
+
+        if semantic_status == "established":
+            production_claim = "established_for_declared_pair"
+        elif semantic_status == "outside_scope":
+            production_claim = "outside_scope"
+        elif semantic_status == "stale":
+            production_claim = "stale"
+        else:
+            production_claim = "not_established"
+
+        permitted = not blocking
+        results.append({
+            "pair_id": pair["pair_id"],
+            "atom": pair["atom"],
+            "module_key": pair["module_key"],
+            "kernel_acceptance": {
+                "state": kernel_status,
+                "accepted": kernel_status == "passed",
+            },
+            "semantic_equivalence": {
+                "state": semantic_status,
+                "established": semantic_status == "established",
+            },
+            "translator_current": {
+                "state": "current" if translator_current else "stale",
+                "current": translator_current,
+            },
+            "axiom_audit": {
+                "state": audit_status,
+                "passed": audit_status == "passed",
+            },
+            "proof_origin": {
+                "kind": origin.get("kind", "unknown"),
+                "agent_generated_candidate": agent_candidate,
+            },
+            "replay_integrity": {
+                "state": "verified" if replay_verified else "mismatch",
+                "verified": replay_verified,
+            },
+            "certificate_promotion": {
+                "state": "permitted" if permitted else "blocked",
+                "permitted": permitted,
+            },
+            "blocking_reasons": blocking,
+            "assurance_gaps": assurance_gaps,
+            "production_correctness_claim": production_claim,
+        })
+
+    return {
+        "schema": ACCEPTANCE_REPORT_SCHEMA,
+        "boundary": ACCEPTANCE_BOUNDARY,
+        "evidence_sha256": evidence_sha256,
+        "translator_expectation": {
+            "expected": {
+                "translator_version": expected_translator_version,
+                "bridge_lemma_hash": expected_bridge_lemma_hash,
+            },
+            "observed": {
+                "translator_version": observed_translator,
+                "bridge_lemma_hash": observed_hash,
+            },
+            "current": translator_current,
+        },
+        "summary": {
+            "total_pairs": len(results),
+            "certificate_promotion_permitted": sum(
+                1 for result in results if result["certificate_promotion"]["permitted"]
+            ),
+            "certificate_promotion_blocked": sum(
+                1 for result in results if not result["certificate_promotion"]["permitted"]
+            ),
+            "semantic_equivalence_established": sum(
+                1 for result in results if result["semantic_equivalence"]["established"]
+            ),
+            "agent_generated_candidates": sum(
+                1 for result in results if result["proof_origin"]["agent_generated_candidate"]
+            ),
+        },
+        "results": results,
+    }
+
+
+def acceptance_report_json(payload: Mapping[str, Any]) -> str:
+    return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"

@@ -24,6 +24,8 @@ a successful proof.
 
 The promoted path is: select Z3 `unknown` atoms, translate them with typed metadata, build generated Lean, export a certificate with `translator_version` and `bridge_lemma_hash`, and let mumei accept only matching `lean_verified` results. Twenty live generated theorem paths are covered: `abs_saturating`, `bounded_mul_with_overflow_check`, `constant_time_eq_flag`, `ff_zero_eq_zero`, `verified_insertion_sort_ascending`, `poly_bound_monotone`, `exists_pivot_partition`, `sum_nonneg_inductive`, `rtgs_transfer_conservation`, `ff_mul_commutative`, `ff_mul_associative`, `ff_mul_add_distributive`, `predicate_guard_collapse`, `ff_pow_square_expands`, `cei_compliant_withdraw` / `guarded_state_update`, `move_once` / `read_before_move`, `clamp_to_range`, `take_point`, `join_all_last_result`, and `race_two_replicas`. See [`docs/LEAN_HARNESS_CONTRACT.md`](docs/LEAN_HARNESS_CONTRACT.md) for per-path details.
 
+Bridge summary JSON carries a versioned `execution` object that separates input validity, operational completion, Lake build state, certificate-shaped file output, and proof promotion. A written unresolved certificate is diagnostic only. `--ci-mode` is deprecated legacy observability mode; strict consumers omit it and follow [`docs/BRIDGE_CI_MODE_MIGRATION.md`](docs/BRIDGE_CI_MODE_MIGRATION.md).
+
 ## Bridge acceptance invariant
 
 An atom is `lean_verified` only when it came from Z3 `unknown`, generated Lean builds without unresolved manual lemmas, current translator metadata matches, and the kernel axiom audit passes (allowing only `propext`, `Classical.choice`, and `Quot.sound`). Audit failures block promotion; see [`docs/LEAN_HARNESS_CONTRACT.md`](docs/LEAN_HARNESS_CONTRACT.md) for fail-closed behavior and result locations. Audits run one Lean module at a time. After an aggregate build fails, each module is rebuilt before its audit; a module that does not build in this run is marked as an error and is never audited from a previous run's artifacts. Module build and audit logs are written under `<out-dir>/axiom_audit_logs/`, with dots replaced by underscores in module names.
@@ -104,6 +106,7 @@ AI-generated Lean proofs (mumei-agent Task 2-D, `--enable-lean-ai-proof`) alread
 | [`docs/BRIDGE_PIPELINE.md`](docs/BRIDGE_PIPELINE.md) | Body-semantics bridge pipeline |
 | [`docs/INTEGRATION.md`](docs/INTEGRATION.md) | mumei-side certificate integration |
 | [`docs/BRIDGE_HARNESS_SPEC.md`](docs/BRIDGE_HARNESS_SPEC.md) | Escalation and harness contract |
+| [`docs/BRIDGE_CI_MODE_MIGRATION.md`](docs/BRIDGE_CI_MODE_MIGRATION.md) | `--ci-mode` deprecation and strict execution migration policy |
 | [`docs/MATHLIB4_INTEGRATION.md`](docs/MATHLIB4_INTEGRATION.md) | Mathlib integration |
 | [`docs/LEAN_EXECUTABLE.md`](docs/LEAN_EXECUTABLE.md) | Lean executable usage |
 

@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 
+import jsonschema
 import pytest
 
 import bridge
@@ -15,6 +16,19 @@ import ingest_cert
 from bridge import _scan_unknown_certs, main
 from ingest_cert import collect_unknown_atoms
 from translator_acceptance import evaluate_replay_evidence, validate_replay_evidence
+
+EXECUTION_SCHEMA = json.loads(
+    (
+        Path(__file__).resolve().parents[1]
+        / "schema"
+        / "bridge-execution.schema.json"
+    ).read_text()
+)
+EXECUTION_VALIDATOR = jsonschema.Draft202012Validator(EXECUTION_SCHEMA)
+
+
+def assert_execution_schema(execution: dict) -> None:
+    EXECUTION_VALIDATOR.validate(execution)
 
 
 def _atom(name: str, z3: str = "unknown") -> dict:
@@ -1072,6 +1086,18 @@ def test_main_scan_unknown_writes_empty_summary_when_dir_empty(tmp_path: Path):
     assert payload["modules"] == []
     assert payload["ci_mode_fallback"] is False
     assert payload["harness_contract"]["policy"] == "mumei-lean-bridge-harness/v1"
+    assert payload["harness_contract"]["producer_capabilities"] == {
+        "execution_object_schema_versions": [1]
+    }
+    assert_execution_schema(payload["execution"])
+    assert payload["execution"] == {
+        "schema_version": 1,
+        "input_state": "no_candidates",
+        "operational_state": "completed",
+        "build_state": "not_applicable",
+        "certificate_output_state": "not_requested",
+        "promotion_state": "no_candidates",
+    }
 
 
 def _patch_lake(monkeypatch, rc: int, log: str) -> None:
@@ -1413,7 +1439,7 @@ def test_known_witness_adds_partial_atom_to_proved_payload(
         ]
     )
 
-    assert rc == 0
+    assert rc == 1
     upgraded = json.loads(out_cert.read_text())
     list_length = next(a for a in upgraded["atoms"] if a["name"] == "list_length")
     assert list_length["z3_check_result"] == "lean_verified"
@@ -1629,6 +1655,7 @@ def test_main_lake_missing_no_export_returns_zero(
         json.dumps(_cert("std/math.mm", [_atom("inc", z3="unknown")]))
     )
     out_dir = tmp_path / "generated"
+    summary = tmp_path / "summary.json"
     _patch_lake(monkeypatch, rc=127, log="")
 
     rc = main(
@@ -1636,16 +1663,23 @@ def test_main_lake_missing_no_export_returns_zero(
             "--cert", str(cert_path),
             "--out-dir", str(out_dir),
             "--module-prefix", "Generated",
+            "--summary-json", str(summary),
             "--no-export",
         ]
     )
 
-    assert rc == 0
+    assert rc == 127
     assert (out_dir / "Generated" / "Std" / "Math.lean").exists()
+    execution = json.loads(summary.read_text())["execution"]
+    assert execution["build_state"] == "toolchain_missing"
+    assert execution["certificate_output_state"] == "not_requested"
+    assert execution["promotion_state"] == "not_run"
+    failure_report = json.loads((out_dir / "lake_build_failures.json").read_text())
+    assert failure_report["failure_classes"] == ["lake_toolchain_missing"]
 
 
 def test_main_ci_mode_falls_back_on_lake_failure(
-    tmp_path: Path, monkeypatch
+    tmp_path: Path, monkeypatch, capsys
 ):
     cert_path = tmp_path / "cert.json"
     cert_path.write_text(
@@ -1672,6 +1706,244 @@ def test_main_ci_mode_falls_back_on_lake_failure(
     payload = json.loads(summary.read_text())
     assert payload["ci_mode_fallback"] is True
     assert payload["total_unknown"] == 1
+    assert payload["execution"]["operational_state"] == "degraded"
+    assert payload["execution"]["build_state"] == "failed"
+    assert payload["execution"]["certificate_output_state"] == "skipped_build_failure"
+    assert payload["execution"]["promotion_state"] == "not_run"
+    assert "--ci-mode is deprecated" in capsys.readouterr().err
+
+
+def test_execution_object_successful_strict_run(tmp_path: Path, monkeypatch):
+    cert_path = tmp_path / "cert.json"
+    cert_path.write_text(
+        json.dumps(_cert("std/math.mm", [_atom("inc", z3="unknown")]))
+    )
+    summary = tmp_path / "summary.json"
+    out_cert = tmp_path / "out.lean-cert.json"
+    _patch_lake(monkeypatch, rc=0, log="")
+
+    rc = main(
+        [
+            "--cert", str(cert_path),
+            "--out-dir", str(tmp_path / "generated"),
+            "--module-prefix", "Generated",
+            "--lean-cert-out", str(out_cert),
+            "--summary-json", str(summary),
+        ]
+    )
+
+    assert rc == 0
+    assert out_cert.exists()
+    execution = json.loads(summary.read_text())["execution"]
+    assert_execution_schema(execution)
+    assert execution == {
+        "schema_version": 1,
+        "input_state": "candidates_found",
+        "operational_state": "completed",
+        "build_state": "success",
+        "certificate_output_state": "written",
+        "promotion_state": "complete",
+    }
+
+
+def test_invalid_input_writes_early_exit_execution_object(tmp_path: Path):
+    cert_path = tmp_path / "broken.json"
+    cert_path.write_text("{not json")
+    summary = tmp_path / "summary.json"
+
+    rc = main(
+        [
+            "--cert", str(cert_path),
+            "--out-dir", str(tmp_path / "generated"),
+            "--summary-json", str(summary),
+            "--no-build",
+            "--no-export",
+        ]
+    )
+
+    assert rc == 2
+    payload = json.loads(summary.read_text())
+    assert payload["input_error"]["kind"] == "invalid_input"
+    assert_execution_schema(payload["execution"])
+    assert payload["execution"] == {
+        "schema_version": 1,
+        "input_state": "invalid_input",
+        "operational_state": "input_rejected",
+        "build_state": "not_applicable",
+        "certificate_output_state": "not_applicable",
+        "promotion_state": "not_applicable",
+    }
+
+
+def test_missing_scan_root_is_invalid_input(tmp_path: Path):
+    summary = tmp_path / "summary.json"
+    missing = tmp_path / "missing-mumei"
+
+    rc = main(
+        [
+            "--scan-unknown", str(missing),
+            "--out-dir", str(tmp_path / "generated"),
+            "--summary-json", str(summary),
+            "--no-build",
+            "--no-export",
+        ]
+    )
+
+    assert rc == 2
+    payload = json.loads(summary.read_text())
+    assert payload["execution"]["input_state"] == "invalid_input"
+    assert payload["execution"]["operational_state"] == "input_rejected"
+
+
+def test_no_build_no_export_is_explicit_diagnostic_success(tmp_path: Path):
+    cert_path = tmp_path / "cert.json"
+    cert_path.write_text(
+        json.dumps(_cert("std/math.mm", [_atom("inc", z3="unknown")]))
+    )
+    summary = tmp_path / "summary.json"
+
+    rc = main(
+        [
+            "--cert", str(cert_path),
+            "--out-dir", str(tmp_path / "generated"),
+            "--module-prefix", "Generated",
+            "--summary-json", str(summary),
+            "--no-build",
+            "--no-export",
+        ]
+    )
+
+    assert rc == 0
+    execution = json.loads(summary.read_text())["execution"]
+    assert execution["operational_state"] == "completed"
+    assert execution["build_state"] == "not_requested"
+    assert execution["certificate_output_state"] == "not_requested"
+    assert execution["promotion_state"] == "not_run"
+
+
+def test_no_build_certificate_output_is_diagnostic_not_promotion(tmp_path: Path):
+    cert_path = tmp_path / "cert.json"
+    cert_path.write_text(
+        json.dumps(_cert("std/math.mm", [_atom("inc", z3="unknown")]))
+    )
+    summary = tmp_path / "summary.json"
+    out_cert = tmp_path / "out.lean-cert.json"
+
+    rc = main(
+        [
+            "--cert", str(cert_path),
+            "--out-dir", str(tmp_path / "generated"),
+            "--module-prefix", "Generated",
+            "--summary-json", str(summary),
+            "--lean-cert-out", str(out_cert),
+            "--no-build",
+        ]
+    )
+
+    assert rc == 0
+    execution = json.loads(summary.read_text())["execution"]
+    assert execution["certificate_output_state"] == "written"
+    assert execution["promotion_state"] == "not_run"
+    inc = json.loads(out_cert.read_text())["atoms"][0]
+    assert inc["z3_check_result"] == "unknown"
+
+
+def test_partial_only_candidate_lake_failure_is_strict_failure(
+    tmp_path: Path, monkeypatch
+):
+    atom = {
+        **_atom("partial_inc", z3="unknown"),
+        "requires": "foo(x)",
+        "ensures": "result >= 0",
+    }
+    cert_path = tmp_path / "cert.json"
+    cert_path.write_text(json.dumps(_cert("std/math.mm", [atom])))
+    summary = tmp_path / "summary.json"
+    out_cert = tmp_path / "out.lean-cert.json"
+    out_dir = tmp_path / "generated"
+    _patch_lake(monkeypatch, rc=1, log="error: cannot resolve dependency 'mathlib'\n")
+
+    rc = main(
+        [
+            "--cert", str(cert_path),
+            "--out-dir", str(out_dir),
+            "--module-prefix", "Generated",
+            "--summary-json", str(summary),
+            "--lean-cert-out", str(out_cert),
+        ]
+    )
+
+    assert rc == 1
+    execution = json.loads(summary.read_text())["execution"]
+    assert execution["build_state"] == "failed"
+    assert execution["certificate_output_state"] == "written"
+    assert execution["promotion_state"] == "none"
+    failure_report = json.loads((out_dir / "lake_build_failures.json").read_text())
+    assert failure_report["failure_classes"] == ["lake_or_infrastructure_failure"]
+    assert out_cert.exists()
+
+
+def test_partial_only_candidate_lake_success_reports_incomplete_evidence(
+    tmp_path: Path, monkeypatch
+):
+    atom = {
+        **_atom("partial_inc", z3="unknown"),
+        "requires": "foo(x)",
+        "ensures": "result >= 0",
+    }
+    cert_path = tmp_path / "cert.json"
+    cert_path.write_text(json.dumps(_cert("std/math.mm", [atom])))
+    summary = tmp_path / "summary.json"
+    _patch_lake(monkeypatch, rc=0, log="")
+
+    rc = main(
+        [
+            "--cert", str(cert_path),
+            "--out-dir", str(tmp_path / "generated"),
+            "--module-prefix", "Generated",
+            "--summary-json", str(summary),
+            "--lean-cert-out", str(tmp_path / "out.lean-cert.json"),
+        ]
+    )
+
+    assert rc == 0
+    execution = json.loads(summary.read_text())["execution"]
+    assert execution["build_state"] == "success"
+    assert execution["certificate_output_state"] == "written"
+    assert execution["promotion_state"] == "none"
+
+
+def test_generated_proof_failure_is_classified_separately(
+    tmp_path: Path, monkeypatch
+):
+    cert_path = tmp_path / "cert.json"
+    cert_path.write_text(
+        json.dumps(_cert("std/math.mm", [_atom("inc", z3="unknown")]))
+    )
+    out_dir = tmp_path / "generated"
+    summary = tmp_path / "summary.json"
+    log = (
+        "Generated/Std/Math.lean:1:0: theorem inc_correct\n"
+        "Generated/Std/Math.lean:1:0: warning: declaration uses 'sorry'\n"
+    )
+    _patch_lake(monkeypatch, rc=0, log=log)
+
+    rc = main(
+        [
+            "--cert", str(cert_path),
+            "--out-dir", str(out_dir),
+            "--module-prefix", "Generated",
+            "--summary-json", str(summary),
+            "--lean-cert-out", str(tmp_path / "out.lean-cert.json"),
+        ]
+    )
+
+    assert rc == 0
+    failure_report = json.loads((out_dir / "lake_build_failures.json").read_text())
+    assert failure_report["failure_classes"] == ["generated_proof_failure"]
+    execution = json.loads(summary.read_text())["execution"]
+    assert execution["build_state"] == "success"
+    assert execution["promotion_state"] == "none"
 
 
 def test_main_attributes_failures_per_payload_in_multi_cert_mode(

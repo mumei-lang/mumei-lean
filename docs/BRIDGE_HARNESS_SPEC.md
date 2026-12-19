@@ -96,7 +96,7 @@ Runtime owners:
 | B0 Input selection | `--cert`, `--bundle`, `--escalation-bundle`, or `--scan-unknown` | payload list | JSON parses; scan only returns certs with `z3_check_result == "unknown"` | no unknown atoms yields a zero-unknown summary |
 | B1 Candidate collection | ProofCertificate / ProofBundle / escalation bundle | `IngestedAtom[]` | every candidate preserves atom name, module key, contract text, translator metadata, and escalation reason | partial translations remain candidates but are not emitted as proof atoms |
 | B2 Lean source generation | proof-capable `IngestedAtom[]` | `generated/<Module>.lean` | module path is deterministic from module key and `--module-prefix` | generated files written or dry-run stops |
-| B3 Lean build | generated Lean sources, `lakefile.lean`, pinned `lean-toolchain` | `generated/lake_build.log` | `lake build` exits 0 and produced no `sorry` or generated theorem errors | `--no-build`, `--ci-mode` fallback, lake missing, or build complete |
+| B3 Lean build | generated Lean sources, `lakefile.lean`, pinned `lean-toolchain` | `generated/lake_build.log` | `lake build` exits 0 and produced no `sorry` or generated theorem errors | `--no-build`, deprecated `--ci-mode` fallback, lake missing, or build complete |
 | B4 Failure attribution | build log, generated file paths | per-payload failed theorem names | unattributable or unrecognised build failures prove no atoms | attributed failures collected |
 | B5 Certificate export | original cert(s), proved/failed atom names, metadata | `.lean-cert.json` | only atoms with current translator contract, no manual lemma reason, and no attributed failure become `lean_verified` | certificate written or `--no-export` |
 | B6 Summary/reporting | candidate/module/metrics state | `--summary-json` payload | summary is JSON-serializable and includes harness contract metadata | summary written |
@@ -127,12 +127,17 @@ Runtime owners:
 - `lake` missing is encoded as return code `127`.
 - Any unattributable infrastructure or import-level failure is conservative:
   every lifted atom is treated as failed.
-- `--ci-mode` may preserve generated artifacts and skip export after a build
-  failure, but must set `ci_mode_fallback` in summaries.
+- `--ci-mode` is deprecated legacy observability mode. During the migration
+  window it may preserve generated artifacts and skip certificate-shaped output
+  after a build failure, but must set `ci_mode_fallback` in summaries. Strict
+  consumers should omit it; see `BRIDGE_CI_MODE_MIGRATION.md`.
 
-### Lean certificate
+### Lean certificate-shaped output
 
 - Location: `--lean-cert-out`.
+- A written file is only certificate-shaped output. It becomes acceptance
+  evidence only for atoms independently promoted to `lean_verified` by the
+  per-atom verifier gates; unresolved output is diagnostic evidence.
 - Schema: original mumei ProofCertificate/ProofBundle plus
   `lean_cert_schema_version`, `lean_version`, and `harness_contract`.
 - Atom-level result:
@@ -145,8 +150,13 @@ Runtime owners:
 
 - Location: `--summary-json`.
 - Always written for scan mode, including zero-unknown scans.
-- Contains `harness_contract`, module counts, CI fallback status, and metrics
-  grouped by atom, logic fragment, and failure reason.
+- Contains `harness_contract`, module counts, transitional CI fallback status,
+  the versioned orthogonal `execution` object (`schema_version = 1`), and
+  metrics grouped by atom, logic fragment, and failure reason.
+- `execution.certificate_output_state` reports only file output, while
+  `execution.promotion_state` is a derived aggregate over per-atom evidence.
+  Structured failure reports include machine-readable `failure_classes` for
+  generated-proof versus Lake/toolchain/infrastructure failure.
 - With `--dual-check`, includes separate top-level, per-module, and per-source
   `dual_checked` / `dual_check_passed` counts.
 
@@ -161,7 +171,7 @@ Runtime owners:
 | `lean_proof_unresolved` | theorem-level Lean failure, `sorry`, or unattributed proof failure | keep unresolved and attach diagnostics |
 | `lake_missing` | `lake` absent from `PATH` | no atoms proven; caller may retry after toolchain setup |
 | `known_witness_fallback` | generated path cannot be promoted but a committed witness such as `MumeiLean.StdMathAbs` validates | export explicit `known_witness_used = true` metadata; never mark the live path as passed |
-| `ci_mode_fallback` | CI build failure under `--ci-mode` | preserve generated artifacts and skip export |
+| `ci_mode_fallback` | CI build failure under deprecated `--ci-mode` | preserve generated artifacts and skip certificate-shaped output during the migration window |
 | `no_unknown_atoms` | scan found no candidates | write deterministic empty summary |
 
 ## Harness Metadata
@@ -181,12 +191,21 @@ exported certificates:
   ],
   "build_mode": "lake_build",
   "module_prefix": "Generated",
+  "producer_capabilities": {
+    "execution_object_schema_versions": [1]
+  },
   "state_paths": {
     "generated_lean_dir": "generated",
     "lean_cert_out": "out/std_math.lean-cert.json"
   }
 }
 ```
+
+The outer policy intentionally remains `mumei-lean-bridge-harness/v1` because
+the execution object is additive and no v1 field is renamed or removed.
+Consumers detect the new producer through
+`producer_capabilities.execution_object_schema_versions`; nested execution
+state uses its own `schema_version` for future orthogonal evolution.
 
 Atom-level `lean_metadata.harness` records the same policy at the candidate
 stage, the artifact paths, the verifier gate, and the mapped failure taxonomy.

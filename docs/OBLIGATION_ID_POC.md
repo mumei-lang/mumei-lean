@@ -8,7 +8,8 @@ without eligible predicates omit the object.
 The reader checks the version, validates both tuples and recomputes their
 IDs. It returns the entries keyed by path ID. It rejects the whole object
 on a reported collision, a repeated path ID, or different query tuples under
-one ID. An identical query at two different paths is valid.
+one ID. A successful object must have at least one row and no collision
+`field`. An identical query at two different paths is valid.
 
 Use the index for comparing declarations and predicate fragments only.
 An equal query ID does not establish a rename, logical equivalence, or

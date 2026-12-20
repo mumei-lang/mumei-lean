@@ -36,6 +36,18 @@ def test_rejects_collision_status_reported_by_producer(projection):
         read_obligation_id_poc(projection)
 
 
+def test_rejects_success_with_collision_field(projection):
+    projection["field"] = "path_id"
+    with pytest.raises(ValueError, match="invalid obligation ID projection"):
+        read_obligation_id_poc(projection)
+
+
+def test_rejects_empty_success_instead_of_an_omitted_projection(projection):
+    projection["obligations"] = []
+    with pytest.raises(ValueError, match="invalid obligation ID projection"):
+        read_obligation_id_poc(projection)
+
+
 def test_rejects_duplicate_path_even_for_identical_tuple(projection):
     projection["obligations"].append(projection["obligations"][0])
     with pytest.raises(ValueError, match="ID collision"):
@@ -67,10 +79,12 @@ def test_rejects_digest_not_matching_tuple(projection, field):
     [
         ("path", 2, "branch"),
         ("path", 3, True),
+        ("path", 3, 2**64),
         ("query", 2, -1),
         ("query", 3, "add"),
         ("query", 4, 0),
         ("query", 4, "-0"),
+        ("query", 4, "-9223372036854775809"),
         ("query", 4, "9223372036854775808"),
     ],
 )
@@ -78,6 +92,15 @@ def test_rejects_invalid_tuple(projection, field, index, value):
     projection["obligations"][0][field][index] = value
     with pytest.raises(ValueError, match=f"invalid obligation {field} tuple"):
         read_obligation_id_poc(projection)
+
+
+@pytest.mark.parametrize("literal", ["-9223372036854775808", "9223372036854775807"])
+def test_reads_i64_minimum_and_maximum_as_decimal_strings(projection, literal):
+    row = projection["obligations"][0]
+    row["query"][4] = literal
+    row["query_id"] = expr_translator._obligation_id_poc_digest("query", row["query"])
+    result = read_obligation_id_poc(projection)
+    assert result[row["path_id"]].query[4] == literal
 
 
 def test_rejects_unknown_projection_version(projection):

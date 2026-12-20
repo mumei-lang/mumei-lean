@@ -296,7 +296,10 @@ def read_obligation_id_poc(projection: Any) -> dict[str, ObligationIdPocEntry]:
     if projection.get("status") == "collision":
         raise ValueError("producer rejected an obligation ID collision")
     rows = projection.get("obligations")
-    if projection.get("status") != "ok" or not isinstance(rows, list) or not rows:
+    if (
+        projection.get("status") != "ok" or "field" in projection
+        or not isinstance(rows, list) or not rows
+    ):
         raise ValueError("invalid obligation ID projection")
 
     by_path: dict[str, ObligationIdPocEntry] = {}

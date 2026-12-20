@@ -6,13 +6,22 @@ from pathlib import Path
 from typing import List, Tuple
 
 try:
+    from .evidence_generation import ensure_evidence_generation_consumable
     from .proofcert import VerificationStatus, Z3CheckResult
 except ImportError:  # pragma: no cover - direct ``python scripts/bridge_scan.py``
+    from evidence_generation import (  # type: ignore
+        ensure_evidence_generation_consumable,
+    )
     from proofcert import VerificationStatus, Z3CheckResult  # type: ignore
 
 
 def _load_cert(path: Path) -> dict:
-    return json.loads(path.read_text())
+    payload = json.loads(path.read_text())
+    # Discovery is not evidence promotion, so legacy absence remains usable.
+    # A present semantic-bearing object still has to be exact v1: scanning
+    # must not silently erase an extension it cannot interpret.
+    ensure_evidence_generation_consumable(payload, input_name=str(path))
+    return payload
 
 
 def _is_unknown_lean_candidate(atom: dict) -> bool:
@@ -39,8 +48,10 @@ def _scan_unknown_certs(
         return found
     for path in sorted(std_certs_dir.rglob("*.json")):
         try:
-            payload = json.loads(path.read_text())
-        except (OSError, json.JSONDecodeError):
+            payload = _load_cert(path)
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+            continue
+        if not isinstance(payload, dict):
             continue
         atoms = payload.get("atoms")
         if not isinstance(atoms, list):

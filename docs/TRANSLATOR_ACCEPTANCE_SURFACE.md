@@ -50,6 +50,13 @@ Each result keeps these dimensions separate:
 
 `certificate_promotion` can be `permitted` while `production_correctness_claim` remains `not_established`. That is deliberate: certificate promotion records that the generated Lean artifact passed deterministic gates; it is not a global correctness proof for the translator. In v1 the checker reports explicit semantic evidence as its own dimension but does not verify that evidence, so even `semantic_equivalence = established` does not upgrade `production_correctness_claim`.
 
+The v1 replay-pair input does not propagate per-atom `evidence_generation`
+metadata. `certificate_promotion` here is therefore not a semantic-generation
+acceptance decision and must not be used as a substitute for the strict
+`.lean-cert.json` export gate: legacy or unknown-generation evidence remains
+outside consumer-grade promotion until replay evidence carries exact-v1
+metadata and the checker can fail closed on it explicitly.
+
 By default the checker exits nonzero if any pair is blocked or any atom was omitted from the replay pairs. Use `--report-only` to inspect blocked or incomplete evidence without using the result as a gate.
 
 ## Horizon-2 bounded integer semantic anchor pilot

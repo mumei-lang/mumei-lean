@@ -14,6 +14,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from expr_translator import BRIDGE_LEMMA_HASH
+from tests.evidence_fixtures import write_synthetic_v1_certificate
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -47,6 +48,14 @@ GENERATED_SORT_LIST = (
 GENERATED_CORE_PREDICATES = (
     REPO_ROOT / "generated" / "Generated" / "Std" / "Core_predicates.lean"
 )
+
+
+def _v1_fixture(tmp_path: Path, name: str) -> Path:
+    source = FIXTURES / name
+    return write_synthetic_v1_certificate(
+        tmp_path / f"synthetic-{name}",
+        json.loads(source.read_text()),
+    )
 
 
 def _bridge_env() -> dict[str, str]:
@@ -149,7 +158,7 @@ def test_lean_fallback_upgrades_unknown_to_lean_verified(lake_available, tmp_pat
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "abs_saturating.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "abs_saturating.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -216,7 +225,7 @@ def test_guard_trace_fixture_upgrades_unknown_to_lean_verified(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "guard_trace_demo.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "guard_trace_demo.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -265,7 +274,7 @@ def test_access_control_fixture_upgrades_unknown_to_lean_verified(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "access_control_demo.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "access_control_demo.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -318,7 +327,7 @@ def test_cei_fixture_upgrades_unknown_to_lean_verified(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "cei_demo.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "cei_demo.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -371,7 +380,7 @@ def test_bounded_mul_body_semantics_upgrades_unknown_to_lean_verified(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "std_math_patterns_bounded_mul.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "std_math_patterns_bounded_mul.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -406,7 +415,7 @@ def test_crypto_constant_time_eq_upgrades_unknown_to_lean_verified(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "std_crypto_primitives_constant_time_eq.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "std_crypto_primitives_constant_time_eq.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -437,10 +446,7 @@ def test_finite_field_zero_eq_upgrades_unknown_to_lean_verified(
     try:
         proc = _run_bridge(
             "--cert",
-            str(
-                FIXTURES
-                / "std_algebra_finite_field_ff_zero_eq_zero.proof-cert.json"
-            ),
+            str(_v1_fixture(tmp_path, "std_algebra_finite_field_ff_zero_eq_zero.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -473,10 +479,7 @@ def test_finite_field_commutativity_upgrades_unknown_to_lean_verified(
     try:
         proc = _run_bridge(
             "--cert",
-            str(
-                FIXTURES
-                / "std_algebra_finite_field_ff_mul_commutative.proof-cert.json"
-            ),
+            str(_v1_fixture(tmp_path, "std_algebra_finite_field_ff_mul_commutative.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -514,10 +517,7 @@ def test_finite_field_associativity_upgrades_unknown_to_lean_verified(
     try:
         proc = _run_bridge(
             "--cert",
-            str(
-                FIXTURES
-                / "std_algebra_finite_field_ff_mul_associative.proof-cert.json"
-            ),
+            str(_v1_fixture(tmp_path, "std_algebra_finite_field_ff_mul_associative.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -561,10 +561,7 @@ def test_finite_field_distributivity_discharged_by_tactic_search(
     try:
         proc = _run_bridge(
             "--cert",
-            str(
-                FIXTURES
-                / "std_algebra_finite_field_ff_mul_add_distributive.proof-cert.json"
-            ),
+            str(_v1_fixture(tmp_path, "std_algebra_finite_field_ff_mul_add_distributive.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -616,7 +613,7 @@ def test_predicate_guard_collapse_discharged_by_widened_ladder(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "std_core_predicates_guard_collapse.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "std_core_predicates_guard_collapse.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -672,10 +669,7 @@ def test_finite_field_pow_expansion_discharged_by_tactic_search(
     try:
         proc = _run_bridge(
             "--cert",
-            str(
-                FIXTURES
-                / "std_algebra_finite_field_ff_pow_square_expands.proof-cert.json"
-            ),
+            str(_v1_fixture(tmp_path, "std_algebra_finite_field_ff_pow_square_expands.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -734,10 +728,7 @@ def test_tactic_search_can_be_disabled(lake_available, tmp_path: Path):
     try:
         proc = _run_bridge(
             "--cert",
-            str(
-                FIXTURES
-                / "std_algebra_finite_field_ff_mul_add_distributive.proof-cert.json"
-            ),
+            str(_v1_fixture(tmp_path, "std_algebra_finite_field_ff_mul_add_distributive.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -763,7 +754,7 @@ def test_bridge_no_build_dry_run(tmp_path: Path):
     out_cert = tmp_path / "abs_saturating.no-build.lean-cert.json"
     proc = _run_bridge(
         "--cert",
-        str(FIXTURES / "abs_saturating.proof-cert.json"),
+        str(_v1_fixture(tmp_path, "abs_saturating.proof-cert.json")),
         "--out-dir",
         str(tmp_path / "generated"),
         "--lean-cert-out",
@@ -838,7 +829,7 @@ def test_sort_ascending_upgrades_spurious_to_lean_verified(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "std_list_sort_ascending.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "std_list_sort_ascending.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -877,7 +868,7 @@ def test_poly_bound_monotone_upgrades_unknown_to_lean_verified(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "std_math_patterns_poly_bound.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "std_math_patterns_poly_bound.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -913,7 +904,7 @@ def test_if_integer_division_dual_check_closes_without_promoting_z3(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "ts01_completion_percent.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "ts01_completion_percent.proof-cert.json")),
             "--dual-check",
             "--no-tactic-search",
             "--out-dir",
@@ -951,7 +942,7 @@ def test_exists_pivot_partition_upgrades_spurious_to_lean_verified(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "std_list_exists_pivot_partition.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "std_list_exists_pivot_partition.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -989,7 +980,7 @@ def test_sum_nonneg_inductive_upgrades_unknown_to_lean_verified(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "std_math_patterns_sum_nonneg.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "std_math_patterns_sum_nonneg.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -1031,7 +1022,7 @@ def test_rtgs_transfer_conservation_upgrades_unknown_to_lean_verified(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "std_settlement_rtgs_conservation.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "std_settlement_rtgs_conservation.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -1064,7 +1055,7 @@ def test_bridge_escalation_bundle(lake_available, tmp_path: Path):
     try:
         proc = _run_bridge(
             "--escalation-bundle",
-            str(FIXTURES / "abs_saturating.escalation-bundle.json"),
+            str(_v1_fixture(tmp_path, "abs_saturating.escalation-bundle.json")),
             "--lean-cert-out",
             str(out_cert),
         )
@@ -1098,7 +1089,7 @@ def test_builtin_name_binder_and_block_body_upgrade_unknown_to_lean_verified(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "std_stack_builtin_name_binder.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "std_stack_builtin_name_binder.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -1153,7 +1144,7 @@ def test_perform_sequence_body_semantics_upgrade_unknown_to_lean_verified(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "defi_invariants_perform_sequence.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "defi_invariants_perform_sequence.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -1207,7 +1198,10 @@ def test_let_sequence_body_semantics_upgrade_unknown_to_lean_verified(
         proc = _run_bridge(
             "--cert",
             str(
-                FIXTURES / "concurrency_linear_ownership_let_sequence.proof-cert.json"
+                _v1_fixture(
+                    tmp_path,
+                    "concurrency_linear_ownership_let_sequence.proof-cert.json",
+                )
             ),
             "--out-dir",
             str(out_dir),
@@ -1259,7 +1253,7 @@ def test_nested_if_body_semantics_upgrade_unknown_to_lean_verified(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "arithmetic_saturating_nested_if.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "arithmetic_saturating_nested_if.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -1313,7 +1307,7 @@ def test_struct_projection_body_semantics_upgrade_unknown_to_lean_verified(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "concurrency_task_struct_projection.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "concurrency_task_struct_projection.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -1365,7 +1359,7 @@ def test_task_group_all_body_semantics_upgrade_unknown_to_lean_verified(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "concurrency_task_group_all.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "concurrency_task_group_all.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -1411,7 +1405,7 @@ def test_task_group_any_body_semantics_upgrade_unknown_to_lean_verified(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "concurrency_task_group_any.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "concurrency_task_group_any.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -1481,7 +1475,7 @@ def test_while_loop_invariant_emits_vc_theorem_shape(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "svcomp_style_loop_invariant.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "svcomp_style_loop_invariant.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -1540,7 +1534,7 @@ def test_while_loop_invariant_vc_provable_via_external_proof(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "svcomp_style_loop_invariant.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "svcomp_style_loop_invariant.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -1625,7 +1619,7 @@ def test_loop_vc_declared_array_types_provable_via_external_proof(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "domain_compliance_regtech_loop.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "domain_compliance_regtech_loop.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -1707,7 +1701,7 @@ def test_loop_vc_list_result_provable_via_external_proof(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "svcomp_style_list_returning_loop.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "svcomp_style_list_returning_loop.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -1825,7 +1819,7 @@ def test_loop_vc_forall_constraints_provable_via_external_proof(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / fixture),
+            str(_v1_fixture(tmp_path, fixture)),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",
@@ -1918,7 +1912,7 @@ def test_external_proof_matrix_never_promotes_unproved_atoms(
     try:
         proc = _run_bridge(
             "--cert",
-            str(FIXTURES / "std_quintic_external_proof.proof-cert.json"),
+            str(_v1_fixture(tmp_path, "std_quintic_external_proof.proof-cert.json")),
             "--out-dir",
             str(out_dir),
             "--lean-cert-out",

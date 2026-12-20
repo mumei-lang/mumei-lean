@@ -9,6 +9,7 @@ import pytest
 
 import axiom_audit
 import bridge
+from tests.evidence_fixtures import evidence_generation, write_synthetic_v1_certificate
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,6 +26,7 @@ def _bridge_test_atom(name: str) -> dict:
         "proof_hash": f"p-{name}",
         "dependencies": [],
         "effects": [],
+        "evidence_generation": evidence_generation(),
         "translator_version": bridge.TRANSLATOR_VERSION,
         "bridge_lemma_hash": bridge.BRIDGE_LEMMA_HASH,
     }
@@ -33,9 +35,9 @@ def _bridge_test_atom(name: str) -> dict:
 def _bridge_test_cert(file: str, names: list[str]) -> dict:
     return {
         "version": "1.0",
-        "timestamp": "2026-05-11T00:00:00Z",
-        "mumei_version": "0.6.12",
-        "z3_version": "4.12.2",
+        "timestamp": "1970-01-01T00:00:00Z",
+        "mumei_version": "synthetic-v1-consumer-fixture",
+        "z3_version": "synthetic-v1-consumer-fixture",
         "file": file,
         "atoms": [_bridge_test_atom(name) for name in names],
         "package_name": "axiom-audit-test",
@@ -43,6 +45,14 @@ def _bridge_test_cert(file: str, names: list[str]) -> dict:
         "certificate_hash": "",
         "all_verified": False,
     }
+
+
+def _synthetic_abs_fixture(tmp_path: Path) -> Path:
+    source = REPO_ROOT / "tests" / "fixtures" / "abs_saturating.proof-cert.json"
+    return write_synthetic_v1_certificate(
+        tmp_path / "abs_saturating.synthetic-v1.proof-cert.json",
+        json.loads(source.read_text()),
+    )
 
 
 def test_render_audit_source_imports_modules_and_prints_each_theorem():
@@ -220,7 +230,7 @@ def test_bridge_axiom_audit_controls_promotion_and_metadata(
     axioms: list[str],
     disallowed: list[str],
 ):
-    fixture = REPO_ROOT / "tests" / "fixtures" / "abs_saturating.proof-cert.json"
+    fixture = _synthetic_abs_fixture(tmp_path)
     out_dir = tmp_path / "generated"
     repo_dir = tmp_path / "project"
     repo_dir.mkdir()
@@ -375,7 +385,7 @@ def test_failed_known_witness_audit_blocks_export_promotion(
     axioms: list[str],
     disallowed: list[str],
 ):
-    fixture = REPO_ROOT / "tests" / "fixtures" / "abs_saturating.proof-cert.json"
+    fixture = _synthetic_abs_fixture(tmp_path)
     out_dir = tmp_path / "generated"
     repo_dir = tmp_path / "project"
     repo_dir.mkdir()
@@ -847,7 +857,7 @@ def test_unrendered_atom_cannot_collide_with_rendered_theorem_name(
 def test_bridge_no_build_skips_kernel_audit_and_records_zero_counts(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
-    fixture = REPO_ROOT / "tests" / "fixtures" / "abs_saturating.proof-cert.json"
+    fixture = _synthetic_abs_fixture(tmp_path)
     out_dir = tmp_path / "generated"
     out_cert = tmp_path / "out.lean-cert.json"
     summary_path = tmp_path / "summary.json"
@@ -885,7 +895,7 @@ def test_bridge_no_build_skips_kernel_audit_and_records_zero_counts(
 def test_bridge_missing_lake_skips_kernel_audit_and_does_not_promote(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
-    fixture = REPO_ROOT / "tests" / "fixtures" / "abs_saturating.proof-cert.json"
+    fixture = _synthetic_abs_fixture(tmp_path)
     out_dir = tmp_path / "generated"
     repo_dir = tmp_path / "project"
     repo_dir.mkdir()

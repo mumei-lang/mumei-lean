@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import shutil
@@ -9,6 +10,13 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Optional
+
+try:
+    from .evidence_generation import ensure_evidence_generation_consumable
+except ImportError:  # pragma: no cover - direct CLI invocation
+    from evidence_generation import (  # type: ignore
+        ensure_evidence_generation_consumable,
+    )
 
 
 class LeanExecutableError(RuntimeError):
@@ -131,6 +139,17 @@ def build_executable(
         raise LeanExecutableError(f"missing lakefile.lean in {project_dir}")
     if not cert.exists():
         raise LeanExecutableError(f"Lean certificate not found: {cert}")
+    try:
+        cert_payload = json.loads(cert.read_text())
+        # Pairing/copying is transport rather than evidence promotion. Legacy
+        # absence may be transported, but an uninterpretable semantic-bearing
+        # object must not be silently propagated beside the executable.
+        ensure_evidence_generation_consumable(
+            cert_payload,
+            input_name="Lean executable certificate pairing",
+        )
+    except (json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
+        raise LeanExecutableError(f"Lean certificate is not consumable: {exc}") from exc
 
     env = _lake_env()
     _ensure_lake_manifest(project_dir, lake, env)

@@ -35,6 +35,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 try:
     from .proofcert import Z3CheckResult, VerificationStatus
+    from .evidence_generation import ensure_evidence_generation_consumable
     from .ingest_cert import _is_unknown_candidate_dict, is_dual_check_candidate
     from .known_witnesses import (
         KNOWN_LEAN_WITNESSES,
@@ -43,6 +44,9 @@ try:
     )
 except ImportError:  # pragma: no cover - direct ``python scripts/export_cert.py``
     from proofcert import Z3CheckResult, VerificationStatus  # type: ignore
+    from evidence_generation import (  # type: ignore
+        ensure_evidence_generation_consumable,
+    )
     from ingest_cert import (  # type: ignore
         _is_unknown_candidate_dict,
         is_dual_check_candidate,
@@ -753,7 +757,18 @@ def upgrade_certificate(
 
     An empty toolchain retains the legacy field layout; None explicitly
     records that the producer did not verify a toolchain pin.
+
+    Export is semantic-sensitive evidence production: the input certificate
+    must carry exact ``mumei.evidence-generation/v1`` metadata for every atom.
+    Legacy absence is unknown-generation evidence and is never promoted or
+    copied into a new Lean evidence artifact as though it were default-mode
+    evidence.
     """
+    ensure_evidence_generation_consumable(
+        cert,
+        require_metadata=True,
+        input_name="Lean certificate export",
+    )
     proved_set = _normalise_atom_names(proved_atoms)
     failed_set = _normalise_atom_names(failed_atoms)
     known_witness_set = _normalise_atom_names(known_witness_override or [])
@@ -930,12 +945,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
         failed = list({*failed, *proved})
 
-    upgraded = upgrade_certificate(
-        cert=cert,
-        proved_atoms=proved,
-        failed_atoms=failed,
-        lean_version=args.lean_version,
-    )
+    try:
+        upgraded = upgrade_certificate(
+            cert=cert,
+            proved_atoms=proved,
+            failed_atoms=failed,
+            lean_version=args.lean_version,
+        )
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(upgraded, indent=2, ensure_ascii=False) + "\n")

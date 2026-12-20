@@ -14,6 +14,7 @@ import pytest
 import bridge
 import ingest_cert
 from bridge import _scan_unknown_certs, main
+from tests.evidence_fixtures import evidence_generation, write_synthetic_v1_certificate
 from ingest_cert import collect_unknown_atoms
 from translator_acceptance import evaluate_replay_evidence, validate_replay_evidence
 
@@ -42,6 +43,7 @@ def _atom(name: str, z3: str = "unknown") -> dict:
         "proof_hash": "p",
         "dependencies": [],
         "effects": [],
+        "evidence_generation": evidence_generation(),
         # mumei stamps the translator contract on every atom; without it
         # the bridge marks the atom stale instead of promoting it.
         "translator_version": bridge.TRANSLATOR_VERSION,
@@ -63,9 +65,9 @@ def _have_lake() -> bool:
 def _cert(file: str, atoms: list) -> dict:
     return {
         "version": "1.0",
-        "timestamp": "2026-04-28T00:00:00Z",
-        "mumei_version": "0.6.12",
-        "z3_version": "4.12.2",
+        "timestamp": "1970-01-01T00:00:00Z",
+        "mumei_version": "synthetic-v1-consumer-fixture",
+        "z3_version": "synthetic-v1-consumer-fixture",
         "file": file,
         "atoms": atoms,
         "package_name": "x",
@@ -73,6 +75,14 @@ def _cert(file: str, atoms: list) -> dict:
         "certificate_hash": "",
         "all_verified": False,
     }
+
+
+def _synthetic_std_math_abs_fixture(tmp_path: Path) -> Path:
+    source = Path(__file__).resolve().parent / "fixtures" / "std_math_abs.proof-cert.json"
+    return write_synthetic_v1_certificate(
+        tmp_path / "std_math_abs.synthetic-v1.proof-cert.json",
+        json.loads(source.read_text()),
+    )
 
 
 def test_scan_unknown_certs_finds_only_unknown(tmp_path: Path):
@@ -289,7 +299,7 @@ def test_main_dry_run_with_len_function_contract(tmp_path: Path):
 
 
 def test_main_dry_run_with_body_semantics_fixture(tmp_path: Path):
-    fixture = Path(__file__).resolve().parent / "fixtures" / "std_math_abs.proof-cert.json"
+    fixture = _synthetic_std_math_abs_fixture(tmp_path)
     out_dir = tmp_path / "generated"
     rc = main(
         [
@@ -499,8 +509,12 @@ def _semantic_anchor_fixture(name: str) -> Path:
 
 
 def _semantic_anchor_args(tmp_path: Path, replay_path: Path, out_cert: Path | None = None) -> list[str]:
+    cert = write_synthetic_v1_certificate(
+        tmp_path / "bounded_increment.synthetic-v1.proof-cert.json",
+        json.loads(_semantic_anchor_fixture("bounded_increment.proof-cert.json").read_text()),
+    )
     args = [
-        "--cert", str(_semantic_anchor_fixture("bounded_increment.proof-cert.json")),
+        "--cert", str(cert),
         "--out-dir", str(tmp_path / "generated"),
         "--module-prefix", "Generated",
         "--repo-dir", str(Path(__file__).resolve().parents[1]),
@@ -604,7 +618,7 @@ def test_bounded_integer_anchor_bridge_e2e_replays_to_kernel_accepted_evidence(t
                     reason="MUMEI_LEAN_SKIP_LIVE=1 set")
 @pytest.mark.lake_available
 def test_body_semantics_bridge_e2e_exports_lean_verified(tmp_path: Path):
-    fixture = Path(__file__).resolve().parent / "fixtures" / "std_math_abs.proof-cert.json"
+    fixture = _synthetic_std_math_abs_fixture(tmp_path)
     out_cert = tmp_path / "std_math_abs.lean-cert.json"
     repo_root = Path(__file__).resolve().parents[1]
     rc = main(
@@ -630,7 +644,7 @@ def test_body_semantics_bridge_e2e_exports_lean_verified(tmp_path: Path):
 def test_body_semantics_export_path_marks_verified_with_clean_lake_log(
     tmp_path: Path, monkeypatch
 ):
-    fixture = Path(__file__).resolve().parent / "fixtures" / "std_math_abs.proof-cert.json"
+    fixture = _synthetic_std_math_abs_fixture(tmp_path)
     out_cert = tmp_path / "std_math_abs.lean-cert.json"
     _patch_lake(monkeypatch, rc=0, log="")
     rc = main(

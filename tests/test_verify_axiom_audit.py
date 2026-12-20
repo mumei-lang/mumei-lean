@@ -14,6 +14,7 @@ import axiom_audit
 import bridge
 import verify_axiom_audit as consumer
 from axiom_audit import run_axiom_audit
+from tests.evidence_fixtures import evidence_generation
 from verify_axiom_audit import verify_axiom_audit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -87,6 +88,10 @@ def test_legacy_metadata_standard_axioms_for_all_encodings(tmp_path, encoding, l
 def test_reject_disallowed_axioms(tmp_path, encoding, axioms):
     payload = _golden()
     atom = payload["atoms"][0]
+    # These rows exercise legacy/defensive encoding validation. Keeping the
+    # exact-v1 metadata while changing the legacy selector would make the
+    # certificate inconsistent before per-atom audit rows are produced.
+    atom.pop("evidence_generation", None)
     if encoding is None:
         atom.pop("encoding")
     else:
@@ -176,6 +181,8 @@ def test_reject_inconsistent_dual_source(tmp_path, edit, reason):
     payload = _golden()
     atom = payload["atoms"][0]
     atom.update(z3_check_result="unsat", lean_dual_check=atom.pop("lean_result_metadata"))
+    if "encoding" in edit:
+        atom.pop("evidence_generation", None)
     atom.update(edit)
     report = verify_axiom_audit(_write(tmp_path / "cert.json", payload))
     assert report["overall_status"] == "fail"
@@ -375,7 +382,8 @@ def test_bridge_producer_consumer_roundtrip(tmp_path, monkeypatch, pinned):
     }
     common = {
         "requires": "true", "ensures": "(x * y) & 1 == (x & 1) * (y & 1)",
-        "encoding": "bv64", **current_contract,
+        "encoding": "bv64", "evidence_generation": evidence_generation(integer_encoding="bv64"),
+        **current_contract,
     }
     source = _write(tmp_path / "source.json", {
         "file": "consumer.mm", "lean_toolchain": "inherited-input-pin", "atoms": [
@@ -427,6 +435,7 @@ def test_bridge_cannot_reuse_theorem_across_sanitized_module_collision(tmp_path,
     common = {
         "name": "same_atom", "requires": "true", "ensures": "x == x",
         "encoding": "bv64", "status": "unknown", "z3_check_result": "unknown",
+        "evidence_generation": evidence_generation(integer_encoding="bv64"),
         "translator_version": bridge.TRANSLATOR_VERSION,
         "bridge_lemma_hash": bridge.BRIDGE_LEMMA_HASH,
     }

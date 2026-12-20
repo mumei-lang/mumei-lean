@@ -23,6 +23,62 @@ unresolved manual obligation. Re-run the packaged certificate with
 path allows Lean results, add `--allow-lean-verified` explicitly. Any metadata
 mismatch remains `stale_translator` and is not proven.
 
+## Evidence-generation consumer gate
+
+mumei proof certificates may carry per-atom `evidence_generation` metadata.
+The only schema interpreted by this repository is exactly
+`mumei.evidence-generation/v1`. The v1 object is closed: unknown schema values,
+`null`, unknown nested fields, missing required dimensions, non-v1 enum values,
+or an integer encoding that disagrees with the legacy `encoding` selector are
+fail-closed input errors. Consumers must not strip or downgrade an extension to
+make it look like v1. Error diagnostics use stable reason names and do not echo
+untrusted schema values.
+
+Certificate-consuming paths are classified as follows:
+
+| Path | Classification | Legacy metadata absent | Present malformed/unsupported metadata |
+| --- | --- | --- | --- |
+| `ingest_cert.py`, bridge candidate collection, scan/build without certificate export | Candidate discovery / independent recheck, not evidence promotion | Usable as unknown-generation input | Rejected before translation |
+| `bridge.py` or `export_cert.py` when writing `.lean-cert.json` | Semantic-sensitive evidence production | Fail-closed as unknown-generation evidence | Rejected before translation/export |
+| proof bundles and escalation bundles | Same per-atom rule as single certificates | Same per-atom rule | Same per-atom rule |
+| `verify_axiom_audit.py` | Independent assurance validation | Standard-axiom rows remain auditable; semantic-dependent scoped allowances fail closed | Rejected as invalid input |
+| `lean_to_executable.py` certificate pairing | Transport/copying, not evidence promotion | May transport the artifact | Rejected rather than propagated |
+| `assess_structural_lemma_trigger_applicability.py` certificate rows | Audit-only measurement, not evidence promotion | May measure unknown-generation artifacts | Rejected rather than silently ignored |
+
+Unknown-generation evidence is never recorded or treated as default-mode
+evidence. In particular, the `bv64` axiom-audit scoped allowance requires exact
+v1 metadata whose `semantic_model.integer_encoding` is `bv64`; the legacy
+`encoding` field alone is not generation evidence. A legacy certificate can
+still be scanned, translated as a candidate, or byte-audited for non-scoped
+axiom policy, but those operations do not promote it as semantic evidence.
+
+mumei-lean does not implement a separate evidence-pin evaluator. When a
+consumer uses `mumei verify-cert --evidence-pin`, the pin result is only a
+recorded-metadata comparison: `matched` is not independently consumable
+evidence. Consumability still depends on the separate certificate integrity,
+source content, dependency freshness, verdict/coverage, toolchain, strict Lean
+audit, and runtime-Z3 gates; `blocking_checks` names the gate families that
+blocked consumption. If a future mumei-lean consumer compares metadata itself,
+semantic dimensions must use exact equality or explicit wildcard while
+additional-safety and assurance dimensions use minimum-strength comparison,
+matching the core `mumei.evidence-pin/v1` semantics.
+
+Measurement/report scripts under `scripts/` and `docs/analysis/` are audit-only
+unless they are one of the acceptance paths above. They may cite certificate
+fields as measurements, but they do not promote atoms or establish semantic
+evidence identity. A future measurement or audit path that aggregates solver
+outcomes as evidence for a promotion/acceptance decision is semantic-sensitive
+and must use the strict gate rather than this audit-only legacy allowance.
+
+Artifact-only readers such as contract-constant synchronization, structural
+inventory scans, schema/digest validation, and translator replay acceptance do
+not themselves upgrade a certificate to semantic evidence. They may use bytes,
+hashes, recorded statuses as inventory measurements, or same-run artifact shape
+for freshness/integrity checks, but their outputs are not evidence-generation
+decisions. Translator replay evidence does
+not yet propagate per-atom generation metadata; its certificate-promotion
+surface is correspondingly not a consumer-grade semantic-generation decision
+(see [`TRANSLATOR_ACCEPTANCE_SURFACE.md`](TRANSLATOR_ACCEPTANCE_SURFACE.md)).
 
 ## Unknown obligation bridge contract
 

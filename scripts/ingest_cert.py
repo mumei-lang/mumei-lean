@@ -75,6 +75,10 @@ try:
         apply_external_proofs,
         load_external_proofs,
     )
+    from .evidence_generation import (
+        current_evidence_integer_encoding,
+        ensure_evidence_generation_consumable,
+    )
     from .known_witnesses import KNOWN_LEAN_WITNESSES
 except ImportError:  # pragma: no cover - direct ``python scripts/ingest_cert.py``
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -109,6 +113,10 @@ except ImportError:  # pragma: no cover - direct ``python scripts/ingest_cert.py
         ExternalProof,
         apply_external_proofs,
         load_external_proofs,
+    )
+    from evidence_generation import (  # type: ignore
+        current_evidence_integer_encoding,
+        ensure_evidence_generation_consumable,
     )
     from known_witnesses import KNOWN_LEAN_WITNESSES  # type: ignore
 
@@ -240,6 +248,10 @@ class IngestedAtom:
     """SMT encoding of the obligation (``int`` or ``bv64``), disclosed by the
     escalation export schema. ``bv64`` candidates carry fixed-width wrapping
     semantics and must be rendered over ``BitVec 64`` — never ``Int``."""
+
+    evidence_integer_encoding: str | None = None
+    """Exact-v1 evidence-generation integer encoding, or ``None`` for
+    unknown-generation evidence. This is never defaulted from legacy absence."""
 
     auto_tactic: Optional[str] = None
     """Tactic adopted by the automatic tactic search (spec §12).
@@ -491,8 +503,21 @@ def is_dual_check_candidate(atom: dict) -> bool:
 def collect_unknown_atoms(
     payload: Any,
     include_z3_unsat: bool = False,
+    *,
+    require_current_evidence_generation: bool = False,
 ) -> List[IngestedAtom]:
-    """Walk a certificate / bundle and return Lean escalation candidates."""
+    """Walk a certificate / bundle and return Lean escalation candidates.
+
+    The ingestion/recheck attempt itself is not evidence promotion, so legacy
+    absence remains usable unless the caller requests the semantic-sensitive
+    gate. Present-but-uninterpretable metadata is always rejected before any
+    certificate field is translated.
+    """
+    ensure_evidence_generation_consumable(
+        payload,
+        require_metadata=require_current_evidence_generation,
+        input_name="Lean candidate ingestion",
+    )
     atoms: List[IngestedAtom] = []
     for module_key, cert in _iter_certificates(payload):
         for atom in cert.get("atoms", []):
@@ -639,6 +664,7 @@ def collect_unknown_atoms(
                     manual_lemma_reason=(str(manual_reason) if manual_reason else None),
                     translator_ir=translator_ir,
                     encoding=str(atom.get("encoding") or "int"),
+                    evidence_integer_encoding=current_evidence_integer_encoding(atom),
                 )
             )
     return atoms
@@ -2047,7 +2073,11 @@ def main(argv: Optional[List[str]] = None) -> int:
               file=sys.stderr)
         return 2
 
-    atoms = collect_unknown_atoms(payload)
+    try:
+        atoms = collect_unknown_atoms(payload)
+    except ValueError as exc:
+        print(f"error: cannot consume certificate: {exc}", file=sys.stderr)
+        return 2
     if args.external_proofs is not None:
         external_proofs = load_external_proofs(args.external_proofs)
         applied = apply_external_proofs(

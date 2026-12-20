@@ -70,7 +70,7 @@ Thus the state has **not changed** from the prior 0/3 applicability assessment. 
 | `docs/evidence/2026-12-10-structural-lemma-trigger-applicability/current-structural-audit/structural_axiom_audit.json` | `415841527edce89c220ea415d6deaa28e00a80a3d4676dae01f805e3380323a6` | 1,476 |
 | `docs/evidence/2026-12-10-structural-lemma-trigger-applicability/current-structural-audit/MumeiLean_StructuralLemmas_Boolean.build.log` | `8df8beb2335aeca15919818fe84c8a328d655e41d0b3406e35642a97d651e687` | 124 |
 | `docs/evidence/2026-12-10-structural-lemma-trigger-applicability/current-structural-audit/MumeiLean_StructuralLemmas_Boolean.audit.log` | `2d1f8e354eac73004fa3bb55ef73ec7525af1c542d019803b24ced25d14233e2` | 701 |
-| `scripts/assess_structural_lemma_trigger_applicability.py` | `fa9e95e68413f4440674d5d91296f2d5bc8f63f96d2242d0963b67b29d47f7dc` | 14,422 |
+| `scripts/assess_structural_lemma_trigger_applicability.py` | `dbc4ca90cb10fb24f22c617cd13e000b493ae5d843e7add59c1998ae0d216aa9` | 15,222 |
 | `tests/test_structural_lemma_trigger_applicability.py` | `021d9afc0d7a907efe865d528bdf0b48deeffc5bdf2eb7e64de60dfdf977cbe3` | 7,352 |
 
 ### Assessment inputs

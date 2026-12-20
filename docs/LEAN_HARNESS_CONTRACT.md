@@ -47,12 +47,26 @@ Field handling is fixed:
 | `manual_lemma_reason` | Stable reason a generated theorem needs human lemma work; dry runs should emit `manual_lemma_required`, not `lean_verified`. |
 | `kernel_axioms` / `axiom_audit` | Kernel-reported axioms and the effective audit status (`passed`, `rejected`, or `error`) for an audited theorem. |
 | `raw_axiom_audit_status` / `axiom_audit_policy` | Audit status before the scoped allowance, and the policy identifier. |
-| `encoding` / `scoped_allowance_applied` / `scoped_allowance_reason` | Audited encoding and disclosure of any scoped allowance; `encoding` at the atom level is authoritative for consumers. |
+| `encoding` / `scoped_allowance_applied` / `scoped_allowance_reason` | Legacy audited encoding selector and disclosure of any scoped allowance. The selector must agree with exact-v1 `evidence_generation` when present, but only the structured metadata is generation evidence for semantic-sensitive consumers. |
 | `axiom_audit_theorem` / `axiom_audit_module` | Declaration and import actually queried in the pinned Lean build, distinct from any underlying witness lemma. |
 | `lean_toolchain` | Pinned Lean toolchain in the certificate envelope; `null` if the bridge did not verify a pin. Legacy `lean_version` is unchanged. |
 | `stale_translator` | mumei-side rejection when `translator_version` or `bridge_lemma_hash` differs from the current mumei/mumei-lean contract. |
 
 Current contract constants are `translator_version = mumei-lean-translator-ir-v2` and `bridge_lemma_hash = 849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136`.
+
+## Evidence-generation input gate
+
+The bridge understands only exact `mumei.evidence-generation/v1` per-atom
+metadata. A certificate, proof bundle, or escalation bundle containing an
+unsupported schema value or malformed/unrepresentable v1 object is rejected
+before translation; the consumer must not ignore the semantic-bearing object.
+Candidate scanning/building without certificate export is non-promoting
+independent recheck and may use a legacy certificate as unknown-generation
+input. Writing `.lean-cert.json` is semantic-sensitive evidence production, so
+every consumed atom must carry valid current metadata; legacy absence fails
+closed and is never recorded as a default mode. See
+[`BRIDGE_HARNESS_SPEC.md`](BRIDGE_HARNESS_SPEC.md#evidence-generation-consumer-gate)
+for the full consumer classification and evidence-pin comparison caveats.
 
 ## Bridge acceptance invariant
 
@@ -64,8 +78,10 @@ The bridge is a complement for Z3 `unknown` obligations only. A candidate can be
 4. The exported atom and `lean_result_metadata` both carry the current `bridge_lemma_hash`.
 5. The kernel-reported axiom set contains only `propext`, `Classical.choice`,
    and `Quot.sound`, with one exception: `Lean.ofReduceBool` is allowed when
-   the atom explicitly carries `encoding: "bv64"` and it is the only extra
-   axiom. The exception covers `bv_decide` kernel reflection, not integers,
+   exact-v1 `evidence_generation.semantic_model.integer_encoding` is `bv64`
+   and it is the only extra axiom. The legacy `encoding` selector alone is not
+   generation evidence and cannot establish the exception. The exception covers
+   `bv_decide` kernel reflection, not integers, unknown generation,
    missing/other encodings, or `Lean.trustCompiler`. A disallowed axiom rejects promotion; missing theorem
    output, a failed audit process, or a timeout records `error` and blocks
    promotion. Dry runs and builds that cannot run because Lake is missing

@@ -5,6 +5,23 @@
     {
       "name": "bv_identity",
       "encoding": "bv64",
+      "evidence_generation": {
+        "schema": "mumei.evidence-generation/v1",
+        "semantic_model": {
+          "integer_encoding": "bv64",
+          "f64_model": "exact_rational"
+        },
+        "additional_checks": {
+          "fixed_width_overflow_check": false
+        },
+        "assurance_checks": {
+          "vacuity_check": false
+        },
+        "execution_envelope": {
+          "status": "deferred",
+          "detail": "synthetic scoped-allowance fixture; execution-envelope policy is deferred"
+        }
+      },
       "z3_check_result": "lean_verified",
       "status": "verified",
       "lean_result_metadata": {

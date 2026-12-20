@@ -6,7 +6,7 @@ Machine-readable mapping: [`inventory/mumei-lean-option-surface-mapping.v1.json`
 This is a static inventory, not runtime effective configuration, an evidence verdict,
 or adoption guidance. A lane binding does not establish that the lane executed.
 
-`deprecated`: 1, `experimental`: 1, `internal`: 18, `inventoried`: 98
+`deprecated`: 1, `experimental`: 1, `internal`: 18, `inventoried`: 99
 
 | Canonical ID | Surface | Status | Capabilities / lane | Facets | Applicability / reason |
 |---|---|---|---|---|---|
@@ -68,6 +68,7 @@ or adoption guidance. A lane binding does not establish that the lane executed.
 | `mumei_lean.cli.check_structural_lemmas.out_dir` | `--out-dir` | `inventoried` | `conformance_traceability` | `artifact_output.path_selection`, `execution_behavior.filesystem_write` | Only when processed by scripts/check_structural_lemmas.py. |
 | `mumei_lean.cli.check_test_lane_registration` | `scripts/check_test_lane_registration.py` | `internal` | — | `execution_behavior.verification_execution` | Only when this surface is used in the relevant execution; static presence does not establish use. **Reason:** Repository CI test selection check; does not accept producer proof evidence. |
 | `mumei_lean.cli.check_translator_acceptance` | `scripts/check_translator_acceptance.py` | `inventoried` | `conformance_traceability` | `execution_behavior.filesystem_read`, `execution_behavior.verification_execution`, `consumer_policy.runtime_policy`, `artifact_output.diagnostic_emission` | Only when this surface is used in the relevant execution; static presence does not establish use. |
+| `mumei_lean.cli.check_translator_acceptance.claim_dir` | `--claim-dir` | `inventoried` | `conformance_traceability` | `artifact_output.path_selection`, `execution_behavior.filesystem_write` | Emits a historical claim and input manifests after the checker runs; does not admit evidence. |
 | `mumei_lean.cli.check_translator_acceptance.evidence` | `evidence` | `inventoried` | `conformance_traceability` | `execution_behavior.filesystem_read`, `trust_admission.external_certificate_acceptance` | Only when processed by scripts/check_translator_acceptance.py. |
 | `mumei_lean.cli.check_translator_acceptance.help` | `-h`, `--help` | `inventoried` | `conformance_traceability` | `operational.general` | Prints usage and exits without executing the command. |
 | `mumei_lean.cli.check_translator_acceptance.output` | `--output` | `inventoried` | `conformance_traceability` | `artifact_output.path_selection`, `artifact_output.diagnostic_emission` | Only when processed by scripts/check_translator_acceptance.py. |

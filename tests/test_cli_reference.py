@@ -277,6 +277,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/check_structural_lemmas.py": ["--out-dir"],
         "scripts/check_translator_acceptance.py": [
             "--output",
+            "--claim-dir",
             "--report-only",
         ],
         "scripts/export_cert.py": [

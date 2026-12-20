@@ -5,6 +5,10 @@ the schema changes upstream. The additive `evidence_generation` definition is
 the same closed `mumei.evidence-generation/v1` object used by the consumer
 gate; absence remains unknown-generation evidence rather than a default mode.
 
+`external-check-claim.schema.json` is also synced from mumei, where the
+Claim Book consumes the v1 claim. It describes a reported outcome and its
+freshness key, not an acceptance or certificate surface.
+
 `translator-replay-evidence.schema.json`, `translator-acceptance-report.schema.json`,
 `bridge-inventory.schema.json`, and `bridge-execution.schema.json` are local
 mumei-lean evidence contracts. They are intentionally strict v1 schemas and

@@ -10,23 +10,26 @@ kernel or certificate gate.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
 
 try:
+    from .external_check_claim import write_claim_bundle
     from .translator_acceptance import (
         acceptance_report_json,
         evaluate_replay_evidence,
-        sha256_file_bytes,
+        read_integer_inventory,
         strict_json_loads,
         validate_replay_evidence,
     )
 except ImportError:  # pragma: no cover - direct script execution
+    from external_check_claim import write_claim_bundle  # type: ignore
     from translator_acceptance import (  # type: ignore
         acceptance_report_json,
         evaluate_replay_evidence,
-        sha256_file_bytes,
+        read_integer_inventory,
         strict_json_loads,
         validate_replay_evidence,
     )
@@ -41,10 +44,16 @@ def build_parser() -> argparse.ArgumentParser:
         )
     )
     parser.add_argument("evidence", type=Path, help="translator replay evidence JSON")
-    parser.add_argument(
+    outputs = parser.add_mutually_exclusive_group()
+    outputs.add_argument(
         "--output",
         type=Path,
         help="write the acceptance report JSON here instead of stdout",
+    )
+    outputs.add_argument(
+        "--claim-dir",
+        type=Path,
+        help="write the acceptance report, input manifests and historical claim to a new directory",
     )
     parser.add_argument(
         "--report-only",
@@ -73,9 +82,23 @@ def main() -> int:
             print(f"error: {problem}", file=sys.stderr)
         return 2
 
-    report = evaluate_replay_evidence(payload, evidence_sha256=sha256_file_bytes(args.evidence))
+    evidence_sha256 = hashlib.sha256(raw).hexdigest()
+    integer_inventory = read_integer_inventory(payload)
+    report = evaluate_replay_evidence(
+        payload, evidence_sha256=evidence_sha256, integer_inventory=integer_inventory,
+    )
     rendered = acceptance_report_json(report)
-    if args.output is not None:
+    if args.claim_dir is not None:
+        try:
+            write_claim_bundle(
+                args.claim_dir, evidence_sha256=evidence_sha256,
+                report=report, report_bytes=rendered.encode("utf-8"),
+                report_only=args.report_only, integer_inventory_sha256=integer_inventory.sha256,
+            )
+        except OSError:
+            print("error: cannot write claim bundle to a new directory", file=sys.stderr)
+            return 2
+    elif args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered, encoding="utf-8")
     else:

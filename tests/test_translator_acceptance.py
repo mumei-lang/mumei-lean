@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -959,6 +961,93 @@ def test_acceptance_cli_passes_clean_evidence_and_emits_schema_valid_report(tmp_
     _schema_validator(REPORT_SCHEMA_PATH).validate(report)
     assert report["summary"]["certificate_promotion_permitted"] == 1
     assert report["results"][0]["production_correctness_claim"] == "not_established"
+
+
+@pytest.mark.parametrize(
+    ("kernel", "report_only", "exit_code", "outcome"),
+    [
+        ("passed", False, 0, "passed"),
+        ("failed", False, 1, "failed"),
+        ("failed", True, 0, "failed"),
+        ("not_run", False, 1, "inconclusive"),
+        ("error", True, 0, "inconclusive"),
+    ],
+)
+def test_external_claim_reports_exact_run_bytes(tmp_path, kernel, report_only, exit_code, outcome):
+    evidence = make_evidence()
+    evidence["pairs"][0]["acceptance_inputs"]["kernel"]["status"] = kernel
+    artifact = tmp_path / "evidence.json"
+    artifact.write_bytes(json.dumps(evidence, indent=1).encode() + b"\r\n")
+    bundle = tmp_path / "run"
+    options = ["--report-only"] if report_only else []
+    proc = run_cli(artifact, "--claim-dir", bundle, *options)
+    assert proc.returncode == exit_code, proc.stderr
+    assert proc.stdout == ""
+    claim = _load_json(bundle / "claim.json")
+    _schema_validator(REPO_ROOT / "schema/external-check-claim.schema.json").validate(claim)
+    assert claim["reported_outcome"] == outcome
+    assert _load_json(bundle / "options.json") == {"report_only": report_only}
+    assert claim["freshness_key"] == {
+        f"{name}_sha256": hashlib.sha256(path.read_bytes()).hexdigest()
+        for name, path in [
+            ("artifact", artifact),
+            *((name, bundle / f"{name}.json") for name in ("toolchain", "options", "profile")),
+        ]
+    }
+    report = bundle / "report.json"
+    assert claim["provenance"]["report_sha256"] == hashlib.sha256(report.read_bytes()).hexdigest()
+    assert _load_json(report)["evidence_sha256"] == claim["freshness_key"]["artifact_sha256"]
+    assert report.read_bytes() == run_cli(artifact, *options).stdout.encode()
+
+
+def test_external_claim_is_not_updated_on_non_claim_or_invalid_runs(tmp_path):
+    artifact = tmp_path / "evidence.json"
+    artifact.write_text(json.dumps(make_evidence()), encoding="utf-8")
+    bundle = tmp_path / "run"
+    assert run_cli(artifact, "--claim-dir", bundle).returncode == 0
+    original = {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in bundle.iterdir()}
+    assert run_cli("--help").returncode == 0
+    assert run_cli(artifact).returncode == 0
+    assert run_cli(artifact, "--claim-dir", bundle).returncode == 2
+    assert run_cli(artifact, "--claim-dir", bundle, "--output", tmp_path / "report").returncode == 2
+    artifact.write_text('{"schema": 1, "schema": 2}', encoding="utf-8")
+    unused = tmp_path / "unused"
+    assert run_cli(artifact, "--claim-dir", unused).returncode == 2
+    assert not unused.exists()
+    assert {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in bundle.iterdir()} == original
+
+
+def test_external_claim_round_trips_through_rust_consumer(tmp_path):
+    consumer = os.environ.get("MUMEI_EXTERNAL_CLAIM_TEST_CORE")
+    if not consumer:
+        pytest.skip("set MUMEI_EXTERNAL_CLAIM_TEST_CORE to the core checkout with a built debug CLI")
+    core = Path(consumer)
+    artifact = tmp_path / "evidence.json"
+    artifact.write_text(json.dumps(make_evidence()), encoding="utf-8")
+    bundle = tmp_path / "run"
+    assert run_cli(artifact, "--claim-dir", bundle).returncode == 0
+    assert (core / "schema/external-check-claim.schema.json").read_bytes() == (
+        REPO_ROOT / "schema/external-check-claim.schema.json"
+    ).read_bytes()
+    inputs = [artifact, *(bundle / f"{name}.json" for name in ("toolchain", "options", "profile"))]
+
+    def project(paths):
+        proc = subprocess.run(
+            [str(core / "target/debug/mumei"), "claims", str(core / "std/contracts.mm"),
+             "--external-check-claim", str(bundle / "claim.json"), *map(str, paths),
+             "--out-dir", str(tmp_path), "--format", "json"],
+            cwd=core, text=True, capture_output=True, check=False,
+        )
+        assert proc.returncode == 0, proc.stderr
+        return _load_json(tmp_path / "claimbook.json")["external_check"]
+
+    assert project(inputs)["status"] == "freshness_only"
+    for index, dimension in enumerate(("artifact", "toolchain", "options", "profile")):
+        changed = tmp_path / f"changed-{dimension}.json"
+        changed.write_bytes(inputs[index].read_bytes() + b" ")
+        paths = inputs.copy()
+        paths[index] = changed
+        assert project(paths) == {"status": "stale", "check": "translator_acceptance", "changed_dimensions": [dimension]}
 
 
 def test_acceptance_cli_emits_bounded_integer_semantic_correspondence(tmp_path):

@@ -96,6 +96,7 @@ SCRIPTS = {
         TRACE, option(READ, VERIFY, RUNTIME, DIAGNOSTIC), {
             "help": HELP, "evidence": option(READ, TRUST),
             "output": option(PATH, DIAGNOSTIC),
+            "claim_dir": option(PATH, WRITE, when="Emits a historical claim and input manifests after the checker runs; does not admit evidence."),
             "report_only": option(RUNTIME, when="Reports the decision without enforcing acceptance via the exit status."),
         },
     ),

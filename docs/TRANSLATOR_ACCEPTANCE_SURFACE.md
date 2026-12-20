@@ -59,6 +59,45 @@ metadata and the checker can fail closed on it explicitly.
 
 By default the checker exits nonzero if any pair is blocked or any atom was omitted from the replay pairs. Use `--report-only` to inspect blocked or incomplete evidence without using the result as a gate.
 
+### Recording a historical claim
+
+```sh
+python scripts/check_translator_acceptance.py evidence.json --claim-dir acceptance-run
+```
+
+`--claim-dir` is an alternative to `--output`. It runs the acceptance
+checker and writes `report.json`, three input manifests, and finally
+`claim.json` in a new directory. Existing directories are not overwritten;
+without this option, the checker never writes a claim. This runs the replay
+acceptance checker, not the earlier kernel build or axiom audit whose results
+the replay evidence records.
+
+`claim.json` follows the [external check claim schema](../schema/external-check-claim.schema.json).
+It hashes these exact byte sequences with SHA-256 (lowercase hexadecimal):
+
+| Claim field | Bytes |
+|---|---|
+| `artifact_sha256` | Original replay file, as read and validated by this invocation |
+| `toolchain_sha256` | `toolchain.json`: the expected translator version and bridge lemma hash used by the checker, the byte digest of the local integer inventory read (or null), and the Python implementation/version |
+| `options_sha256` | `options.json`: effective `report_only` setting (which affects exit status, not the reported outcome) |
+| `profile_sha256` | `profile.json`: the checker policy version, report schema, and the blocking reasons classified as incomplete |
+| `provenance.report_sha256` | Written `report.json`, including its final newline |
+
+Each manifest is UTF-8 JSON with recursively sorted keys, compact separators,
+ASCII escapes, and one trailing LF. Do not reserialize it when comparing its
+digest. The files emitted with a claim describe that run, not an independent
+snapshot of today's inputs. Consumers must select their current inputs
+separately. Drift in the translator version or bridge lemma hash contributes
+to the general `stale` state in Claim Book; the checker still reports
+`stale_translator_or_bridge_inventory` for incompatible replay evidence. A
+matching key is `freshness_only`, not a repeat run or a verified outcome.
+
+The claim reports `failed` for a definite blocker, even if other pairs are
+incomplete. Otherwise, missing or errored kernel/audit results, omitted pairs,
+or zero evaluated pairs are `inconclusive`; only a nonempty run without
+blockers or omissions is `passed`. Invalid replay input emits no claim.
+The existing report and exit-code rules are unchanged.
+
 ## Horizon-2 bounded integer semantic anchor pilot
 
 `scripts/bridge.py --canonical-contract-report PATH` optionally accepts a `mumei.canonical-contract-report/v1` artifact and adds two coupled fields to each replay pair:

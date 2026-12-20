@@ -268,6 +268,69 @@ SMART_CONTRACT_CEI_LOWERING = "smart_contract_cei_lowering"
 
 BRIDGE_LEMMA_CATALOG_PATH = Path(__file__).resolve().parents[1] / "bridge_lemma_catalog.json"
 
+_OBLIGATION_ID_POC_SCHEMA = "mumei.obligation-id-poc/v1"
+
+
+@dataclass(frozen=True)
+class ObligationIdPocEntry:
+    path: tuple[str, str, str, int]
+    query: tuple[str, str, int, str, str]
+    query_id: str
+
+
+def _obligation_id_poc_digest(domain: str, value: list[Any]) -> str:
+    encoded = json.dumps(
+        [_OBLIGATION_ID_POC_SCHEMA, domain, value], ensure_ascii=False, separators=(",", ":")
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _obligation_id_poc_index(value: Any) -> bool:
+    return type(value) is int and 0 <= value < 2**64
+
+
+def read_obligation_id_poc(projection: Any) -> dict[str, ObligationIdPocEntry]:
+    """Index the read-only projection by path ID, never for proof acceptance."""
+    if not isinstance(projection, dict) or projection.get("schema") != _OBLIGATION_ID_POC_SCHEMA:
+        raise ValueError("unsupported obligation ID projection")
+    if projection.get("status") == "collision":
+        raise ValueError("producer rejected an obligation ID collision")
+    rows = projection.get("obligations")
+    if projection.get("status") != "ok" or not isinstance(rows, list) or not rows:
+        raise ValueError("invalid obligation ID projection")
+
+    by_path: dict[str, ObligationIdPocEntry] = {}
+    by_query: dict[str, list[Any]] = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("invalid obligation ID entry")
+        path, query = row.get("path"), row.get("query")
+        if (
+            not isinstance(path, list) or len(path) != 4
+            or not isinstance(path[0], str) or not path[0]
+            or path[1:3] != ["requires", "contract_root"]
+            or not _obligation_id_poc_index(path[3])
+        ):
+            raise ValueError("invalid obligation path tuple")
+        if (
+            not isinstance(query, list) or len(query) != 5
+            or query[:2] != ["int", "i64"] or not _obligation_id_poc_index(query[2])
+            or query[3] not in ("eq", "ne", "lt", "le", "gt", "ge")
+            or not isinstance(query[4], str)
+            or re.fullmatch(r"0|-?[1-9][0-9]{0,18}", query[4]) is None
+            or not -(2**63) <= int(query[4]) < 2**63
+        ):
+            raise ValueError("invalid obligation query tuple")
+        path_id = _obligation_id_poc_digest("path", path)
+        query_id = _obligation_id_poc_digest("query", query)
+        if row.get("path_id") != path_id or row.get("query_id") != query_id:
+            raise ValueError("obligation ID does not match its tuple")
+        if path_id in by_path or by_query.setdefault(query_id, query) != query:
+            raise ValueError("obligation ID collision")
+        # Equal query IDs do not bypass existing dependency or freshness checks.
+        by_path[path_id] = ObligationIdPocEntry(tuple(path), tuple(query), query_id)
+    return by_path
+
 
 def load_bridge_lemma_catalog(
     path: Path = BRIDGE_LEMMA_CATALOG_PATH,

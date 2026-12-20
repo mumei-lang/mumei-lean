@@ -1,0 +1,125 @@
+{
+  "schema": "mumei.obligation-id-poc/v1",
+  "status": "ok",
+  "obligations": [
+    {
+      "path_id": "ada73268f0adf1608570f12e1dec4fa25707dbc50a789f91c55a189360df8687",
+      "query_id": "910665f1b9add2eeb97f126a5b4afb4128d839c12840fbb8f92a1f4d2efddc8a",
+      "path": [
+        "original",
+        "requires",
+        "contract_root",
+        0
+      ],
+      "query": [
+        "int",
+        "i64",
+        0,
+        "ge",
+        "0"
+      ]
+    },
+    {
+      "path_id": "4c5c4222a2a54433085c6b985d50d2ba7aa0ecae9c24f7c0a2021706506b0ccf",
+      "query_id": "25f3523dd7e5e06f9890e9b409550fcd722c512f35f38b7533535c5051cf9b30",
+      "path": [
+        "original",
+        "requires",
+        "contract_root",
+        1
+      ],
+      "query": [
+        "int",
+        "i64",
+        0,
+        "lt",
+        "10"
+      ]
+    },
+    {
+      "path_id": "43383be05402180f440a8cfd7485d2ded80a2dd16b98993117d3787f1a215612",
+      "query_id": "910665f1b9add2eeb97f126a5b4afb4128d839c12840fbb8f92a1f4d2efddc8a",
+      "path": [
+        "renamed",
+        "requires",
+        "contract_root",
+        0
+      ],
+      "query": [
+        "int",
+        "i64",
+        0,
+        "ge",
+        "0"
+      ]
+    },
+    {
+      "path_id": "02ee5c0517aae8f18e0baf6eb2e18cf43eb9738c75723f3b0521b3198d2c6b97",
+      "query_id": "25f3523dd7e5e06f9890e9b409550fcd722c512f35f38b7533535c5051cf9b30",
+      "path": [
+        "renamed",
+        "requires",
+        "contract_root",
+        1
+      ],
+      "query": [
+        "int",
+        "i64",
+        0,
+        "lt",
+        "10"
+      ]
+    },
+    {
+      "path_id": "873736252f2468569d0a8d59a1200d780297b892f8659ee76f2cc15eebe8c44e",
+      "query_id": "67f71da1fabeb26673765b578b9e1c9c452af94aa75dd6b1c4cce86bd95ea234",
+      "path": [
+        "stricter",
+        "requires",
+        "contract_root",
+        0
+      ],
+      "query": [
+        "int",
+        "i64",
+        0,
+        "ge",
+        "1"
+      ]
+    },
+    {
+      "path_id": "279d2197ff6918672ee4d653dceb51993f16f2487c3ebc4c9ad92c26360d9166",
+      "query_id": "ac7f544086f12b88cd34296a4bfb187f42e024cdd504254fdb58b5873486ee53",
+      "path": [
+        "later_slot",
+        "requires",
+        "contract_root",
+        0
+      ],
+      "query": [
+        "int",
+        "i64",
+        1,
+        "ge",
+        "0"
+      ]
+    },
+    {
+      "path_id": "0c5928dc03275afb60ec94ee4c84189a94caedb467394a54c68ff10b339d9de5",
+      "query_id": "0f44b381483c7924b4dda9a7f7dca3b9914c9555731c226707736c00b110519f",
+      "path": [
+        "arithmetic",
+        "requires",
+        "contract_root",
+        1
+      ],
+      "query": [
+        "int",
+        "i64",
+        0,
+        "ne",
+        "17"
+      ]
+    }
+  ]
+}

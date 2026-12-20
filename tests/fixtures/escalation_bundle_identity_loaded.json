@@ -1,0 +1,199 @@
+{
+  "version": "1.0",
+  "bundle_schema_version": 2,
+  "timestamp": "2026-12-20T17:24:41Z",
+  "file": "escalation_bundle_identity.mm",
+  "mumei_version": "0.7.6",
+  "summary": {
+    "total_atoms": 3,
+    "candidate_count": 2,
+    "by_reason": {
+      "nonlinear_arithmetic": 2
+    },
+    "by_logic_fragment": {
+      "nonlinear_arithmetic": 2
+    },
+    "by_z3_result_class": {
+      "unknown": 2
+    },
+    "by_encoding": {
+      "int": 2
+    }
+  },
+  "candidates": [
+    {
+      "name": "fermat_positive",
+      "z3_check_result": "unknown",
+      "z3_result_class": "unknown",
+      "status": "escalation_candidate",
+      "content_hash": "5c195e0227c10cd2df8672ac81f5fa8922ace7d088bfccafcf622f338d2091c1",
+      "proof_hash": "8eeede68f6d0ad71843d1bc765144e7e6ed53ea082fb841c3bc965f2badfe9c0",
+      "dependencies": [
+        "identity"
+      ],
+      "effects": [],
+      "requires": "x > 0 && y > 0 && z > 0",
+      "ensures": "x * x * x + y * y * y != z * z * z",
+      "body_expr": "{ identity(x) }",
+      "body_summary": "{ identity(x) }",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "nonlinear_arithmetic",
+      "logic_fragment_tags": [
+        "nonlinear_arithmetic"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "result": "result",
+        "x": "x",
+        "y": "y",
+        "z": "z"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "x",
+            "lean_name": "x",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "y",
+            "lean_name": "y",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "z",
+            "lean_name": "z",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(x > 0 && y > 0 && z > 0) -> (x * x * x + y * y * y != z * z * z)",
+        "provenance_span": {
+          "file": "escalation_bundle_identity.mm",
+          "line": 6,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "integer_overflow_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior."
+        ],
+        "proof_trace_hints": [
+          "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_i64_overflow_bridge",
+          "mumei_i64_add_overflow_bridge",
+          "mumei_div_by_zero_bridge"
+        ]
+      },
+      "obligation_kind": "postcondition"
+    },
+    {
+      "name": "fermat_negative",
+      "z3_check_result": "unknown",
+      "z3_result_class": "unknown",
+      "status": "escalation_candidate",
+      "content_hash": "4c4d4fd4aec79db269e20dac8453a8d61e9a56d537576a4efe4f02043bd4831b",
+      "proof_hash": "60fa9188322993868caee6ab540baafb684953c6cbd924c21a62ecbfef6b8d4d",
+      "dependencies": [
+        "identity"
+      ],
+      "effects": [],
+      "requires": "x < 0 && y < 0 && z < 0",
+      "ensures": "x * x * x + y * y * y != z * z * z",
+      "body_expr": "{ identity(z) }",
+      "body_summary": "{ identity(z) }",
+      "encoding": "int",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "nonlinear_arithmetic",
+      "logic_fragment_tags": [
+        "nonlinear_arithmetic"
+      ],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "result": "result",
+        "x": "x",
+        "y": "y",
+        "z": "z"
+      },
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "x",
+            "lean_name": "x",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "y",
+            "lean_name": "y",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "z",
+            "lean_name": "z",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(x < 0 && y < 0 && z < 0) -> (x * x * x + y * y * y != z * z * z)",
+        "provenance_span": {
+          "file": "escalation_bundle_identity.mm",
+          "line": 11,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "integer_overflow_bridge",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [
+          "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior."
+        ],
+        "proof_trace_hints": [
+          "assert mumei_i64_in_range hypotheses before applying arithmetic lemmas"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_i64_overflow_bridge",
+          "mumei_i64_add_overflow_bridge",
+          "mumei_div_by_zero_bridge"
+        ]
+      },
+      "obligation_kind": "postcondition"
+    }
+  ]
+}

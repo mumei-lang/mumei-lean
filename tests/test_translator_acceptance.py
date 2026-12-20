@@ -1010,11 +1010,74 @@ def test_external_claim_is_not_updated_on_non_claim_or_invalid_runs(tmp_path):
     assert run_cli(artifact).returncode == 0
     assert run_cli(artifact, "--claim-dir", bundle).returncode == 2
     assert run_cli(artifact, "--claim-dir", bundle, "--output", tmp_path / "report").returncode == 2
-    artifact.write_text('{"schema": 1, "schema": 2}', encoding="utf-8")
     unused = tmp_path / "unused"
-    assert run_cli(artifact, "--claim-dir", unused).returncode == 2
+    sentinel = "FAKE_SECRET_NEVER_EMIT"
+    for malformed in (
+        f'{{"{sentinel}": 1, "{sentinel}": 2}}',
+        json.dumps({**make_evidence(), sentinel: True}),
+        json.dumps(make_evidence()).replace('"sample_atom"', r'"\ud800"'),
+    ):
+        artifact.write_text(malformed, encoding="utf-8")
+        proc = run_cli(artifact, "--claim-dir", unused)
+        assert proc.returncode == 2
+        assert not proc.stdout
+        assert sentinel not in proc.stderr
     assert not unused.exists()
     assert {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in bundle.iterdir()} == original
+
+
+def test_external_claim_updates_outcome_only_after_rerun(tmp_path):
+    evidence = make_evidence()
+    artifact = tmp_path / "evidence.json"
+    artifact.write_text(json.dumps(evidence), encoding="utf-8")
+    initial = tmp_path / "initial"
+    assert run_cli(artifact, "--claim-dir", initial).returncode == 0
+    old_claim = (initial / "claim.json").read_bytes()
+    evidence["pairs"][0]["acceptance_inputs"]["axiom_audit"]["status"] = "rejected"
+    artifact.write_text(json.dumps(evidence), encoding="utf-8")
+    assert (initial / "claim.json").read_bytes() == old_claim
+    rerun = tmp_path / "rerun"
+    assert run_cli(artifact, "--claim-dir", rerun).returncode == 1
+    new_claim = _load_json(rerun / "claim.json")
+    assert new_claim["reported_outcome"] == "failed"
+    assert new_claim["freshness_key"]["artifact_sha256"] != json.loads(old_claim)["freshness_key"]["artifact_sha256"]
+    assert (initial / "claim.json").read_bytes() == old_claim
+
+
+def test_external_claim_binds_manifest_inputs_to_run(tmp_path, monkeypatch):
+    import check_translator_acceptance
+    import external_check_claim
+
+    artifact = tmp_path / "evidence.json"
+    artifact.write_text(json.dumps(make_anchor_evidence()), encoding="utf-8")
+
+    def run(name, expected_code, *options):
+        bundle = tmp_path / name
+        monkeypatch.setattr(sys, "argv", ["checker", str(artifact), "--claim-dir", str(bundle), *options])
+        assert check_translator_acceptance.main() == expected_code
+        return _load_json(bundle / "claim.json"), _load_json(bundle / "report.json")
+
+    original, _ = run("original", 0)
+    manifest = _load_json(tmp_path / "original" / "toolchain.json")
+    assert manifest["integer_inventory_sha256"] == hashlib.sha256(INTEGER_INVENTORY_PATH.read_bytes()).hexdigest()
+
+    def assert_changed(claim, dimension):
+        assert [
+            key for key in original["freshness_key"]
+            if original["freshness_key"][key] != claim["freshness_key"][key]
+        ] == [f"{dimension}_sha256"]
+
+    changed, _ = run("options", 0, "--report-only")
+    assert_changed(changed, "options")
+    with monkeypatch.context() as patch:
+        patch.setattr(external_check_claim, "PROFILE_VERSION", "translator-acceptance/v2")
+        changed, _ = run("profile", 0)
+        assert_changed(changed, "profile")
+    monkeypatch.setattr(check_translator_acceptance, "TRANSLATOR_VERSION", "different-version")
+    changed, report = run("toolchain", 1)
+    assert_changed(changed, "toolchain")
+    assert changed["reported_outcome"] == "failed"
+    assert "stale_translator_or_bridge_inventory" in report["results"][0]["blocking_reasons"]
 
 
 def test_external_claim_round_trips_through_rust_consumer(tmp_path):

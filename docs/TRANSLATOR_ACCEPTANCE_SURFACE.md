@@ -85,7 +85,10 @@ It hashes these exact byte sequences with SHA-256 (lowercase hexadecimal):
 
 Each manifest is UTF-8 JSON with recursively sorted keys, compact separators,
 ASCII escapes, and one trailing LF. Do not reserialize it when comparing its
-digest. The files emitted with a claim describe that run, not an independent
+digest. The checker uses the expected translator metadata and exit policy from
+those manifest bytes, and classifies the report with the recorded profile.
+Bump the profile version when changing the acceptance or outcome policy.
+The files emitted with a claim describe that run, not an independent
 snapshot of today's inputs. Consumers must select their current inputs
 separately. Drift in the translator version or bridge lemma hash contributes
 to the general `stale` state in Claim Book; the checker still reports

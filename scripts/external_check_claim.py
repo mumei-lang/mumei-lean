@@ -21,14 +21,40 @@ def _sha256(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
-def _reported_outcome(report: dict[str, Any]) -> str:
+def _reported_outcome(report: dict[str, Any], incomplete_blockers: list[str]) -> str:
     blockers = {reason for result in report["results"] for reason in result["blocking_reasons"]}
-    if blockers - INCOMPLETE_BLOCKERS:
+    if blockers.difference(incomplete_blockers):
         return "failed"
     summary = report["summary"]
     if blockers or summary["omitted_pairs"] or not summary["total_pairs"]:
         return "inconclusive"
     return "passed"
+
+
+def toolchain_bytes(
+    translator_version: str, bridge_lemma_hash: str, integer_inventory_sha256: str | None,
+) -> bytes:
+    # Translator/lemma drift is one source of the consumer's generalized stale
+    # state. The evaluator still owns stale_translator_or_bridge_inventory.
+    return _json_bytes({
+        "translator_version": translator_version,
+        "bridge_lemma_hash": bridge_lemma_hash,
+        "integer_inventory_sha256": integer_inventory_sha256,
+        "python_implementation": sys.implementation.name,
+        "python_version": list(sys.version_info),
+    })
+
+
+def options_bytes(report_only: bool) -> bytes:
+    return _json_bytes({"report_only": report_only})
+
+
+def profile_bytes(report_schema: str) -> bytes:
+    return _json_bytes({
+        "profile": PROFILE_VERSION,
+        "report_schema": report_schema,
+        "incomplete_blocking_reasons": sorted(INCOMPLETE_BLOCKERS),
+    })
 
 
 def write_claim_bundle(
@@ -37,23 +63,10 @@ def write_claim_bundle(
     evidence_sha256: str,
     report: dict[str, Any],
     report_bytes: bytes,
-    report_only: bool,
-    integer_inventory_sha256: str | None,
+    toolchain: bytes,
+    options: bytes,
+    profile: bytes,
 ) -> None:
-    # Translator/lemma drift is one source of the consumer's generalized stale
-    # state. The evaluator still owns stale_translator_or_bridge_inventory.
-    toolchain = _json_bytes({
-        **report["translator_expectation"]["expected"],
-        "integer_inventory_sha256": integer_inventory_sha256,
-        "python_implementation": sys.implementation.name,
-        "python_version": list(sys.version_info),
-    })
-    options = _json_bytes({"report_only": report_only})
-    profile = _json_bytes({
-        "profile": PROFILE_VERSION,
-        "report_schema": report["schema"],
-        "incomplete_blocking_reasons": sorted(INCOMPLETE_BLOCKERS),
-    })
     claim = _json_bytes({
         "schema": CLAIM_SCHEMA,
         "check": "translator_acceptance",
@@ -64,7 +77,7 @@ def write_claim_bundle(
             "profile_sha256": _sha256(profile),
         },
         "provenance": {"report_sha256": _sha256(report_bytes)},
-        "reported_outcome": _reported_outcome(report),
+        "reported_outcome": _reported_outcome(report, json.loads(profile)["incomplete_blocking_reasons"]),
     })
     directory.mkdir(parents=True, exist_ok=False)
     for name, raw in (

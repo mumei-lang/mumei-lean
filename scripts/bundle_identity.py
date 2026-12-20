@@ -36,6 +36,12 @@ def _load_identity(path: Path, kind: str) -> object:
         )
         if not isinstance(bundle, dict) or not isinstance(bundle.get("timestamp"), str):
             raise ValueError("missing or invalid envelope timestamp")
+        if not isinstance(bundle.get("candidates"), list) or not isinstance(
+            bundle.get("summary"), dict
+        ):
+            raise ValueError("invalid escalation bundle envelope")
+        # Reject lone surrogate escapes before omitting the timestamp.
+        bundle["timestamp"].encode("utf-8")
         del bundle["timestamp"]
         return _identity(bundle)
     except (OSError, ValueError, ArithmeticError, RecursionError):
@@ -45,9 +51,13 @@ def _load_identity(path: Path, kind: str) -> object:
 def compare_escalation_bundles(loaded: Path, regenerated: Path) -> None:
     """Reject the whole bundle on drift; never return individual candidates.
 
+    As in mumei's `compare_loaded_escalation_bundle`, only the envelope
+    timestamp is excluded. Object order and JSON formatting are immaterial;
+    array order and JSON value types are not.
+
     The reference must come directly from an independent mumei run. Its full
-    JSON shape is the contract: unexpected or missing fields fail comparison
-    without a second copy of the producer schema or a bridge projection.
+    JSON shape makes unexpected or missing fields fail comparison. This is
+    not a standalone schema validator or a live bridge acceptance gate.
     """
     if _load_identity(loaded, "loaded") != _load_identity(regenerated, "regenerated"):
         raise ValueError("escalation bundle evidence identity mismatch")

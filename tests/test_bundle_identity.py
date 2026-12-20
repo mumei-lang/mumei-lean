@@ -50,6 +50,16 @@ def test_json_formatting_and_object_order_are_not_identity(tmp_path, bundle):
     compare_escalation_bundles(path, REGENERATED)
 
 
+def test_only_envelope_timestamp_is_excluded(tmp_path, bundle):
+    evidence = {"example_backend": {"timestamp": "before"}}
+    bundle["candidates"][1]["escalation_evidence"] = evidence
+    reference = _write_bundle(tmp_path / "reference.json", bundle)
+    evidence["example_backend"]["timestamp"] = "after"
+    loaded = _write_bundle(tmp_path / "loaded.json", bundle)
+    with pytest.raises(ValueError, match="evidence identity mismatch"):
+        compare_escalation_bundles(loaded, reference)
+
+
 @pytest.mark.parametrize(
     ("path", "replacement"),
     [
@@ -123,6 +133,7 @@ def test_rejects_omitted_defaulted_field(tmp_path, bundle):
         ('"z": "z"', '"z": "z", "z": "z"'),
         ('"candidate_count": 2', '"candidate_count": NaN'),
         ('"candidate_count": 2', '"candidate_count":'),
+        ('"timestamp": "', r'"timestamp": "\ud800'),
     ],
 )
 def test_rejects_malformed_json_on_either_side(tmp_path, kind, old, new):
@@ -147,3 +158,18 @@ def test_excluded_timestamp_must_still_be_a_present_string(tmp_path, bundle, tim
     loaded = _write_bundle(tmp_path / "timestamp.json", bundle)
     with pytest.raises(ValueError, match="invalid loaded escalation bundle"):
         compare_escalation_bundles(loaded, REGENERATED)
+
+
+@pytest.mark.parametrize(
+    "not_a_bundle",
+    [
+        {"timestamp": "before", "atoms": []},
+        {"timestamp": "before", "candidates": {}, "summary": {}},
+        {"timestamp": "before", "candidates": [], "summary": []},
+    ],
+)
+def test_matching_non_bundles_do_not_pass(tmp_path, not_a_bundle):
+    loaded = _write_bundle(tmp_path / "loaded.json", not_a_bundle)
+    reference = _write_bundle(tmp_path / "reference.json", {**not_a_bundle, "timestamp": "after"})
+    with pytest.raises(ValueError, match="invalid loaded escalation bundle"):
+        compare_escalation_bundles(loaded, reference)

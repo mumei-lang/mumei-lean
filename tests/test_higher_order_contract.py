@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 
@@ -48,9 +49,54 @@ def test_rejects_wrong_parameter_binding(transfer):
         read_higher_order_transfer(transfer)
 
 
+@pytest.mark.parametrize("side", ["expected", "actual"])
+def test_rejects_result_operand_in_requires_even_with_matching_id(transfer, side):
+    clause = transfer[side]["requires"]
+    clause["source"] = "result >= 0"
+    clause["query"][2] = ["result"]
+    encoded = json.dumps(
+        [transfer["schema"], "query", clause["query"]], separators=(",", ":")
+    ).encode()
+    clause["query_id"] = hashlib.sha256(encoded).hexdigest()
+    with pytest.raises(ValueError, match="invalid higher-order query tuple"):
+        read_higher_order_transfer(transfer)
+
+
+def test_rejects_transfer_without_a_callback_annotation(transfer):
+    for kind in ("requires", "ensures"):
+        transfer["expected"][kind] = {
+            "origin": "default", "source": None, "query": None, "query_id": None,
+        }
+    with pytest.raises(ValueError, match="no callback annotation"):
+        read_higher_order_transfer(transfer)
+
+
+def test_accepts_a_default_clause_without_a_projected_id(transfer):
+    transfer["expected"]["requires"] = {
+        "origin": "default", "source": None, "query": None, "query_id": None,
+    }
+    assert read_higher_order_transfer(transfer)["requires"] == (
+        None, transfer["actual"]["requires"]["query_id"],
+    )
+
+
 def test_rejects_a_different_effect_budget(transfer):
     transfer["expected"]["effects"] = ["Other"]
     with pytest.raises(ValueError, match="incompatible higher-order contract"):
+        read_higher_order_transfer(transfer)
+
+
+@pytest.mark.parametrize(
+    "components",
+    [
+        {"ownership": ["consume"]},
+        {"termination": "n", "termination_status": "declared_measure"},
+        {"cancellation": "unsupported"},
+    ],
+)
+def test_incompatible_components_cannot_be_marked_coherent(transfer, components):
+    transfer["actual"].update(components)
+    with pytest.raises(ValueError, match="invalid higher-order contract component"):
         read_higher_order_transfer(transfer)
 
 

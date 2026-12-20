@@ -340,7 +340,7 @@ def read_obligation_id_poc(projection: Any) -> dict[str, ObligationIdPocEntry]:
     return by_path
 
 
-def _higher_order_operand(value: Any, inputs: list[str], output: str) -> bool:
+def _higher_order_operand(value: Any, inputs: list[str], output: str | None) -> bool:
     if value == ["result"]:
         return output == "i64"
     if not isinstance(value, list) or len(value) != 2:
@@ -357,7 +357,7 @@ def _higher_order_operand(value: Any, inputs: list[str], output: str) -> bool:
 
 
 def _higher_order_clause_id(
-    clause: Any, inputs: list[str], output: str, *, expected: bool
+    clause: Any, inputs: list[str], output: str | None, *, expected: bool
 ) -> str | None:
     origins = ("annotation", "default") if expected else ("declaration", "caller_view", "default")
     if not isinstance(clause, dict) or not {"origin", "source", "query", "query_id"} <= clause.keys():
@@ -386,7 +386,7 @@ def _higher_order_clause_id(
 
 
 def read_higher_order_transfer(row: Any) -> dict[str, tuple[str | None, str | None]]:
-    """Read a metadata-coherent inspection row, not an accepted proof or theorem."""
+    """Read inspection query IDs; None means no ID was projected, not a proof."""
     if not isinstance(row, dict) or row.get("schema") != _HIGHER_ORDER_CONTRACT_SCHEMA:
         raise ValueError("unsupported higher-order transfer")
     if row.get("status") != "metadata_coherent" or "reason" not in row or row["reason"] is not None:
@@ -432,13 +432,22 @@ def read_higher_order_transfer(row: Any) -> dict[str, tuple[str | None, str | No
         or not set(actual["effects"]).issubset(expected["effects"] or [])
     ):
         raise ValueError("incompatible higher-order contract components")
-    return {
+    ids = {
         kind: (
-            _higher_order_clause_id(expected[kind], expected["inputs"], expected["output"], expected=True),
-            _higher_order_clause_id(actual[kind], actual["inputs"], actual["output"], expected=False),
+            _higher_order_clause_id(
+                expected[kind], expected["inputs"],
+                expected["output"] if kind == "ensures" else None, expected=True,
+            ),
+            _higher_order_clause_id(
+                actual[kind], actual["inputs"],
+                actual["output"] if kind == "ensures" else None, expected=False,
+            ),
         )
         for kind in ("requires", "ensures")
     }
+    if all(expected[kind]["origin"] == "default" for kind in ids):
+        raise ValueError("higher-order transfer has no callback annotation")
+    return ids
 
 
 def load_bridge_lemma_catalog(

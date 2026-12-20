@@ -20,7 +20,7 @@ An explicit command-line repository path takes precedence over its environment v
 | `scripts/build_structural_lemma_natural_case_scan.py` | 2 | Scan commit-pinned measurement/audit JSON/JSONL artifacts for recorded Z3 unknown markers. Artifact-inventory evidence only; never translator-correctness, proof-adequacy, approval, or production-acceptance evidence. |
 | `scripts/check_authorization_model.py` | 1 | Build and axiom-audit the independent record authorization model. This does not export certificates or promote any Mumei atom. |
 | `scripts/check_structural_lemmas.py` | 1 | Build and axiom-audit the phase-2 structural lemma lane. Audit-only evidence: this never exports certificates, never promotes atoms, and never claims production translator correctness. |
-| `scripts/check_translator_acceptance.py` | 2 | Validate mumei-lean translator replay evidence and write an acceptance-surface report. This checker does not prove production translator correctness or semantic preservation. |
+| `scripts/check_translator_acceptance.py` | 3 | Validate mumei-lean translator replay evidence and write an acceptance-surface report. This checker does not prove production translator correctness or semantic preservation. |
 | `scripts/export_cert.py` | 5 | Emit a mumei-compatible .lean-cert.json from a lake build run. |
 | `scripts/ingest_cert.py` | 5 | Translate a mumei .proof-cert.json into Lean theorem sources. |
 | `scripts/lean_to_executable.py` | 9 | Compile a Lean 4 executable and copy its .lean-cert.json. |
@@ -117,6 +117,12 @@ Build and axiom-audit the phase-2 structural lemma lane. Audit-only evidence: th
 
 Validate mumei-lean translator replay evidence and write an acceptance-surface report. This checker does not prove production translator correctness or semantic preservation.
 
+### Mutually exclusive groups
+
+| Options | Required |
+|---|---|
+| `--output`, `--claim-dir` | no |
+
 ### Positional arguments
 
 | Argument | Value | Required | Default | Description |
@@ -128,6 +134,7 @@ Validate mumei-lean translator replay evidence and write an acceptance-surface r
 | Option | Value | Required | Default | Description |
 |---|---|---|---|---|
 | `--output` | `<OUTPUT>` | no | — | write the acceptance report JSON here instead of stdout |
+| `--claim-dir` | `<CLAIM_DIR>` | no | — | write the acceptance report, input manifests and historical claim to a new directory |
 | `--report-only` | — | no | — | emit the report but exit zero even when certificate promotion is blocked |
 
 

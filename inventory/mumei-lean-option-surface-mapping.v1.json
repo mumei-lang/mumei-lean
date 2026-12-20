@@ -2908,8 +2908,16 @@
       "value_shape": {
         "allow_abbrev": true,
         "prefix_chars": "-",
-        "mutually_exclusive_groups": [],
-        "builder_digest": "e28733142f3fa371bdae627c65f0e7c867e8bb7346dc3fc32adda7642437df38",
+        "mutually_exclusive_groups": [
+          {
+            "required": false,
+            "members": [
+              "output",
+              "claim_dir"
+            ]
+          }
+        ],
+        "builder_digest": "f7b2912cb190582e518fa4890c42c7e0347404f41a65be568e7a48a216b0f7ba",
         "named_default_digests": {}
       },
       "canonical_id": "mumei_lean.cli.check_translator_acceptance",
@@ -2933,6 +2941,56 @@
       "applicability": {
         "state": "conditionally_applicable",
         "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/check_translator_acceptance.py:claim_dir",
+      "surface_kind": "cli_option",
+      "spelling": "--claim-dir",
+      "surface_spellings": [
+        "--claim-dir"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/check_translator_acceptance.py"
+      },
+      "value_shape": {
+        "dest": "claim_dir",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/check_translator_acceptance.py",
+      "canonical_id": "mumei_lean.cli.check_translator_acceptance.claim_dir",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "artifact_output.path_selection",
+        "execution_behavior.filesystem_write"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Emits a historical claim and input manifests after the checker runs; does not admit evidence.",
         "applicable_capabilities": [
           "conformance_traceability"
         ],

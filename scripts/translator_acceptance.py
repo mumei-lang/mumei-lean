@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Optional
 
@@ -489,7 +490,9 @@ def validate_replay_evidence(payload: Any) -> list[str]:
                 problems.append(f"{path}.semantic_equivalence: unexpected keys {sorted(set(semantic) - _SEMANTIC_KEYS)}")
             if semantic.get("status") not in SEMANTIC_EQUIVALENCE_STATUSES:
                 problems.append(f"{path}.semantic_equivalence.status: expected one of {sorted(SEMANTIC_EQUIVALENCE_STATUSES)}")
-            if semantic.get("status") == "established" and not isinstance(semantic.get("evidence"), dict):
+            if "evidence" in semantic and not isinstance(semantic["evidence"], dict):
+                problems.append(f"{path}.semantic_equivalence.evidence: expected object")
+            elif semantic.get("status") == "established" and "evidence" not in semantic:
                 problems.append(f"{path}.semantic_equivalence.evidence: required when status is established")
     return problems
 
@@ -780,7 +783,14 @@ def _digest_matches(pair: Mapping[str, Any], field: str) -> bool:
     )
 
 
-def _integer_inventory_payload(payload: Mapping[str, Any]) -> tuple[list[Mapping[str, Any]], str, bool]:
+@dataclass(frozen=True)
+class IntegerInventory:
+    entries: tuple[Mapping[str, Any], ...] = ()
+    sha256: str | None = None
+    current: bool = False
+
+
+def read_integer_inventory(payload: Mapping[str, Any]) -> IntegerInventory:
     """Load the referenced integer inventory from this checkout for rechecking.
 
     The evidence artifact remains portable: verification compares the recorded
@@ -796,25 +806,26 @@ def _integer_inventory_payload(payload: Mapping[str, Any]) -> tuple[list[Mapping
             continue
         reference_path = Path(str(reference.get("path", "")))
         if reference_path.is_absolute() or ".." in reference_path.parts:
-            return [], "", False
+            return IntegerInventory()
         candidate = repo_root / reference_path
         try:
             if not candidate.resolve().is_relative_to(repo_root.resolve()):
-                return [], "", False
-            digest = sha256_file_bytes(candidate)
-        except OSError:
-            return [], "", False
+                return IntegerInventory()
+            raw = candidate.read_bytes()
+        except (OSError, RuntimeError, ValueError):
+            return IntegerInventory()
+        digest = hashlib.sha256(raw).hexdigest()
         if digest != reference.get("sha256"):
-            return [], "", False
+            return IntegerInventory(sha256=digest)
         try:
-            inventory = strict_json_loads(candidate.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, ValueError):
-            return [], "", False
-        entries = inventory.get("entries", [])
-        if not isinstance(entries, list):
-            return [], "", False
-        return entries, digest, True
-    return [], "", False
+            inventory = strict_json_loads(raw.decode("utf-8"))
+        except ValueError:
+            return IntegerInventory(sha256=digest)
+        entries = inventory.get("entries") if isinstance(inventory, dict) else None
+        if not isinstance(entries, list) or not all(isinstance(entry, dict) for entry in entries):
+            return IntegerInventory(sha256=digest)
+        return IntegerInventory(tuple(entries), digest, True)
+    return IntegerInventory()
 
 
 def evaluate_replay_evidence(
@@ -823,6 +834,7 @@ def evaluate_replay_evidence(
     expected_translator_version: str = TRANSLATOR_VERSION,
     expected_bridge_lemma_hash: str = BRIDGE_LEMMA_HASH,
     evidence_sha256: Optional[str] = None,
+    integer_inventory: IntegerInventory | None = None,
 ) -> dict[str, Any]:
     """Classify one replay-evidence artifact on the acceptance surface."""
     translator = payload.get("translator", {})
@@ -833,7 +845,8 @@ def evaluate_replay_evidence(
         and observed_hash == expected_bridge_lemma_hash
     )
 
-    inventory_entries, inventory_sha256, inventory_current = _integer_inventory_payload(payload)
+    if integer_inventory is None:
+        integer_inventory = read_integer_inventory(payload)
 
     results: list[dict[str, Any]] = []
     for pair in payload.get("pairs", []):
@@ -862,11 +875,11 @@ def evaluate_replay_evidence(
         agent_candidate = origin.get("kind") == "agent_generated_candidate"
         recorded_anchor = pair.get("semantic_anchor")
         anchor_present = "semantic_anchor" in pair or "canonical_contract" in pair
-        if inventory_current:
+        if integer_inventory.current:
             recomputed_anchor = evaluate_anchor(
                 pair,
-                inventory_entries=inventory_entries,
-                inventory_sha256=inventory_sha256,
+                inventory_entries=integer_inventory.entries,
+                inventory_sha256=integer_inventory.sha256 or "",
             )
         else:
             recomputed_anchor = evaluate_anchor(pair)

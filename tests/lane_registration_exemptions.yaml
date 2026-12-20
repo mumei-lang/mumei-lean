@@ -26,3 +26,8 @@
   tests:
     - tests/test_axiom_audit.py::test_kernel_axiom_audit_lean_e2e
     - tests/test_axiom_audit.py::test_failed_module_rebuild_blocks_stale_olean_audit
+- reason: The external claim round trip requires a separate core checkout and built Rust CLI; CI runs the producer contract tests without those dependencies.
+  owner: mumei-lean maintainers
+  review_date: '2027-03-06'
+  tests:
+    - tests/test_translator_acceptance.py::test_external_claim_round_trips_through_rust_consumer

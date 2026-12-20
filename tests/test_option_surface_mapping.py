@@ -6,6 +6,7 @@ import ast
 import copy
 import json
 import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -15,7 +16,9 @@ from scripts.bridge import main as bridge_main
 from scripts.generate_option_surface_mapping import HUMAN_OUTPUT, build_mapping, main, render_human
 from scripts.validate_option_mapping import (
     CAPABILITY,
+    CONTRACT_DIR,
     OUTPUT,
+    PINS,
     ROOT,
     canonical_row,
     load_contracts,
@@ -215,6 +218,29 @@ def test_rejects_unpinned_upstream_vocabulary(checkout):
     path.write_text(json.dumps(altered))
     with pytest.raises(ValueError, match="unsupported_upstream_contract_pin"):
         load_contracts(checkout)
+
+
+def test_upstream_contract_pins_survive_autocrlf_checkout(tmp_path):
+    if shutil.which("git") is None:
+        pytest.skip("Git is required to exercise checkout attributes")
+
+    def git(*args):
+        subprocess.run(
+            ["git", "-c", "core.autocrlf=true", *args],
+            cwd=tmp_path, check=True, capture_output=True,
+        )
+
+    shutil.copyfile(ROOT / ".gitattributes", tmp_path / ".gitattributes")
+    (tmp_path / CONTRACT_DIR).mkdir(parents=True)
+    paths = [CONTRACT_DIR / name for name in PINS]
+    for path in paths:
+        shutil.copyfile(ROOT / path, tmp_path / path)
+    git("init", "--quiet")
+    git("add", "--", ".gitattributes", *map(str, paths))
+    for path in paths:
+        (tmp_path / path).unlink()
+    git("checkout-index", "--", *map(str, paths))
+    load_contracts(tmp_path)
 
 
 def test_workflow_binding_uses_job_and_canonical_ids_not_command_spelling(

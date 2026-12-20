@@ -20,6 +20,7 @@ BRIDGE_WORKFLOW = ".github/workflows/ci.yml"
 BRIDGE_JOB = "bridge-e2e"
 NAMED_DEFAULTS = {
     "CATALOG": "scripts/sync_contract_constants.py",
+    "DEFAULT_FIXTURES": "scripts/verifier_fault_campaign.py",
     "DEFAULT_TACTIC_SEARCH_TIMEOUT_S": "scripts/tactic_search.py",
     "HISTORY_PATH": "scripts/tactic_history.py",
 }

@@ -23,6 +23,7 @@ CLI_SCRIPTS = (
     ("scripts/ingest_cert.py", "ingest_cert"),
     ("scripts/lean_to_executable.py", "lean_to_executable"),
     ("scripts/sync_contract_constants.py", "sync_contract_constants"),
+    ("scripts/verifier_fault_campaign.py", "verifier_fault_campaign"),
     ("scripts/verify_axiom_audit.py", "verify_axiom_audit"),
 )
 

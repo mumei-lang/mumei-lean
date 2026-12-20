@@ -313,6 +313,13 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--require-siblings",
             "--print",
         ],
+        "scripts/verifier_fault_campaign.py": [
+            "--fixtures",
+            "--output",
+            "--domains",
+            "--fail-on-undetected",
+            "--fail-on-incomplete",
+        ],
         "scripts/verify_axiom_audit.py": [
             "--cert",
             "--raw-audit",

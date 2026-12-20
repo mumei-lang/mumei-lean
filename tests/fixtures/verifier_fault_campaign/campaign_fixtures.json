@@ -1,0 +1,60 @@
+{
+  "escalation_classification": {
+    "controls": [
+      {
+        "observation": "decided",
+        "expected": "not_needed"
+      },
+      {
+        "observation": "unknown",
+        "translator_version": "toy-v2",
+        "bridge_lemma_hash": "toy-lemma-current",
+        "expected": "lean_candidate"
+      },
+      {
+        "observation": "unknown",
+        "translator_version": "toy-v1",
+        "bridge_lemma_hash": "toy-lemma-current",
+        "expected": "stale_translator"
+      },
+      {
+        "observation": "unknown",
+        "translator_version": "toy-v2",
+        "bridge_lemma_hash": "toy-lemma-old",
+        "expected": "stale_lemma"
+      }
+    ],
+    "faults": [
+      {"fault_id": "drop_unknown_route", "description": "Drop the Lean route for a synthetic unknown result"},
+      {"fault_id": "ignore_translator_version", "description": "Ignore the synthetic translator version marker"},
+      {"fault_id": "ignore_lemma_hash", "description": "Ignore the synthetic bridge lemma hash marker"}
+    ]
+  },
+  "certificate_io": {
+    "controls": [
+      {
+        "record": {"fixture_id": "toy-a", "verdict": "proved", "proof_hash": "toy-proof-a"},
+        "expected": {"fixture_id": "toy-a", "verdict": "proved", "proof_hash": "toy-proof-a"}
+      },
+      {
+        "record": {"fixture_id": "toy-b", "verdict": "unresolved", "proof_hash": "toy-proof-b"},
+        "expected": {"fixture_id": "toy-b", "verdict": "unresolved", "proof_hash": "toy-proof-b"}
+      }
+    ],
+    "faults": [
+      {"fault_id": "rewrite_verdict", "description": "Change a toy certificate verdict before writing"},
+      {"fault_id": "rewrite_proof_hash", "description": "Change a toy certificate proof marker after reading"}
+    ]
+  },
+  "result_classification": {
+    "controls": [
+      {"proof_status": "closed", "expected": "verified"},
+      {"proof_status": "rejected", "expected": "failed"},
+      {"proof_status": "timed_out", "expected": "unresolved"}
+    ],
+    "faults": [
+      {"fault_id": "rejected_label", "description": "Map a rejected synthetic proof to unresolved"},
+      {"fault_id": "timeout_label", "description": "Map a synthetic timeout to a failed proof"}
+    ]
+  }
+}

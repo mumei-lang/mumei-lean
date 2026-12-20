@@ -149,6 +149,17 @@ def test_broken_baseline_fails_closed(fixtures, baseline_case):
     assert all(result["details"]["error"] for result in report["results"])
 
 
+@pytest.mark.parametrize("field", ["fixture_id", "verdict", "proof_hash"])
+def test_certificate_baseline_rejects_missing_record_fields(fixtures, field):
+    domain = "certificate_io"
+    control = fixtures[domain]["controls"][0]
+    del control["record"][field]
+    del control["expected"][field]
+    report = campaign.run_campaign(fixtures, [domain])
+    assert report["baseline"][domain]["passed"] is False
+    assert {result["outcome"] for result in report["results"]} == {"incomplete"}
+
+
 def test_report_schema_and_counts(fixtures):
     fixtures["certificate_io"]["faults"][0]["omitted_reason"] = "disabled"
     fixtures["certificate_io"]["faults"][1]["fault_id"] = "unknown_fault"
@@ -283,4 +294,14 @@ def test_cli_reports_output_error(tmp_path):
     result = run_cli("--output", tmp_path)
     assert result.returncode == 2
     assert "could not write campaign report" in result.stderr
+    assert result.stdout == ""
+
+
+def test_cli_rejects_overly_nested_json_without_traceback(tmp_path):
+    path = tmp_path / "nested.json"
+    path.write_text("[" * 10_000 + "]" * 10_000, encoding="utf-8")
+    result = run_cli("--fixtures", path)
+    assert result.returncode == 2
+    assert "could not read fixtures as UTF-8 JSON" in result.stderr
+    assert "Traceback" not in result.stderr
     assert result.stdout == ""

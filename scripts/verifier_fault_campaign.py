@@ -26,8 +26,14 @@ def classify_result(control, fault):
 
 
 def roundtrip_certificate(control, fault):
+    record = control["record"]
+    if not isinstance(record, dict) or any(
+        not isinstance(record.get(field), str) or not record[field].strip()
+        for field in ("fixture_id", "verdict", "proof_hash")
+    ):
+        raise ValueError("malformed synthetic certificate record")
     buffer = io.StringIO()
-    record = dict(control["record"])
+    record = record.copy()
     if fault == "rewrite_verdict":
         record["verdict"] = "different-toy-verdict"
     json.dump(record, buffer)
@@ -224,7 +230,7 @@ def main(argv=None):
             parse_constant=reject_nonfinite_json,
             parse_float=finite_json_float,
         )
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
         parser.error("could not read fixtures as UTF-8 JSON")
     try:
         report = run_campaign(fixtures, args.domains)

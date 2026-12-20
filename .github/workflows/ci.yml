@@ -13,10 +13,12 @@ on:
       - 'examples/**'
       - 'fixtures/**'
       - 'generated/**'
+      - 'inventory/**'
       - 'schema/**'
       - 'scripts/**'
       - 'tests/**'
       - 'docs/CLI_REFERENCE.md'
+      - 'docs/OPTION_SURFACE_MAPPING.md'
       - 'lakefile.lean'
       - 'lake-manifest.json'
       - 'lean-toolchain'
@@ -31,10 +33,12 @@ on:
       - 'examples/**'
       - 'fixtures/**'
       - 'generated/**'
+      - 'inventory/**'
       - 'schema/**'
       - 'scripts/**'
       - 'tests/**'
       - 'docs/CLI_REFERENCE.md'
+      - 'docs/OPTION_SURFACE_MAPPING.md'
       - 'lakefile.lean'
       - 'lake-manifest.json'
       - 'lean-toolchain'
@@ -69,6 +73,11 @@ jobs:
 
       - name: Ruff check (baseline rules; see ruff.toml)
         run: pipx run ruff==0.17.6 check
+
+      - name: Validate static option surface mapping and projections
+        run: |
+          python scripts/validate_option_mapping.py
+          python scripts/generate_option_surface_mapping.py --check
 
       - name: Run offline pytest and check CI lane registration
         env:

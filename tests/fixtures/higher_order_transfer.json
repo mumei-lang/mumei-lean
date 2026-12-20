@@ -1,0 +1,106 @@
+{
+  "schema": "mumei.higher-order-contract/v1",
+  "parameter": 0,
+  "expected": {
+    "owner": "apply",
+    "parameter": 0,
+    "inputs": [
+      "i64"
+    ],
+    "output": "i64",
+    "requires": {
+      "origin": "annotation",
+      "source": "arg0 >= 0",
+      "query": [
+        "int",
+        "ge",
+        [
+          "arg",
+          0
+        ],
+        [
+          "i64",
+          "0"
+        ]
+      ],
+      "query_id": "65b1578444c2f4587918c88128a740bc7408953259e30095ff0a9c156bbe688f"
+    },
+    "ensures": {
+      "origin": "annotation",
+      "source": "result == arg0",
+      "query": [
+        "int",
+        "eq",
+        [
+          "result"
+        ],
+        [
+          "arg",
+          0
+        ]
+      ],
+      "query_id": "b6563e4acb09364a9e72b2d7e375e45bf766332449efe1175096624935a158a0"
+    },
+    "effects": [
+      "Audit"
+    ],
+    "ownership": [
+      "value"
+    ],
+    "termination": null,
+    "termination_status": "not_declared",
+    "cancellation": "not_declared"
+  },
+  "actual": {
+    "owner": "publish",
+    "parameter": null,
+    "inputs": [
+      "i64"
+    ],
+    "output": "i64",
+    "requires": {
+      "origin": "declaration",
+      "source": "n >= 0",
+      "query": [
+        "int",
+        "ge",
+        [
+          "arg",
+          0
+        ],
+        [
+          "i64",
+          "0"
+        ]
+      ],
+      "query_id": "65b1578444c2f4587918c88128a740bc7408953259e30095ff0a9c156bbe688f"
+    },
+    "ensures": {
+      "origin": "declaration",
+      "source": "result == n",
+      "query": [
+        "int",
+        "eq",
+        [
+          "result"
+        ],
+        [
+          "arg",
+          0
+        ]
+      ],
+      "query_id": "b6563e4acb09364a9e72b2d7e375e45bf766332449efe1175096624935a158a0"
+    },
+    "effects": [
+      "Audit"
+    ],
+    "ownership": [
+      "value"
+    ],
+    "termination": null,
+    "termination_status": "not_declared",
+    "cancellation": "not_declared"
+  },
+  "status": "metadata_coherent",
+  "reason": null
+}

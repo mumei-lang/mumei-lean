@@ -1,0 +1,5442 @@
+{
+  "schema_version": "mumei.option-surface-mapping/v1",
+  "mapping_revision": "2026-12-20.1",
+  "producer_repo": "mumei-lang/mumei-lean",
+  "taxonomy_ref": {
+    "schema_version": "mumei.option-taxonomy/v1",
+    "taxonomy_revision": "2026-12-20",
+    "path": "schema/upstream-option-contract/option-taxonomy.v1.json"
+  },
+  "capability_contract_ref": {
+    "schema_version": "mumei.capability-contract/v1",
+    "contract_revision": "2026-12-20",
+    "path": "schema/upstream-option-contract/capability-contract.v1.json"
+  },
+  "generated_by": "scripts/generate_option_surface_mapping.py",
+  "generation_inputs": [
+    {
+      "kind": "argparse_builders_and_source",
+      "path": "scripts/"
+    },
+    {
+      "kind": "environment_registry",
+      "path": "scripts/cli_reference.py"
+    },
+    {
+      "kind": "curated_annotations",
+      "path": "scripts/option_surface_annotations.py"
+    },
+    {
+      "kind": "workflow_jobs_and_environment",
+      "path": ".github/workflows/"
+    },
+    {
+      "kind": "pinned_contracts",
+      "path": "schema/upstream-option-contract/"
+    }
+  ],
+  "canonical_id_compatibility": {
+    "aliases": [
+      {
+        "canonical_id": "mumei_lean.cli.assess_structural_lemma_trigger_applicability.help",
+        "canonical_spelling": "-h",
+        "alias_spellings": [
+          "--help"
+        ]
+      },
+      {
+        "canonical_id": "mumei_lean.cli.bridge.escalation_bundle",
+        "canonical_spelling": "--escalation-bundle",
+        "alias_spellings": [
+          "--ingest-bundle"
+        ]
+      },
+      {
+        "canonical_id": "mumei_lean.cli.bridge.help",
+        "canonical_spelling": "-h",
+        "alias_spellings": [
+          "--help"
+        ]
+      },
+      {
+        "canonical_id": "mumei_lean.cli.build_structural_lemma_natural_case_scan.help",
+        "canonical_spelling": "-h",
+        "alias_spellings": [
+          "--help"
+        ]
+      },
+      {
+        "canonical_id": "mumei_lean.cli.check_authorization_model.help",
+        "canonical_spelling": "-h",
+        "alias_spellings": [
+          "--help"
+        ]
+      },
+      {
+        "canonical_id": "mumei_lean.cli.check_structural_lemmas.help",
+        "canonical_spelling": "-h",
+        "alias_spellings": [
+          "--help"
+        ]
+      },
+      {
+        "canonical_id": "mumei_lean.cli.check_translator_acceptance.help",
+        "canonical_spelling": "-h",
+        "alias_spellings": [
+          "--help"
+        ]
+      },
+      {
+        "canonical_id": "mumei_lean.cli.export_cert.help",
+        "canonical_spelling": "-h",
+        "alias_spellings": [
+          "--help"
+        ]
+      },
+      {
+        "canonical_id": "mumei_lean.cli.ingest_cert.help",
+        "canonical_spelling": "-h",
+        "alias_spellings": [
+          "--help"
+        ]
+      },
+      {
+        "canonical_id": "mumei_lean.cli.lean_to_executable.help",
+        "canonical_spelling": "-h",
+        "alias_spellings": [
+          "--help"
+        ]
+      },
+      {
+        "canonical_id": "mumei_lean.cli.sync_contract_constants.help",
+        "canonical_spelling": "-h",
+        "alias_spellings": [
+          "--help"
+        ]
+      },
+      {
+        "canonical_id": "mumei_lean.cli.verify_axiom_audit.help",
+        "canonical_spelling": "-h",
+        "alias_spellings": [
+          "--help"
+        ]
+      }
+    ],
+    "deprecated_ids": [
+      {
+        "canonical_id": "mumei_lean.cli.bridge.ci_mode",
+        "reason": "Legacy observability mode can return success after a failed Lake build; it skips export in that case."
+      }
+    ],
+    "withdrawn_ids": []
+  },
+  "surfaces": [
+    {
+      "surface_id": "config:bridge_lemma_catalog.json",
+      "surface_kind": "config_key",
+      "spelling": "bridge_lemma_catalog.json",
+      "surface_spellings": [
+        "bridge_lemma_catalog.json"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "project_config",
+        "detail": "bridge_lemma_catalog.json"
+      },
+      "value_shape": {
+        "scope": "bridge catalog resolution"
+      },
+      "canonical_id": "mumei_lean.config.bridge_lemma_catalog_json",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "execution_behavior.code_generation",
+        "trust_admission.evidence_freshness"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "config_file"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "config:data/tactic_search_history.json",
+      "surface_kind": "config_key",
+      "spelling": "data/tactic_search_history.json",
+      "surface_spellings": [
+        "data/tactic_search_history.json"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "project_config",
+        "detail": "data/tactic_search_history.json"
+      },
+      "value_shape": {
+        "scope": "bridge tactic search ordering"
+      },
+      "canonical_id": "mumei_lean.config.data_tactic_search_history_json",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "cache_reuse.proof_cache"
+      ],
+      "evidence_identity_roles": [
+        "cache_or_reuse_identity",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Used when history-based tactic ordering is enabled and the default history file is selected.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "config_file"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "config:lake-manifest.json",
+      "surface_kind": "config_key",
+      "spelling": "lake-manifest.json",
+      "surface_spellings": [
+        "lake-manifest.json"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "project_config",
+        "detail": "lake-manifest.json"
+      },
+      "value_shape": {
+        "scope": "Lake dependency resolution"
+      },
+      "canonical_id": "mumei_lean.config.lake_manifest_json",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "build_artifact"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "consumer_policy.toolchain_pin"
+      ],
+      "evidence_identity_roles": [
+        "consumer_policy",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "build_artifact"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "config_file"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "config:lakefile.lean",
+      "surface_kind": "config_key",
+      "spelling": "lakefile.lean",
+      "surface_spellings": [
+        "lakefile.lean"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "project_config",
+        "detail": "lakefile.lean"
+      },
+      "value_shape": {
+        "scope": "Lean/Lake build targets"
+      },
+      "canonical_id": "mumei_lean.config.lakefile_lean",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "build_artifact"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "execution_behavior.compilation"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "build_artifact"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "config_file"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "config:lean-toolchain",
+      "surface_kind": "config_key",
+      "spelling": "lean-toolchain",
+      "surface_spellings": [
+        "lean-toolchain"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "project_config",
+        "detail": "lean-toolchain"
+      },
+      "value_shape": {
+        "scope": "lean_to_executable.py, verify_axiom_audit.py, CI"
+      },
+      "canonical_id": "mumei_lean.config.lean_toolchain",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "environment.toolchain_resolution",
+        "consumer_policy.toolchain_pin"
+      ],
+      "evidence_identity_roles": [
+        "consumer_policy",
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "config_file"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "env:BRIDGE_RC",
+      "surface_kind": "environment_variable",
+      "spelling": "BRIDGE_RC",
+      "surface_spellings": [
+        "BRIDGE_RC"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "environment_source",
+        "detail": ".github/workflows/lean-bridge-ci.yml"
+      },
+      "value_shape": {
+        "read_sites": {
+          ".github/workflows/lean-bridge-ci.yml": [
+            "job:bridge:step:9"
+          ]
+        }
+      },
+      "canonical_id": "mumei_lean.env.BRIDGE_RC",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [],
+      "effect_facets": [
+        "integration_injection.provenance_metadata"
+      ],
+      "evidence_identity_roles": [
+        "integration_provenance"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "environment"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Weekly bridge scan passes its step exit code to the reporting step; not a caller configuration knob."
+    },
+    {
+      "surface_id": "env:HOME",
+      "surface_kind": "environment_variable",
+      "spelling": "HOME",
+      "surface_spellings": [
+        "HOME"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "environment_source",
+        "detail": "scripts/lean_to_executable.py"
+      },
+      "value_shape": {
+        "read_sites": {
+          "scripts/lean_to_executable.py": [
+            "f52d366d182c3a8d7002d31d3cae9245fe3660dfd1e3216e5db7f17df4edcf8c"
+          ]
+        }
+      },
+      "canonical_id": "mumei_lean.env.HOME",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "build_artifact"
+      ],
+      "effect_facets": [
+        "environment.toolchain_resolution"
+      ],
+      "evidence_identity_roles": [
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "On POSIX systems the home directory can resolve the local elan bin path.",
+        "applicable_capabilities": [
+          "build_artifact"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "environment"
+      ],
+      "secret_value_policy": "omitted"
+    },
+    {
+      "surface_id": "env:LEAN_NUM_THREADS",
+      "surface_kind": "environment_variable",
+      "spelling": "LEAN_NUM_THREADS",
+      "surface_spellings": [
+        "LEAN_NUM_THREADS"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "environment_source",
+        "detail": "scripts/build-target.sh, scripts/build.sh"
+      },
+      "value_shape": {
+        "read_sites": {
+          "scripts/build-target.sh": [
+            "shell_subprocess_assignment"
+          ],
+          "scripts/build.sh": [
+            "shell_subprocess_assignment"
+          ]
+        }
+      },
+      "canonical_id": "mumei_lean.env.LEAN_NUM_THREADS",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [
+        "build_artifact"
+      ],
+      "effect_facets": [
+        "execution_behavior.compilation"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "build_artifact"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "environment"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Build scripts derive and inject this Lake thread count from detected CPUs, overriding caller settings."
+    },
+    {
+      "surface_id": "env:MUMEI_AGENT_REPO",
+      "surface_kind": "environment_variable",
+      "spelling": "MUMEI_AGENT_REPO",
+      "surface_spellings": [
+        "MUMEI_AGENT_REPO"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "environment_source",
+        "detail": "scripts/sync_contract_constants.py"
+      },
+      "value_shape": {
+        "read_sites": {
+          "scripts/sync_contract_constants.py": [
+            "4836d027a6610f0bdb8dfd0797b289fe8833f92fbe569d57f0f5393d564650e5",
+            "743854134ed17b15c21c72bbdbe4427b3793a9bfc9f23d05ca22af549a3c5172"
+          ]
+        },
+        "registry_digest": "58b13e2fb8ed811a0e915a2f867e47b717336e2eafa77bb9c1b026a5cf197b55"
+      },
+      "canonical_id": "mumei_lean.env.MUMEI_AGENT_REPO",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "execution_behavior.filesystem_write"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Fallback only when --mumei-agent-repo is omitted.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "environment"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "env:MUMEI_LEAN_SKIP_LIVE",
+      "surface_kind": "environment_variable",
+      "spelling": "MUMEI_LEAN_SKIP_LIVE",
+      "surface_spellings": [
+        "MUMEI_LEAN_SKIP_LIVE"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "environment_source",
+        "detail": ".github/workflows/ci.yml"
+      },
+      "value_shape": {
+        "read_sites": {
+          ".github/workflows/ci.yml": [
+            "job:python-bridge:step:5"
+          ]
+        }
+      },
+      "canonical_id": "mumei_lean.env.MUMEI_LEAN_SKIP_LIVE",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [],
+      "effect_facets": [
+        "execution_behavior.verification_execution"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "environment"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Offline pytest selector used by contributors and CI, not a bridge evidence-generation mode."
+    },
+    {
+      "surface_id": "env:MUMEI_REPO",
+      "surface_kind": "environment_variable",
+      "spelling": "MUMEI_REPO",
+      "surface_spellings": [
+        "MUMEI_REPO"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "environment_source",
+        "detail": "scripts/sync_contract_constants.py"
+      },
+      "value_shape": {
+        "read_sites": {
+          "scripts/sync_contract_constants.py": [
+            "310ac41504be08500f7d6c61d0fa64ae8f596afea820d37a55e7ad6320dbac20",
+            "4836d027a6610f0bdb8dfd0797b289fe8833f92fbe569d57f0f5393d564650e5"
+          ]
+        },
+        "registry_digest": "58b13e2fb8ed811a0e915a2f867e47b717336e2eafa77bb9c1b026a5cf197b55"
+      },
+      "canonical_id": "mumei_lean.env.MUMEI_REPO",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "execution_behavior.filesystem_write"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Fallback only when --mumei-repo is omitted.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "environment"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "env:OSTYPE",
+      "surface_kind": "environment_variable",
+      "spelling": "OSTYPE",
+      "surface_spellings": [
+        "OSTYPE"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "environment_source",
+        "detail": "scripts/build-target.sh, scripts/build.sh"
+      },
+      "value_shape": {
+        "read_sites": {
+          "scripts/build-target.sh": [
+            "shell_expansion"
+          ],
+          "scripts/build.sh": [
+            "shell_expansion"
+          ]
+        }
+      },
+      "canonical_id": "mumei_lean.env.OSTYPE",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [
+        "build_artifact"
+      ],
+      "effect_facets": [
+        "operational.general"
+      ],
+      "evidence_identity_roles": [
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "build_artifact"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "environment"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Bash platform metadata selects the CPU-count command in build helpers."
+    },
+    {
+      "surface_id": "env:PATH",
+      "surface_kind": "environment_variable",
+      "spelling": "PATH",
+      "surface_spellings": [
+        "PATH"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "environment_source",
+        "detail": "scripts/bridge.py, scripts/lean_to_executable.py, scripts/verify_axiom_audit.py"
+      },
+      "value_shape": {
+        "read_sites": {
+          "scripts/bridge.py": [
+            "15e6e821bff8d3c1afb297ae73fc0835037ea0f60e457520faae464a9b39a53d",
+            "15e6e821bff8d3c1afb297ae73fc0835037ea0f60e457520faae464a9b39a53d",
+            "15e6e821bff8d3c1afb297ae73fc0835037ea0f60e457520faae464a9b39a53d",
+            "fb59994f0e6c25217a9224277db73c4cf991ee01ef602185d1010a1f3aa03d7a",
+            "fb59994f0e6c25217a9224277db73c4cf991ee01ef602185d1010a1f3aa03d7a",
+            "fb59994f0e6c25217a9224277db73c4cf991ee01ef602185d1010a1f3aa03d7a"
+          ],
+          "scripts/lean_to_executable.py": [
+            "1c76d9e17f37db044200907cdea09d2477e49ea242b3b1e2e79746033d6a2683",
+            "1c76d9e17f37db044200907cdea09d2477e49ea242b3b1e2e79746033d6a2683",
+            "9813455621252f0930d9eb8066c5fea86472a002cf2d3a264811adba266ee2c2",
+            "9c1814cadb280937d1e21a71ab8b8b0f04bfa147bcd43ec943ba363a5f12b6f6",
+            "d5721512f83531843505c700c44e11862b91cc20527372170f50ebc736c38fc4",
+            "d5721512f83531843505c700c44e11862b91cc20527372170f50ebc736c38fc4"
+          ],
+          "scripts/verify_axiom_audit.py": [
+            "fb59994f0e6c25217a9224277db73c4cf991ee01ef602185d1010a1f3aa03d7a"
+          ]
+        }
+      },
+      "canonical_id": "mumei_lean.env.PATH",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "build_artifact",
+        "lean_escalation",
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "environment.toolchain_resolution",
+        "execution_behavior.external_tool_invocation"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Used for Lake and elan lookup; the local elan bin directory can take precedence.",
+        "applicable_capabilities": [
+          "build_artifact",
+          "lean_escalation",
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "environment"
+      ],
+      "secret_value_policy": "omitted"
+    },
+    {
+      "surface_id": "scripts/assess_structural_lemma_trigger_applicability.py",
+      "surface_kind": "cli_command",
+      "spelling": "scripts/assess_structural_lemma_trigger_applicability.py",
+      "surface_spellings": [
+        "scripts/assess_structural_lemma_trigger_applicability.py"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/assess_structural_lemma_trigger_applicability.py"
+      },
+      "value_shape": {
+        "allow_abbrev": true,
+        "prefix_chars": "-",
+        "mutually_exclusive_groups": [],
+        "builder_digest": "11ef1a36235c2646294e63f94c7d04ab6b750825ce2c175379ae41e3bf8fa268",
+        "named_default_digests": {}
+      },
+      "canonical_id": "mumei_lean.cli.assess_structural_lemma_trigger_applicability",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "artifact_output.diagnostic_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/assess_structural_lemma_trigger_applicability.py:help",
+      "surface_kind": "cli_option",
+      "spelling": "-h",
+      "surface_spellings": [
+        "-h",
+        "--help"
+      ],
+      "aliases": [
+        "--help"
+      ],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/assess_structural_lemma_trigger_applicability.py"
+      },
+      "value_shape": {
+        "dest": "help",
+        "action": "_HelpAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/assess_structural_lemma_trigger_applicability.py",
+      "canonical_id": "mumei_lean.cli.assess_structural_lemma_trigger_applicability.help",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "operational.general"
+      ],
+      "evidence_identity_roles": [
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Prints usage and exits without executing the command.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/assess_structural_lemma_trigger_applicability.py:output",
+      "surface_kind": "cli_option",
+      "spelling": "--output",
+      "surface_spellings": [
+        "--output"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/assess_structural_lemma_trigger_applicability.py"
+      },
+      "value_shape": {
+        "dest": "output",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": true,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/assess_structural_lemma_trigger_applicability.py",
+      "canonical_id": "mumei_lean.cli.assess_structural_lemma_trigger_applicability.output",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "artifact_output.path_selection",
+        "artifact_output.diagnostic_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/assess_structural_lemma_trigger_applicability.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/assess_structural_lemma_trigger_applicability.py:repo",
+      "surface_kind": "cli_option",
+      "spelling": "--repo",
+      "surface_spellings": [
+        "--repo"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/assess_structural_lemma_trigger_applicability.py"
+      },
+      "value_shape": {
+        "dest": "repo",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/assess_structural_lemma_trigger_applicability.py",
+      "canonical_id": "mumei_lean.cli.assess_structural_lemma_trigger_applicability.repo",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/assess_structural_lemma_trigger_applicability.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py",
+      "surface_kind": "cli_command",
+      "spelling": "scripts/bridge.py",
+      "surface_spellings": [
+        "scripts/bridge.py"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "allow_abbrev": true,
+        "prefix_chars": "-",
+        "mutually_exclusive_groups": [
+          {
+            "required": true,
+            "members": [
+              "cert",
+              "bundle",
+              "escalation_bundle",
+              "scan_unknown"
+            ]
+          }
+        ],
+        "builder_digest": "adb5cf687108a5d1a18ff03772433e491375d6396c7a1813a842c55be7598111",
+        "named_default_digests": {
+          "DEFAULT_TACTIC_SEARCH_TIMEOUT_S": "14bcbfb38ac56b8e74c0b354b371a5e07f59701bb65e3d110a5ce9cc8ae7d319",
+          "HISTORY_PATH": "d9b79a99b75b44f5f8725f2bf631ccd240ecf578eefa0aa3633ce8fdfd730e2a"
+        }
+      },
+      "canonical_id": "mumei_lean.cli.bridge",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "execution_behavior.code_generation",
+        "execution_behavior.verification_execution",
+        "artifact_output.evidence_emission",
+        "trust_admission.external_proof_bridge"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior",
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:bundle",
+      "surface_kind": "cli_option",
+      "spelling": "--bundle",
+      "surface_spellings": [
+        "--bundle"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "bundle",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.bundle",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "trust_admission.external_certificate_acceptance"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/bridge.py.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:canonical_contract_report",
+      "surface_kind": "cli_option",
+      "spelling": "--canonical-contract-report",
+      "surface_spellings": [
+        "--canonical-contract-report"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "canonical_contract_report",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.canonical_contract_report",
+      "inventory_state": "experimental",
+      "lifecycle_state": "experimental",
+      "stability_state": "experimental",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "integration_injection.provenance_metadata"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "integration_provenance"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Scoped to the bounded arithmetic semantic-correspondence pilot.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Pilot semantic anchor, not a production translator correctness guarantee."
+    },
+    {
+      "surface_id": "scripts/bridge.py:cert",
+      "surface_kind": "cli_option",
+      "spelling": "--cert",
+      "surface_spellings": [
+        "--cert"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "cert",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.cert",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "trust_admission.external_certificate_acceptance"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/bridge.py.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:ci_mode",
+      "surface_kind": "cli_option",
+      "spelling": "--ci-mode",
+      "surface_spellings": [
+        "--ci-mode"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "ci_mode",
+        "action": "_StoreTrueAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.ci_mode",
+      "inventory_state": "deprecated",
+      "lifecycle_state": "deprecated",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.verification_execution",
+        "artifact_output.evidence_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/bridge.py.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Legacy observability mode can return success after a failed Lake build; it skips export in that case."
+    },
+    {
+      "surface_id": "scripts/bridge.py:dual_check",
+      "surface_kind": "cli_option",
+      "spelling": "--dual-check",
+      "surface_spellings": [
+        "--dual-check"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "dual_check",
+        "action": "_StoreTrueAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.dual_check",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.verification_execution",
+        "trust_admission.external_certificate_acceptance"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Also selects eligible solver-verified atoms for a Lean audit, rather than only unknown candidates.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:escalation_bundle",
+      "surface_kind": "cli_option",
+      "spelling": "--escalation-bundle",
+      "surface_spellings": [
+        "--escalation-bundle",
+        "--ingest-bundle"
+      ],
+      "aliases": [
+        "--ingest-bundle"
+      ],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "escalation_bundle",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.escalation_bundle",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "trust_admission.external_certificate_acceptance"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/bridge.py.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:external_proofs",
+      "surface_kind": "cli_option",
+      "spelling": "--external-proofs",
+      "surface_spellings": [
+        "--external-proofs"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "external_proofs",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.external_proofs",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "trust_admission.external_proof_bridge"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Caller-supplied bodies must still pass kernel and export checks.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:failure_report",
+      "surface_kind": "cli_option",
+      "spelling": "--failure-report",
+      "surface_spellings": [
+        "--failure-report"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "failure_report",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.failure_report",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "artifact_output.path_selection",
+        "artifact_output.diagnostic_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/bridge.py.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:help",
+      "surface_kind": "cli_option",
+      "spelling": "-h",
+      "surface_spellings": [
+        "-h",
+        "--help"
+      ],
+      "aliases": [
+        "--help"
+      ],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "help",
+        "action": "_HelpAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.help",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "operational.general"
+      ],
+      "evidence_identity_roles": [
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Prints usage and exits without executing the command.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:lean_cert_out",
+      "surface_kind": "cli_option",
+      "spelling": "--lean-cert-out",
+      "surface_spellings": [
+        "--lean-cert-out"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "lean_cert_out",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.lean_cert_out",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "artifact_output.path_selection",
+        "artifact_output.evidence_emission",
+        "consumer_policy.evidence_pin"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "consumer_policy"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "When export is enabled, requires current producer semantic metadata; does not imply Lean acceptance.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:lean_version",
+      "surface_kind": "cli_option",
+      "spelling": "--lean-version",
+      "surface_spellings": [
+        "--lean-version"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "lean_version",
+        "action": "_StoreAction",
+        "type": "NoneType",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.lean_version",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "artifact_output.evidence_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Labels exported evidence; does not select the Lean compiler.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:module_prefix",
+      "surface_kind": "cli_option",
+      "spelling": "--module-prefix",
+      "surface_spellings": [
+        "--module-prefix"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "module_prefix",
+        "action": "_StoreAction",
+        "type": "NoneType",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.module_prefix",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "artifact_output.path_selection",
+        "execution_behavior.code_generation"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/bridge.py.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:no_build",
+      "surface_kind": "cli_option",
+      "spelling": "--no-build",
+      "surface_spellings": [
+        "--no-build"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "no_build",
+        "action": "_StoreTrueAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.no_build",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.compilation",
+        "execution_behavior.verification_execution"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Skips the Lake build; does not establish a fresh kernel check.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:no_export",
+      "surface_kind": "cli_option",
+      "spelling": "--no-export",
+      "surface_spellings": [
+        "--no-export"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "no_export",
+        "action": "_StoreTrueAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.no_export",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "artifact_output.evidence_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Disables certificate export without asserting any semantic default for legacy inputs.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:no_tactic_search",
+      "surface_kind": "cli_option",
+      "spelling": "--no-tactic-search",
+      "surface_spellings": [
+        "--no-tactic-search"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "no_tactic_search",
+        "action": "_StoreTrueAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.no_tactic_search",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.verification_execution"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Disables automatic tactic search; does not disable every verification step.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:no_tactic_search_history",
+      "surface_kind": "cli_option",
+      "spelling": "--no-tactic-search-history",
+      "surface_spellings": [
+        "--no-tactic-search-history"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "no_tactic_search_history",
+        "action": "_StoreTrueAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.no_tactic_search_history",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "cache_reuse.proof_cache"
+      ],
+      "evidence_identity_roles": [
+        "cache_or_reuse_identity"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/bridge.py.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:out_dir",
+      "surface_kind": "cli_option",
+      "spelling": "--out-dir",
+      "surface_spellings": [
+        "--out-dir"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "out_dir",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.out_dir",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "artifact_output.path_selection",
+        "execution_behavior.filesystem_write"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/bridge.py.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:record_tactic_search_history",
+      "surface_kind": "cli_option",
+      "spelling": "--record-tactic-search-history",
+      "surface_spellings": [
+        "--record-tactic-search-history"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "record_tactic_search_history",
+        "action": "_StoreTrueAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.record_tactic_search_history",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "cache_reuse.proof_cache",
+        "execution_behavior.filesystem_write"
+      ],
+      "evidence_identity_roles": [
+        "cache_or_reuse_identity",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Records successful tactic search results when history is available.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:replay_evidence",
+      "surface_kind": "cli_option",
+      "spelling": "--replay-evidence",
+      "surface_spellings": [
+        "--replay-evidence"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "replay_evidence",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.replay_evidence",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "artifact_output.path_selection",
+        "artifact_output.evidence_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Emits replay evidence, not a production translator-correctness assertion.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:repo_dir",
+      "surface_kind": "cli_option",
+      "spelling": "--repo-dir",
+      "surface_spellings": [
+        "--repo-dir"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "repo_dir",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.repo_dir",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "environment.toolchain_resolution"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/bridge.py.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:scan_unknown",
+      "surface_kind": "cli_option",
+      "spelling": "--scan-unknown",
+      "surface_spellings": [
+        "--scan-unknown"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "scan_unknown",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.scan_unknown",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "trust_admission.external_certificate_acceptance"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Scans a core checkout for certificates; scanning alone does not promote evidence.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:summary_json",
+      "surface_kind": "cli_option",
+      "spelling": "--summary-json",
+      "surface_spellings": [
+        "--summary-json"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "summary_json",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.summary_json",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "artifact_output.path_selection",
+        "artifact_output.diagnostic_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/bridge.py.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:tactic_search_history",
+      "surface_kind": "cli_option",
+      "spelling": "--tactic-search-history",
+      "surface_spellings": [
+        "--tactic-search-history"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "tactic_search_history",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.tactic_search_history",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "artifact_output.path_selection",
+        "cache_reuse.proof_cache"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "cache_or_reuse_identity"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Used only if tactic search and history use are enabled.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/bridge.py:tactic_search_timeout",
+      "surface_kind": "cli_option",
+      "spelling": "--tactic-search-timeout",
+      "surface_spellings": [
+        "--tactic-search-timeout"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/bridge.py"
+      },
+      "value_shape": {
+        "dest": "tactic_search_timeout",
+        "action": "_StoreAction",
+        "type": "float",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/bridge.py",
+      "canonical_id": "mumei_lean.cli.bridge.tactic_search_timeout",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "solver_resource.external_tool_timeout"
+      ],
+      "evidence_identity_roles": [
+        "solver_resource_bound"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Per obligation, only for automatic tactic search; not a whole-run Lake budget.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/build-target.sh",
+      "surface_kind": "script_surface",
+      "spelling": "scripts/build-target.sh",
+      "surface_spellings": [
+        "scripts/build-target.sh"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "shell_script",
+        "detail": "scripts/build-target.sh"
+      },
+      "value_shape": {
+        "source_digest": "ee9053a18401eb6aa63790b4d04e95c1a3e6ce96019325a6efde146608d7c8ac"
+      },
+      "canonical_id": "mumei_lean.cli.build_target",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "build_artifact"
+      ],
+      "effect_facets": [
+        "execution_behavior.compilation",
+        "execution_behavior.external_tool_invocation",
+        "execution_behavior.network_access"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "build_artifact"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/build-target.sh:$1",
+      "surface_kind": "cli_positional",
+      "spelling": "$1",
+      "surface_spellings": [
+        "$1"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "shell_script",
+        "detail": "scripts/build-target.sh"
+      },
+      "command_path": "scripts/build-target.sh",
+      "canonical_id": "mumei_lean.cli.build_target.1",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "build_artifact"
+      ],
+      "effect_facets": [
+        "execution_behavior.compilation"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/build-target.sh.",
+        "applicable_capabilities": [
+          "build_artifact"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/build.sh",
+      "surface_kind": "script_surface",
+      "spelling": "scripts/build.sh",
+      "surface_spellings": [
+        "scripts/build.sh"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "shell_script",
+        "detail": "scripts/build.sh"
+      },
+      "value_shape": {
+        "source_digest": "ccce5dd9f653ba088afcb31c9a36203ce3324009eb7f3de26a6c029e42d82a15"
+      },
+      "canonical_id": "mumei_lean.cli.build",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "build_artifact"
+      ],
+      "effect_facets": [
+        "execution_behavior.compilation",
+        "execution_behavior.external_tool_invocation",
+        "execution_behavior.network_access"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "build_artifact"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/build_structural_lemma_natural_case_scan.py",
+      "surface_kind": "cli_command",
+      "spelling": "scripts/build_structural_lemma_natural_case_scan.py",
+      "surface_spellings": [
+        "scripts/build_structural_lemma_natural_case_scan.py"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/build_structural_lemma_natural_case_scan.py"
+      },
+      "value_shape": {
+        "allow_abbrev": true,
+        "prefix_chars": "-",
+        "mutually_exclusive_groups": [],
+        "builder_digest": "625248c5e90e3417bfad861271c27114d811bb1c445f73dd117e17f1362fa42e",
+        "named_default_digests": {}
+      },
+      "canonical_id": "mumei_lean.cli.build_structural_lemma_natural_case_scan",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "artifact_output.diagnostic_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/build_structural_lemma_natural_case_scan.py:help",
+      "surface_kind": "cli_option",
+      "spelling": "-h",
+      "surface_spellings": [
+        "-h",
+        "--help"
+      ],
+      "aliases": [
+        "--help"
+      ],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/build_structural_lemma_natural_case_scan.py"
+      },
+      "value_shape": {
+        "dest": "help",
+        "action": "_HelpAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/build_structural_lemma_natural_case_scan.py",
+      "canonical_id": "mumei_lean.cli.build_structural_lemma_natural_case_scan.help",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "operational.general"
+      ],
+      "evidence_identity_roles": [
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Prints usage and exits without executing the command.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/build_structural_lemma_natural_case_scan.py:output",
+      "surface_kind": "cli_option",
+      "spelling": "--output",
+      "surface_spellings": [
+        "--output"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/build_structural_lemma_natural_case_scan.py"
+      },
+      "value_shape": {
+        "dest": "output",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": true,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/build_structural_lemma_natural_case_scan.py",
+      "canonical_id": "mumei_lean.cli.build_structural_lemma_natural_case_scan.output",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "artifact_output.path_selection",
+        "artifact_output.diagnostic_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/build_structural_lemma_natural_case_scan.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/build_structural_lemma_natural_case_scan.py:repos_root",
+      "surface_kind": "cli_option",
+      "spelling": "--repos-root",
+      "surface_spellings": [
+        "--repos-root"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/build_structural_lemma_natural_case_scan.py"
+      },
+      "value_shape": {
+        "dest": "repos_root",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/build_structural_lemma_natural_case_scan.py",
+      "canonical_id": "mumei_lean.cli.build_structural_lemma_natural_case_scan.repos_root",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/build_structural_lemma_natural_case_scan.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/check_authorization_model.py",
+      "surface_kind": "cli_command",
+      "spelling": "scripts/check_authorization_model.py",
+      "surface_spellings": [
+        "scripts/check_authorization_model.py"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/check_authorization_model.py"
+      },
+      "value_shape": {
+        "allow_abbrev": true,
+        "prefix_chars": "-",
+        "mutually_exclusive_groups": [],
+        "builder_digest": "8d36620ae68a823000a446c5010c972680430a98599c6d6f93b7d57035c9cf71",
+        "named_default_digests": {}
+      },
+      "canonical_id": "mumei_lean.cli.check_authorization_model",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.verification_execution",
+        "execution_behavior.external_tool_invocation",
+        "artifact_output.diagnostic_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/check_authorization_model.py:help",
+      "surface_kind": "cli_option",
+      "spelling": "-h",
+      "surface_spellings": [
+        "-h",
+        "--help"
+      ],
+      "aliases": [
+        "--help"
+      ],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/check_authorization_model.py"
+      },
+      "value_shape": {
+        "dest": "help",
+        "action": "_HelpAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/check_authorization_model.py",
+      "canonical_id": "mumei_lean.cli.check_authorization_model.help",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "operational.general"
+      ],
+      "evidence_identity_roles": [
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Prints usage and exits without executing the command.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/check_authorization_model.py:out_dir",
+      "surface_kind": "cli_option",
+      "spelling": "--out-dir",
+      "surface_spellings": [
+        "--out-dir"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/check_authorization_model.py"
+      },
+      "value_shape": {
+        "dest": "out_dir",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/check_authorization_model.py",
+      "canonical_id": "mumei_lean.cli.check_authorization_model.out_dir",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "artifact_output.path_selection",
+        "execution_behavior.filesystem_write"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/check_authorization_model.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/check_structural_lemmas.py",
+      "surface_kind": "cli_command",
+      "spelling": "scripts/check_structural_lemmas.py",
+      "surface_spellings": [
+        "scripts/check_structural_lemmas.py"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/check_structural_lemmas.py"
+      },
+      "value_shape": {
+        "allow_abbrev": true,
+        "prefix_chars": "-",
+        "mutually_exclusive_groups": [],
+        "builder_digest": "9bea9265637874c90a49cb1a4c2b2e6270310b1411cabefe83fe09fbf4948932",
+        "named_default_digests": {}
+      },
+      "canonical_id": "mumei_lean.cli.check_structural_lemmas",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.verification_execution",
+        "execution_behavior.external_tool_invocation",
+        "artifact_output.diagnostic_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/check_structural_lemmas.py:help",
+      "surface_kind": "cli_option",
+      "spelling": "-h",
+      "surface_spellings": [
+        "-h",
+        "--help"
+      ],
+      "aliases": [
+        "--help"
+      ],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/check_structural_lemmas.py"
+      },
+      "value_shape": {
+        "dest": "help",
+        "action": "_HelpAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/check_structural_lemmas.py",
+      "canonical_id": "mumei_lean.cli.check_structural_lemmas.help",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "operational.general"
+      ],
+      "evidence_identity_roles": [
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Prints usage and exits without executing the command.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/check_structural_lemmas.py:out_dir",
+      "surface_kind": "cli_option",
+      "spelling": "--out-dir",
+      "surface_spellings": [
+        "--out-dir"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/check_structural_lemmas.py"
+      },
+      "value_shape": {
+        "dest": "out_dir",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/check_structural_lemmas.py",
+      "canonical_id": "mumei_lean.cli.check_structural_lemmas.out_dir",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "artifact_output.path_selection",
+        "execution_behavior.filesystem_write"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/check_structural_lemmas.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/check_test_lane_registration.py",
+      "surface_kind": "script_surface",
+      "spelling": "scripts/check_test_lane_registration.py",
+      "surface_spellings": [
+        "scripts/check_test_lane_registration.py"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "python_entrypoint",
+        "detail": "scripts/check_test_lane_registration.py"
+      },
+      "canonical_id": "mumei_lean.cli.check_test_lane_registration",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [],
+      "effect_facets": [
+        "execution_behavior.verification_execution"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Repository CI test selection check; does not accept producer proof evidence."
+    },
+    {
+      "surface_id": "scripts/check_translator_acceptance.py",
+      "surface_kind": "cli_command",
+      "spelling": "scripts/check_translator_acceptance.py",
+      "surface_spellings": [
+        "scripts/check_translator_acceptance.py"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/check_translator_acceptance.py"
+      },
+      "value_shape": {
+        "allow_abbrev": true,
+        "prefix_chars": "-",
+        "mutually_exclusive_groups": [],
+        "builder_digest": "e28733142f3fa371bdae627c65f0e7c867e8bb7346dc3fc32adda7642437df38",
+        "named_default_digests": {}
+      },
+      "canonical_id": "mumei_lean.cli.check_translator_acceptance",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "execution_behavior.verification_execution",
+        "consumer_policy.runtime_policy",
+        "artifact_output.diagnostic_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "consumer_policy",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/check_translator_acceptance.py:evidence",
+      "surface_kind": "cli_positional",
+      "spelling": "evidence",
+      "surface_spellings": [
+        "evidence"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/check_translator_acceptance.py"
+      },
+      "value_shape": {
+        "dest": "evidence",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": true,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/check_translator_acceptance.py",
+      "canonical_id": "mumei_lean.cli.check_translator_acceptance.evidence",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "trust_admission.external_certificate_acceptance"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/check_translator_acceptance.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/check_translator_acceptance.py:help",
+      "surface_kind": "cli_option",
+      "spelling": "-h",
+      "surface_spellings": [
+        "-h",
+        "--help"
+      ],
+      "aliases": [
+        "--help"
+      ],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/check_translator_acceptance.py"
+      },
+      "value_shape": {
+        "dest": "help",
+        "action": "_HelpAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/check_translator_acceptance.py",
+      "canonical_id": "mumei_lean.cli.check_translator_acceptance.help",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "operational.general"
+      ],
+      "evidence_identity_roles": [
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Prints usage and exits without executing the command.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/check_translator_acceptance.py:output",
+      "surface_kind": "cli_option",
+      "spelling": "--output",
+      "surface_spellings": [
+        "--output"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/check_translator_acceptance.py"
+      },
+      "value_shape": {
+        "dest": "output",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/check_translator_acceptance.py",
+      "canonical_id": "mumei_lean.cli.check_translator_acceptance.output",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "artifact_output.path_selection",
+        "artifact_output.diagnostic_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/check_translator_acceptance.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/check_translator_acceptance.py:report_only",
+      "surface_kind": "cli_option",
+      "spelling": "--report-only",
+      "surface_spellings": [
+        "--report-only"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/check_translator_acceptance.py"
+      },
+      "value_shape": {
+        "dest": "report_only",
+        "action": "_StoreTrueAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/check_translator_acceptance.py",
+      "canonical_id": "mumei_lean.cli.check_translator_acceptance.report_only",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "consumer_policy.runtime_policy"
+      ],
+      "evidence_identity_roles": [
+        "consumer_policy"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Reports the decision without enforcing acceptance via the exit status.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/export_cert.py",
+      "surface_kind": "cli_command",
+      "spelling": "scripts/export_cert.py",
+      "surface_spellings": [
+        "scripts/export_cert.py"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/export_cert.py"
+      },
+      "value_shape": {
+        "allow_abbrev": true,
+        "prefix_chars": "-",
+        "mutually_exclusive_groups": [],
+        "builder_digest": "51bda390f11f652e650c35b249bfdfc7427442a6ccf112eb4f6b8a3d55380f2d",
+        "named_default_digests": {}
+      },
+      "canonical_id": "mumei_lean.cli.export_cert",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "artifact_output.evidence_emission",
+        "trust_admission.external_certificate_acceptance",
+        "trust_admission.evidence_freshness"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior",
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/export_cert.py:build_log",
+      "surface_kind": "cli_option",
+      "spelling": "--build-log",
+      "surface_spellings": [
+        "--build-log"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/export_cert.py"
+      },
+      "value_shape": {
+        "dest": "build_log",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": true,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/export_cert.py",
+      "canonical_id": "mumei_lean.cli.export_cert.build_log",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "trust_admission.external_certificate_acceptance"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/export_cert.py.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/export_cert.py:help",
+      "surface_kind": "cli_option",
+      "spelling": "-h",
+      "surface_spellings": [
+        "-h",
+        "--help"
+      ],
+      "aliases": [
+        "--help"
+      ],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/export_cert.py"
+      },
+      "value_shape": {
+        "dest": "help",
+        "action": "_HelpAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/export_cert.py",
+      "canonical_id": "mumei_lean.cli.export_cert.help",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "operational.general"
+      ],
+      "evidence_identity_roles": [
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Prints usage and exits without executing the command.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/export_cert.py:input_cert",
+      "surface_kind": "cli_option",
+      "spelling": "--input-cert",
+      "surface_spellings": [
+        "--input-cert"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/export_cert.py"
+      },
+      "value_shape": {
+        "dest": "input_cert",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": true,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/export_cert.py",
+      "canonical_id": "mumei_lean.cli.export_cert.input_cert",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "trust_admission.external_certificate_acceptance"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/export_cert.py.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/export_cert.py:lean_version",
+      "surface_kind": "cli_option",
+      "spelling": "--lean-version",
+      "surface_spellings": [
+        "--lean-version"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/export_cert.py"
+      },
+      "value_shape": {
+        "dest": "lean_version",
+        "action": "_StoreAction",
+        "type": "NoneType",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/export_cert.py",
+      "canonical_id": "mumei_lean.cli.export_cert.lean_version",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "artifact_output.evidence_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Labels the certificate; does not choose a toolchain.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/export_cert.py:out",
+      "surface_kind": "cli_option",
+      "spelling": "--out",
+      "surface_spellings": [
+        "--out"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/export_cert.py"
+      },
+      "value_shape": {
+        "dest": "out",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": true,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/export_cert.py",
+      "canonical_id": "mumei_lean.cli.export_cert.out",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "artifact_output.path_selection",
+        "artifact_output.evidence_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/export_cert.py.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/export_cert.py:proved_atoms",
+      "surface_kind": "cli_option",
+      "spelling": "--proved-atoms",
+      "surface_spellings": [
+        "--proved-atoms"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/export_cert.py"
+      },
+      "value_shape": {
+        "dest": "proved_atoms",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": true,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/export_cert.py",
+      "canonical_id": "mumei_lean.cli.export_cert.proved_atoms",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "trust_admission.external_certificate_acceptance"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/export_cert.py.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/gen_cli_reference.py",
+      "surface_kind": "script_surface",
+      "spelling": "scripts/gen_cli_reference.py",
+      "surface_spellings": [
+        "scripts/gen_cli_reference.py"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "python_entrypoint",
+        "detail": "scripts/gen_cli_reference.py"
+      },
+      "canonical_id": "mumei_lean.cli.gen_cli_reference",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [],
+      "effect_facets": [
+        "execution_behavior.filesystem_write",
+        "artifact_output.diagnostic_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Contributor CLI documentation projection and drift check."
+    },
+    {
+      "surface_id": "scripts/gen_cli_reference.py:--check",
+      "surface_kind": "cli_option",
+      "spelling": "--check",
+      "surface_spellings": [
+        "--check"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "python_entrypoint",
+        "detail": "scripts/gen_cli_reference.py"
+      },
+      "command_path": "scripts/gen_cli_reference.py",
+      "canonical_id": "mumei_lean.cli.gen_cli_reference.check",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [],
+      "effect_facets": [
+        "execution_behavior.verification_execution"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/gen_cli_reference.py.",
+        "applicable_capabilities": [],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Checks the generated CLI reference without writing."
+    },
+    {
+      "surface_id": "scripts/generate_option_surface_mapping.py",
+      "surface_kind": "script_surface",
+      "spelling": "scripts/generate_option_surface_mapping.py",
+      "surface_spellings": [
+        "scripts/generate_option_surface_mapping.py"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "python_entrypoint",
+        "detail": "scripts/generate_option_surface_mapping.py"
+      },
+      "canonical_id": "mumei_lean.cli.generate_option_surface_mapping",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [],
+      "effect_facets": [
+        "execution_behavior.filesystem_write",
+        "artifact_output.diagnostic_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Contributor static mapping projection; does not accept proof evidence."
+    },
+    {
+      "surface_id": "scripts/generate_option_surface_mapping.py:--check",
+      "surface_kind": "cli_option",
+      "spelling": "--check",
+      "surface_spellings": [
+        "--check"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "python_entrypoint",
+        "detail": "scripts/generate_option_surface_mapping.py"
+      },
+      "command_path": "scripts/generate_option_surface_mapping.py",
+      "canonical_id": "mumei_lean.cli.generate_option_surface_mapping.check",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [],
+      "effect_facets": [
+        "execution_behavior.verification_execution"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/generate_option_surface_mapping.py.",
+        "applicable_capabilities": [],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Checks both static projections without writing."
+    },
+    {
+      "surface_id": "scripts/ingest_cert.py",
+      "surface_kind": "cli_command",
+      "spelling": "scripts/ingest_cert.py",
+      "surface_spellings": [
+        "scripts/ingest_cert.py"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/ingest_cert.py"
+      },
+      "value_shape": {
+        "allow_abbrev": true,
+        "prefix_chars": "-",
+        "mutually_exclusive_groups": [],
+        "builder_digest": "c834ebfd0143885580a5c43a116aa881229b649171e9fecd93f429003324aa3c",
+        "named_default_digests": {}
+      },
+      "canonical_id": "mumei_lean.cli.ingest_cert",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "execution_behavior.code_generation",
+        "trust_admission.external_certificate_acceptance"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/ingest_cert.py:bundle",
+      "surface_kind": "cli_option",
+      "spelling": "--bundle",
+      "surface_spellings": [
+        "--bundle"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/ingest_cert.py"
+      },
+      "value_shape": {
+        "dest": "bundle",
+        "action": "_StoreTrueAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/ingest_cert.py",
+      "canonical_id": "mumei_lean.cli.ingest_cert.bundle",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "trust_admission.external_certificate_acceptance"
+      ],
+      "evidence_identity_roles": [
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Selects the escalation bundle format instead of a proof certificate.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/ingest_cert.py:external_proofs",
+      "surface_kind": "cli_option",
+      "spelling": "--external-proofs",
+      "surface_spellings": [
+        "--external-proofs"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/ingest_cert.py"
+      },
+      "value_shape": {
+        "dest": "external_proofs",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/ingest_cert.py",
+      "canonical_id": "mumei_lean.cli.ingest_cert.external_proofs",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "trust_admission.external_proof_bridge"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Injects proof bodies; ingest itself does not kernel-check them.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/ingest_cert.py:help",
+      "surface_kind": "cli_option",
+      "spelling": "-h",
+      "surface_spellings": [
+        "-h",
+        "--help"
+      ],
+      "aliases": [
+        "--help"
+      ],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/ingest_cert.py"
+      },
+      "value_shape": {
+        "dest": "help",
+        "action": "_HelpAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/ingest_cert.py",
+      "canonical_id": "mumei_lean.cli.ingest_cert.help",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "operational.general"
+      ],
+      "evidence_identity_roles": [
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Prints usage and exits without executing the command.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/ingest_cert.py:input",
+      "surface_kind": "cli_positional",
+      "spelling": "input",
+      "surface_spellings": [
+        "input"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/ingest_cert.py"
+      },
+      "value_shape": {
+        "dest": "input",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": true,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/ingest_cert.py",
+      "canonical_id": "mumei_lean.cli.ingest_cert.input",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "trust_admission.external_certificate_acceptance"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/ingest_cert.py.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/ingest_cert.py:module_prefix",
+      "surface_kind": "cli_option",
+      "spelling": "--module-prefix",
+      "surface_spellings": [
+        "--module-prefix"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/ingest_cert.py"
+      },
+      "value_shape": {
+        "dest": "module_prefix",
+        "action": "_StoreAction",
+        "type": "NoneType",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/ingest_cert.py",
+      "canonical_id": "mumei_lean.cli.ingest_cert.module_prefix",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "artifact_output.path_selection",
+        "execution_behavior.code_generation"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/ingest_cert.py.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/ingest_cert.py:out",
+      "surface_kind": "cli_option",
+      "spelling": "--out",
+      "surface_spellings": [
+        "--out"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/ingest_cert.py"
+      },
+      "value_shape": {
+        "dest": "out",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/ingest_cert.py",
+      "canonical_id": "mumei_lean.cli.ingest_cert.out",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "artifact_output.path_selection",
+        "execution_behavior.filesystem_write"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/ingest_cert.py.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/ingest_cert.py:print_summary",
+      "surface_kind": "cli_option",
+      "spelling": "--print-summary",
+      "surface_spellings": [
+        "--print-summary"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/ingest_cert.py"
+      },
+      "value_shape": {
+        "dest": "print_summary",
+        "action": "_StoreTrueAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/ingest_cert.py",
+      "canonical_id": "mumei_lean.cli.ingest_cert.print_summary",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "artifact_output.diagnostic_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/ingest_cert.py.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/lean_to_executable.py",
+      "surface_kind": "cli_command",
+      "spelling": "scripts/lean_to_executable.py",
+      "surface_spellings": [
+        "scripts/lean_to_executable.py"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/lean_to_executable.py"
+      },
+      "value_shape": {
+        "allow_abbrev": true,
+        "prefix_chars": "-",
+        "mutually_exclusive_groups": [],
+        "builder_digest": "5222bc191b3aa3a2f010e498b32518b4a89e6ccc7df8089dc5e66a44bba14460",
+        "named_default_digests": {}
+      },
+      "canonical_id": "mumei_lean.cli.lean_to_executable",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "build_artifact"
+      ],
+      "effect_facets": [
+        "execution_behavior.compilation",
+        "execution_behavior.external_tool_invocation",
+        "execution_behavior.program_execution",
+        "artifact_output.evidence_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "build_artifact"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/lean_to_executable.py:binary_name",
+      "surface_kind": "cli_option",
+      "spelling": "--binary-name",
+      "surface_spellings": [
+        "--binary-name"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/lean_to_executable.py"
+      },
+      "value_shape": {
+        "dest": "binary_name",
+        "action": "_StoreAction",
+        "type": "NoneType",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/lean_to_executable.py",
+      "canonical_id": "mumei_lean.cli.lean_to_executable.binary_name",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "build_artifact"
+      ],
+      "effect_facets": [
+        "artifact_output.path_selection"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/lean_to_executable.py.",
+        "applicable_capabilities": [
+          "build_artifact"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/lean_to_executable.py:cert",
+      "surface_kind": "cli_option",
+      "spelling": "--cert",
+      "surface_spellings": [
+        "--cert"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/lean_to_executable.py"
+      },
+      "value_shape": {
+        "dest": "cert",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/lean_to_executable.py",
+      "canonical_id": "mumei_lean.cli.lean_to_executable.cert",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "build_artifact"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "trust_admission.external_certificate_acceptance",
+        "consumer_policy.evidence_pin"
+      ],
+      "evidence_identity_roles": [
+        "consumer_policy",
+        "execution_behavior",
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/lean_to_executable.py.",
+        "applicable_capabilities": [
+          "build_artifact"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/lean_to_executable.py:help",
+      "surface_kind": "cli_option",
+      "spelling": "-h",
+      "surface_spellings": [
+        "-h",
+        "--help"
+      ],
+      "aliases": [
+        "--help"
+      ],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/lean_to_executable.py"
+      },
+      "value_shape": {
+        "dest": "help",
+        "action": "_HelpAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/lean_to_executable.py",
+      "canonical_id": "mumei_lean.cli.lean_to_executable.help",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "build_artifact"
+      ],
+      "effect_facets": [
+        "operational.general"
+      ],
+      "evidence_identity_roles": [
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Prints usage and exits without executing the command.",
+        "applicable_capabilities": [
+          "build_artifact"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/lean_to_executable.py:lake",
+      "surface_kind": "cli_option",
+      "spelling": "--lake",
+      "surface_spellings": [
+        "--lake"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/lean_to_executable.py"
+      },
+      "value_shape": {
+        "dest": "lake",
+        "action": "_StoreAction",
+        "type": "NoneType",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/lean_to_executable.py",
+      "canonical_id": "mumei_lean.cli.lean_to_executable.lake",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "build_artifact"
+      ],
+      "effect_facets": [
+        "execution_behavior.external_tool_invocation",
+        "environment.toolchain_resolution"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/lean_to_executable.py.",
+        "applicable_capabilities": [
+          "build_artifact"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/lean_to_executable.py:module",
+      "surface_kind": "cli_option",
+      "spelling": "--module",
+      "surface_spellings": [
+        "--module"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/lean_to_executable.py"
+      },
+      "value_shape": {
+        "dest": "module",
+        "action": "_StoreAction",
+        "type": "NoneType",
+        "nargs": null,
+        "required": true,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/lean_to_executable.py",
+      "canonical_id": "mumei_lean.cli.lean_to_executable.module",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "build_artifact"
+      ],
+      "effect_facets": [
+        "execution_behavior.compilation"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/lean_to_executable.py.",
+        "applicable_capabilities": [
+          "build_artifact"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/lean_to_executable.py:out_dir",
+      "surface_kind": "cli_option",
+      "spelling": "--out-dir",
+      "surface_spellings": [
+        "--out-dir"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/lean_to_executable.py"
+      },
+      "value_shape": {
+        "dest": "out_dir",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": true,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/lean_to_executable.py",
+      "canonical_id": "mumei_lean.cli.lean_to_executable.out_dir",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "build_artifact"
+      ],
+      "effect_facets": [
+        "artifact_output.path_selection",
+        "execution_behavior.filesystem_write"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/lean_to_executable.py.",
+        "applicable_capabilities": [
+          "build_artifact"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/lean_to_executable.py:project_dir",
+      "surface_kind": "cli_option",
+      "spelling": "--project-dir",
+      "surface_spellings": [
+        "--project-dir"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/lean_to_executable.py"
+      },
+      "value_shape": {
+        "dest": "project_dir",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/lean_to_executable.py",
+      "canonical_id": "mumei_lean.cli.lean_to_executable.project_dir",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "build_artifact"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "environment.toolchain_resolution"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/lean_to_executable.py.",
+        "applicable_capabilities": [
+          "build_artifact"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/lean_to_executable.py:run_args",
+      "surface_kind": "cli_option",
+      "spelling": "--run-args",
+      "surface_spellings": [
+        "--run-args"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/lean_to_executable.py"
+      },
+      "value_shape": {
+        "dest": "run_args",
+        "action": "_StoreAction",
+        "type": "NoneType",
+        "nargs": "...",
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/lean_to_executable.py",
+      "canonical_id": "mumei_lean.cli.lean_to_executable.run_args",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "build_artifact"
+      ],
+      "effect_facets": [
+        "execution_behavior.program_execution"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Used only when binary execution is requested.",
+        "applicable_capabilities": [
+          "build_artifact"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/lean_to_executable.py:run_timeout",
+      "surface_kind": "cli_option",
+      "spelling": "--run-timeout",
+      "surface_spellings": [
+        "--run-timeout"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/lean_to_executable.py"
+      },
+      "value_shape": {
+        "dest": "run_timeout",
+        "action": "_StoreAction",
+        "type": "int",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/lean_to_executable.py",
+      "canonical_id": "mumei_lean.cli.lean_to_executable.run_timeout",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "build_artifact"
+      ],
+      "effect_facets": [
+        "solver_resource.external_tool_timeout"
+      ],
+      "evidence_identity_roles": [
+        "solver_resource_bound"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Applies to running the binary, not to Lake build.",
+        "applicable_capabilities": [
+          "build_artifact"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/lean_to_executable.py:target",
+      "surface_kind": "cli_option",
+      "spelling": "--target",
+      "surface_spellings": [
+        "--target"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/lean_to_executable.py"
+      },
+      "value_shape": {
+        "dest": "target",
+        "action": "_StoreAction",
+        "type": "NoneType",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/lean_to_executable.py",
+      "canonical_id": "mumei_lean.cli.lean_to_executable.target",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "build_artifact"
+      ],
+      "effect_facets": [
+        "execution_behavior.compilation"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/lean_to_executable.py.",
+        "applicable_capabilities": [
+          "build_artifact"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/sync_contract_constants.py",
+      "surface_kind": "cli_command",
+      "spelling": "scripts/sync_contract_constants.py",
+      "surface_spellings": [
+        "scripts/sync_contract_constants.py"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/sync_contract_constants.py"
+      },
+      "value_shape": {
+        "allow_abbrev": true,
+        "prefix_chars": "-",
+        "mutually_exclusive_groups": [
+          {
+            "required": false,
+            "members": [
+              "check",
+              "write"
+            ]
+          }
+        ],
+        "builder_digest": "21871935034b34cd6184ef48dc2a0c0d7535866536d7dcb7271ca027129feaf2",
+        "named_default_digests": {
+          "CATALOG": "2ff4b79874c6c5b281e31b830a1c1c00892a128a58e230efb3494f4bb451441a"
+        }
+      },
+      "canonical_id": "mumei_lean.cli.sync_contract_constants",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "execution_behavior.filesystem_write",
+        "integration_injection.provenance_metadata"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "integration_provenance"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/sync_contract_constants.py:catalog",
+      "surface_kind": "cli_option",
+      "spelling": "--catalog",
+      "surface_spellings": [
+        "--catalog"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/sync_contract_constants.py"
+      },
+      "value_shape": {
+        "dest": "catalog",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/sync_contract_constants.py",
+      "canonical_id": "mumei_lean.cli.sync_contract_constants.catalog",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "integration_injection.provenance_metadata"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "integration_provenance"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/sync_contract_constants.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/sync_contract_constants.py:check",
+      "surface_kind": "cli_option",
+      "spelling": "--check",
+      "surface_spellings": [
+        "--check"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/sync_contract_constants.py"
+      },
+      "value_shape": {
+        "dest": "check",
+        "action": "_StoreTrueAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/sync_contract_constants.py",
+      "canonical_id": "mumei_lean.cli.sync_contract_constants.check",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.verification_execution"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/sync_contract_constants.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/sync_contract_constants.py:help",
+      "surface_kind": "cli_option",
+      "spelling": "-h",
+      "surface_spellings": [
+        "-h",
+        "--help"
+      ],
+      "aliases": [
+        "--help"
+      ],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/sync_contract_constants.py"
+      },
+      "value_shape": {
+        "dest": "help",
+        "action": "_HelpAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/sync_contract_constants.py",
+      "canonical_id": "mumei_lean.cli.sync_contract_constants.help",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "operational.general"
+      ],
+      "evidence_identity_roles": [
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Prints usage and exits without executing the command.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/sync_contract_constants.py:mumei_agent_repo",
+      "surface_kind": "cli_option",
+      "spelling": "--mumei-agent-repo",
+      "surface_spellings": [
+        "--mumei-agent-repo"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/sync_contract_constants.py"
+      },
+      "value_shape": {
+        "dest": "mumei_agent_repo",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/sync_contract_constants.py",
+      "canonical_id": "mumei_lean.cli.sync_contract_constants.mumei_agent_repo",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "execution_behavior.filesystem_write"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/sync_contract_constants.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/sync_contract_constants.py:mumei_repo",
+      "surface_kind": "cli_option",
+      "spelling": "--mumei-repo",
+      "surface_spellings": [
+        "--mumei-repo"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/sync_contract_constants.py"
+      },
+      "value_shape": {
+        "dest": "mumei_repo",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/sync_contract_constants.py",
+      "canonical_id": "mumei_lean.cli.sync_contract_constants.mumei_repo",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "execution_behavior.filesystem_write"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/sync_contract_constants.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/sync_contract_constants.py:print_values",
+      "surface_kind": "cli_option",
+      "spelling": "--print",
+      "surface_spellings": [
+        "--print"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/sync_contract_constants.py"
+      },
+      "value_shape": {
+        "dest": "print_values",
+        "action": "_StoreTrueAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/sync_contract_constants.py",
+      "canonical_id": "mumei_lean.cli.sync_contract_constants.print_values",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "artifact_output.diagnostic_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/sync_contract_constants.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/sync_contract_constants.py:require_siblings",
+      "surface_kind": "cli_option",
+      "spelling": "--require-siblings",
+      "surface_spellings": [
+        "--require-siblings"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/sync_contract_constants.py"
+      },
+      "value_shape": {
+        "dest": "require_siblings",
+        "action": "_StoreTrueAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/sync_contract_constants.py",
+      "canonical_id": "mumei_lean.cli.sync_contract_constants.require_siblings",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "consumer_policy.runtime_policy"
+      ],
+      "evidence_identity_roles": [
+        "consumer_policy"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/sync_contract_constants.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/sync_contract_constants.py:write",
+      "surface_kind": "cli_option",
+      "spelling": "--write",
+      "surface_spellings": [
+        "--write"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/sync_contract_constants.py"
+      },
+      "value_shape": {
+        "dest": "write",
+        "action": "_StoreTrueAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/sync_contract_constants.py",
+      "canonical_id": "mumei_lean.cli.sync_contract_constants.write",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_write",
+        "integration_injection.provenance_metadata"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "integration_provenance"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/sync_contract_constants.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/validate_option_mapping.py",
+      "surface_kind": "script_surface",
+      "spelling": "scripts/validate_option_mapping.py",
+      "surface_spellings": [
+        "scripts/validate_option_mapping.py"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "python_entrypoint",
+        "detail": "scripts/validate_option_mapping.py"
+      },
+      "canonical_id": "mumei_lean.cli.validate_option_mapping",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "execution_behavior.verification_execution"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Contributor static mapping validator; does not accept proof evidence."
+    },
+    {
+      "surface_id": "scripts/validate_structural_lemma_natural_case_scan.py",
+      "surface_kind": "script_surface",
+      "spelling": "scripts/validate_structural_lemma_natural_case_scan.py",
+      "surface_spellings": [
+        "scripts/validate_structural_lemma_natural_case_scan.py"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "python_entrypoint",
+        "detail": "scripts/validate_structural_lemma_natural_case_scan.py"
+      },
+      "canonical_id": "mumei_lean.cli.validate_structural_lemma_natural_case_scan",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "execution_behavior.verification_execution"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/verify_axiom_audit.py",
+      "surface_kind": "cli_command",
+      "spelling": "scripts/verify_axiom_audit.py",
+      "surface_spellings": [
+        "scripts/verify_axiom_audit.py"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/verify_axiom_audit.py"
+      },
+      "value_shape": {
+        "allow_abbrev": true,
+        "prefix_chars": "-",
+        "mutually_exclusive_groups": [],
+        "builder_digest": "b5e2294f13f96ecdbd6b65a3d16b11ea7b817d20b6249b5be0aebe93714db460",
+        "named_default_digests": {}
+      },
+      "canonical_id": "mumei_lean.cli.verify_axiom_audit",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.verification_execution",
+        "trust_admission.external_certificate_acceptance",
+        "consumer_policy.toolchain_pin"
+      ],
+      "evidence_identity_roles": [
+        "consumer_policy",
+        "execution_behavior",
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/verify_axiom_audit.py:cert",
+      "surface_kind": "cli_option",
+      "spelling": "--cert",
+      "surface_spellings": [
+        "--cert"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/verify_axiom_audit.py"
+      },
+      "value_shape": {
+        "dest": "cert",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": true,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/verify_axiom_audit.py",
+      "canonical_id": "mumei_lean.cli.verify_axiom_audit.cert",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "trust_admission.external_certificate_acceptance"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/verify_axiom_audit.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/verify_axiom_audit.py:help",
+      "surface_kind": "cli_option",
+      "spelling": "-h",
+      "surface_spellings": [
+        "-h",
+        "--help"
+      ],
+      "aliases": [
+        "--help"
+      ],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/verify_axiom_audit.py"
+      },
+      "value_shape": {
+        "dest": "help",
+        "action": "_HelpAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/verify_axiom_audit.py",
+      "canonical_id": "mumei_lean.cli.verify_axiom_audit.help",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "operational.general"
+      ],
+      "evidence_identity_roles": [
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Prints usage and exits without executing the command.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/verify_axiom_audit.py:raw_audit",
+      "surface_kind": "cli_option",
+      "spelling": "--raw-audit",
+      "surface_spellings": [
+        "--raw-audit"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/verify_axiom_audit.py"
+      },
+      "value_shape": {
+        "dest": "raw_audit",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/verify_axiom_audit.py",
+      "canonical_id": "mumei_lean.cli.verify_axiom_audit.raw_audit",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "consumer_policy.evidence_pin"
+      ],
+      "evidence_identity_roles": [
+        "consumer_policy",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/verify_axiom_audit.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/verify_axiom_audit.py:repo_dir",
+      "surface_kind": "cli_option",
+      "spelling": "--repo-dir",
+      "surface_spellings": [
+        "--repo-dir"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/verify_axiom_audit.py"
+      },
+      "value_shape": {
+        "dest": "repo_dir",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/verify_axiom_audit.py",
+      "canonical_id": "mumei_lean.cli.verify_axiom_audit.repo_dir",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "environment.toolchain_resolution"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Used as the working directory for live replay.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/verify_axiom_audit.py:run_lean",
+      "surface_kind": "cli_option",
+      "spelling": "--run-lean",
+      "surface_spellings": [
+        "--run-lean"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/verify_axiom_audit.py"
+      },
+      "value_shape": {
+        "dest": "run_lean",
+        "action": "_StoreTrueAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/verify_axiom_audit.py",
+      "canonical_id": "mumei_lean.cli.verify_axiom_audit.run_lean",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.verification_execution",
+        "execution_behavior.external_tool_invocation"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Requests a live Lean audit replay.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/verify_axiom_audit.py:toolchain_file",
+      "surface_kind": "cli_option",
+      "spelling": "--toolchain-file",
+      "surface_spellings": [
+        "--toolchain-file"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/verify_axiom_audit.py"
+      },
+      "value_shape": {
+        "dest": "toolchain_file",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/verify_axiom_audit.py",
+      "canonical_id": "mumei_lean.cli.verify_axiom_audit.toolchain_file",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "consumer_policy.toolchain_pin"
+      ],
+      "evidence_identity_roles": [
+        "consumer_policy",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/verify_axiom_audit.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "workflow:bridge-e2e",
+      "surface_kind": "workflow_lane",
+      "spelling": "bridge-e2e",
+      "surface_spellings": [
+        "bridge-e2e"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "github_actions_job",
+        "detail": ".github/workflows/ci.yml#bridge-e2e"
+      },
+      "canonical_id": "mumei_lean.workflow.bridge_e2e",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "lean_escalation"
+      ],
+      "effect_facets": [
+        "execution_behavior.verification_execution",
+        "trust_admission.external_proof_bridge"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior",
+        "trust_admission"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only the toolchain-backed portions exercise fresh kernel checks; a static binding does not assert execution.",
+        "applicable_capabilities": [
+          "lean_escalation"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "integration_injection"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "value_shape": {
+        "execution_lane_instance_id": "lean-bridge"
+      }
+    }
+  ]
+}

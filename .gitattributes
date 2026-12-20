@@ -8,3 +8,6 @@ out/** linguist-generated
 
 # Test fixtures under tests/ are hand-reviewed inputs, not generated output.
 tests/** -linguist-generated
+
+# The upstream option contract is pinned to exact bytes.
+schema/upstream-option-contract/** -text

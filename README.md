@@ -82,6 +82,8 @@ lake build
 
 The complete build, test, CI smoke, and fallback guide is [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md).
 The [CLI reference](docs/CLI_REFERENCE.md) lists bridge-script options and repository environment variables.
+The generated [option surface mapping](docs/OPTION_SURFACE_MAPPING.md) relates those surfaces
+and the bridge CI job to the shared Mumei taxonomy; it is not a runtime or acceptance report.
 
 ## Repository layout
 

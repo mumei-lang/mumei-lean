@@ -269,6 +269,7 @@ SMART_CONTRACT_CEI_LOWERING = "smart_contract_cei_lowering"
 BRIDGE_LEMMA_CATALOG_PATH = Path(__file__).resolve().parents[1] / "bridge_lemma_catalog.json"
 
 _OBLIGATION_ID_POC_SCHEMA = "mumei.obligation-id-poc/v1"
+_HIGHER_ORDER_CONTRACT_SCHEMA = "mumei.higher-order-contract/v1"
 
 
 @dataclass(frozen=True)
@@ -279,8 +280,12 @@ class ObligationIdPocEntry:
 
 
 def _obligation_id_poc_digest(domain: str, value: list[Any]) -> str:
+    return _projection_digest(_OBLIGATION_ID_POC_SCHEMA, domain, value)
+
+
+def _projection_digest(schema: str, domain: str, value: list[Any]) -> str:
     encoded = json.dumps(
-        [_OBLIGATION_ID_POC_SCHEMA, domain, value], ensure_ascii=False, separators=(",", ":")
+        [schema, domain, value], ensure_ascii=False, separators=(",", ":")
     ).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
 
@@ -333,6 +338,107 @@ def read_obligation_id_poc(projection: Any) -> dict[str, ObligationIdPocEntry]:
         # Equal query IDs do not bypass existing dependency or freshness checks.
         by_path[path_id] = ObligationIdPocEntry(tuple(path), tuple(query), query_id)
     return by_path
+
+
+def _higher_order_operand(value: Any, inputs: list[str], output: str) -> bool:
+    if value == ["result"]:
+        return output == "i64"
+    if not isinstance(value, list) or len(value) != 2:
+        return False
+    kind, term = value
+    if kind == "arg":
+        return _obligation_id_poc_index(term) and term < len(inputs) and inputs[term] == "i64"
+    return (
+        kind == "i64"
+        and isinstance(term, str)
+        and re.fullmatch(r"0|-?[1-9][0-9]{0,18}", term) is not None
+        and -(2**63) <= int(term) < 2**63
+    )
+
+
+def _higher_order_clause_id(
+    clause: Any, inputs: list[str], output: str, *, expected: bool
+) -> str | None:
+    origins = ("annotation", "default") if expected else ("declaration", "caller_view", "default")
+    if not isinstance(clause, dict) or not {"origin", "source", "query", "query_id"} <= clause.keys():
+        raise ValueError("missing higher-order clause component")
+    origin, source, query, query_id = (clause[key] for key in ("origin", "source", "query", "query_id"))
+    valid_source = source is None if origin == "default" else isinstance(source, str) and bool(source)
+    if origin not in origins or not valid_source:
+        raise ValueError("invalid higher-order clause origin")
+    if query is None and query_id is None:
+        return None
+    boolean = (
+        isinstance(query, list) and len(query) == 2 and query[0] == "bool" and type(query[1]) is bool
+    )
+    comparison = (
+        isinstance(query, list)
+        and len(query) == 4
+        and query[0] == "int"
+        and query[1] in ("eq", "ne", "lt", "le", "gt", "ge")
+        and all(_higher_order_operand(value, inputs, output) for value in query[2:])
+    )
+    if not (boolean or comparison) or (origin == "default" and query != ["bool", True]):
+        raise ValueError("invalid higher-order query tuple")
+    if query_id != _projection_digest(_HIGHER_ORDER_CONTRACT_SCHEMA, "query", query):
+        raise ValueError("higher-order query ID does not match its tuple")
+    return query_id
+
+
+def read_higher_order_transfer(row: Any) -> dict[str, tuple[str | None, str | None]]:
+    """Read a metadata-coherent inspection row, not an accepted proof or theorem."""
+    if not isinstance(row, dict) or row.get("schema") != _HIGHER_ORDER_CONTRACT_SCHEMA:
+        raise ValueError("unsupported higher-order transfer")
+    if row.get("status") != "metadata_coherent" or "reason" not in row or row["reason"] is not None:
+        raise ValueError("higher-order transfer is not metadata-coherent")
+    index = row.get("parameter")
+    if not _obligation_id_poc_index(index):
+        raise ValueError("invalid higher-order parameter slot")
+    sides = []
+    for side in ("expected", "actual"):
+        contract = row.get(side)
+        if not isinstance(contract, dict) or not {
+            "owner", "parameter", "inputs", "output", "requires", "ensures",
+            "effects", "ownership", "termination", "termination_status", "cancellation",
+        } <= contract.keys():
+            raise ValueError("missing higher-order contract component")
+        inputs, output, effects = (contract[key] for key in ("inputs", "output", "effects"))
+        expected = side == "expected"
+        position = contract["parameter"]
+        valid_position = _obligation_id_poc_index(position) and position == index if expected else position is None
+        valid_effects = (expected and effects is None) or (
+            isinstance(effects, list) and all(isinstance(effect, str) and effect for effect in effects)
+        )
+        if (
+            not isinstance(contract["owner"], str)
+            or not contract["owner"]
+            or not valid_position
+            or not isinstance(inputs, list)
+            or not all(isinstance(ty, str) and ty for ty in inputs)
+            or not isinstance(output, str)
+            or not output
+            or not valid_effects
+            or contract["ownership"] != ["value"] * len(inputs)
+            or contract["termination"] is not None
+            or contract["termination_status"] != "not_declared"
+            or contract["cancellation"] != "not_declared"
+        ):
+            raise ValueError("invalid higher-order contract component")
+        sides.append(contract)
+    expected, actual = sides
+    if (
+        expected["inputs"] != actual["inputs"]
+        or expected["output"] != actual["output"]
+        or not set(actual["effects"]).issubset(expected["effects"] or [])
+    ):
+        raise ValueError("incompatible higher-order contract components")
+    return {
+        kind: (
+            _higher_order_clause_id(expected[kind], expected["inputs"], expected["output"], expected=True),
+            _higher_order_clause_id(actual[kind], actual["inputs"], actual["output"], expected=False),
+        )
+        for kind in ("requires", "ensures")
+    }
 
 
 def load_bridge_lemma_catalog(

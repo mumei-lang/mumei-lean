@@ -25,6 +25,7 @@ An explicit command-line repository path takes precedence over its environment v
 | `scripts/ingest_cert.py` | 5 | Translate a mumei .proof-cert.json into Lean theorem sources. |
 | `scripts/lean_to_executable.py` | 9 | Compile a Lean 4 executable and copy its .lean-cert.json. |
 | `scripts/sync_contract_constants.py` | 7 | — |
+| `scripts/verifier_fault_campaign.py` | 5 | Measure detection in fixed synthetic adapters without running Lean or the bridge. |
 | `scripts/verify_axiom_audit.py` | 5 | Independently verify the axiom policy disclosed in Lean certificates. |
 
 ## `scripts/assess_structural_lemma_trigger_applicability.py`
@@ -204,6 +205,21 @@ Compile a Lean 4 executable and copy its .lean-cert.json.
 | `--mumei-agent-repo` | `<MUMEI_AGENT_REPO>` | no | — | — |
 | `--require-siblings` | — | no | — | — |
 | `--print` | — | no | — | — |
+
+
+## `scripts/verifier_fault_campaign.py`
+
+Measure detection in fixed synthetic adapters without running Lean or the bridge.
+
+### Options
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--fixtures` | `<FIXTURES>` | no | tests/fixtures/verifier_fault_campaign/campaign_fixtures.json | Read synthetic controls and faults from this JSON file. |
+| `--output` | `<OUTPUT>` | no | — | Write JSON to this path instead of stdout. |
+| `--domains` | `{escalation_classification, certificate_io, result_classification}` | no | ('escalation_classification', 'certificate_io', 'result_classification') | Run only the selected synthetic domains. |
+| `--fail-on-undetected` | — | no | — | Exit nonzero if any fault is undetected. |
+| `--fail-on-incomplete` | — | no | — | Exit nonzero if any fault is incomplete. A failed baseline is always fatal. |
 
 
 ## `scripts/verify_axiom_audit.py`

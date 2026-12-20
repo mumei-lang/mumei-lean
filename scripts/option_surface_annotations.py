@@ -131,6 +131,17 @@ SCRIPTS = {
             "require_siblings": option(RUNTIME), "print_values": option(DIAGNOSTIC),
         },
     ),
+    "verifier_fault_campaign.py": script(None, option(
+        READ, DIAGNOSTIC, state="internal",
+        reason="Exercises fixed synthetic adapters only; does not run the bridge or admit proof evidence.",
+    ), {
+        "help": option(GENERAL, state="internal", reason="Prints synthetic campaign usage without running it."),
+        "fixtures": option(READ, state="internal", reason="Selects synthetic controls and faults."),
+        "output": option(PATH, WRITE, DIAGNOSTIC, state="internal", reason="Selects the diagnostic report path."),
+        "domains": option(GENERAL, state="internal", reason="Selects synthetic domains to exercise."),
+        "fail_on_undetected": option(GENERAL, state="internal", reason="Sets the exit policy for undetected faults."),
+        "fail_on_incomplete": option(GENERAL, state="internal", reason="Sets the exit policy for incomplete faults."),
+    }),
     "verify_axiom_audit.py": script(TRACE, option(VERIFY, TRUST, PIN_TOOL), {
         "help": HELP, "cert": option(READ, TRUST),
         "raw_audit": option(READ, PINS),
@@ -168,6 +179,10 @@ ENV = {
     "PATH": ((BUILD, LEAN, TRACE), option(
         RESOLUTION, TOOL, secret="omitted",
         when="Used for Lake and elan lookup; the local elan bin directory can take precedence.",
+    )),
+    "PYTHONPATH": (None, option(
+        RESOLUTION, state="internal", secret="omitted",
+        reason="Resolves repository-local Python test modules in the synthetic campaign lane.",
     )),
     "HOME": (BUILD, option(
         RESOLUTION, secret="omitted",

@@ -115,6 +115,13 @@
         ]
       },
       {
+        "canonical_id": "mumei_lean.cli.verifier_fault_campaign.help",
+        "canonical_spelling": "-h",
+        "alias_spellings": [
+          "--help"
+        ]
+      },
+      {
         "canonical_id": "mumei_lean.cli.verify_axiom_audit.help",
         "canonical_spelling": "-h",
         "alias_spellings": [
@@ -540,12 +547,15 @@
       "aliases": [],
       "source": {
         "kind": "environment_source",
-        "detail": ".github/workflows/ci.yml"
+        "detail": ".github/workflows/ci.yml, .github/workflows/verifier-fault-campaign.yml"
       },
       "value_shape": {
         "read_sites": {
           ".github/workflows/ci.yml": [
             "job:python-bridge:step:5"
+          ],
+          ".github/workflows/verifier-fault-campaign.yml": [
+            "job:verifier-fault-campaign:step:3"
           ]
         }
       },
@@ -735,6 +745,48 @@
         "environment"
       ],
       "secret_value_policy": "omitted"
+    },
+    {
+      "surface_id": "env:PYTHONPATH",
+      "surface_kind": "environment_variable",
+      "spelling": "PYTHONPATH",
+      "surface_spellings": [
+        "PYTHONPATH"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "environment_source",
+        "detail": ".github/workflows/verifier-fault-campaign.yml"
+      },
+      "value_shape": {
+        "read_sites": {
+          ".github/workflows/verifier-fault-campaign.yml": [
+            "job:verifier-fault-campaign:step:3"
+          ]
+        }
+      },
+      "canonical_id": "mumei_lean.env.PYTHONPATH",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [],
+      "effect_facets": [
+        "environment.toolchain_resolution"
+      ],
+      "evidence_identity_roles": [
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "environment"
+      ],
+      "secret_value_policy": "omitted",
+      "exclusion_reason": "Resolves repository-local Python test modules in the synthetic campaign lane."
     },
     {
       "surface_id": "scripts/assess_structural_lemma_trigger_applicability.py",
@@ -5045,6 +5097,328 @@
         "explicit_cli"
       ],
       "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/verifier_fault_campaign.py",
+      "surface_kind": "cli_command",
+      "spelling": "scripts/verifier_fault_campaign.py",
+      "surface_spellings": [
+        "scripts/verifier_fault_campaign.py"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/verifier_fault_campaign.py"
+      },
+      "value_shape": {
+        "allow_abbrev": true,
+        "prefix_chars": "-",
+        "mutually_exclusive_groups": [],
+        "builder_digest": "53a7970bcae3f4f482ba31329fda0530633306b87142e0f7e8da3463104e34c5",
+        "named_default_digests": {
+          "DEFAULT_FIXTURES": "05ff3a464203d6902207b01d384dc54ea445101e79a0067fabc7ebfb468d16ec"
+        }
+      },
+      "canonical_id": "mumei_lean.cli.verifier_fault_campaign",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "artifact_output.diagnostic_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Exercises fixed synthetic adapters only; does not run the bridge or admit proof evidence."
+    },
+    {
+      "surface_id": "scripts/verifier_fault_campaign.py:domains",
+      "surface_kind": "cli_option",
+      "spelling": "--domains",
+      "surface_spellings": [
+        "--domains"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/verifier_fault_campaign.py"
+      },
+      "value_shape": {
+        "dest": "domains",
+        "action": "_StoreAction",
+        "type": "NoneType",
+        "nargs": "+",
+        "required": false,
+        "hidden": false,
+        "has_choices": true
+      },
+      "command_path": "scripts/verifier_fault_campaign.py",
+      "canonical_id": "mumei_lean.cli.verifier_fault_campaign.domains",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [],
+      "effect_facets": [
+        "operational.general"
+      ],
+      "evidence_identity_roles": [
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/verifier_fault_campaign.py.",
+        "applicable_capabilities": [],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Selects synthetic domains to exercise."
+    },
+    {
+      "surface_id": "scripts/verifier_fault_campaign.py:fail_on_incomplete",
+      "surface_kind": "cli_option",
+      "spelling": "--fail-on-incomplete",
+      "surface_spellings": [
+        "--fail-on-incomplete"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/verifier_fault_campaign.py"
+      },
+      "value_shape": {
+        "dest": "fail_on_incomplete",
+        "action": "_StoreTrueAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/verifier_fault_campaign.py",
+      "canonical_id": "mumei_lean.cli.verifier_fault_campaign.fail_on_incomplete",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [],
+      "effect_facets": [
+        "operational.general"
+      ],
+      "evidence_identity_roles": [
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/verifier_fault_campaign.py.",
+        "applicable_capabilities": [],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Sets the exit policy for incomplete faults."
+    },
+    {
+      "surface_id": "scripts/verifier_fault_campaign.py:fail_on_undetected",
+      "surface_kind": "cli_option",
+      "spelling": "--fail-on-undetected",
+      "surface_spellings": [
+        "--fail-on-undetected"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/verifier_fault_campaign.py"
+      },
+      "value_shape": {
+        "dest": "fail_on_undetected",
+        "action": "_StoreTrueAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/verifier_fault_campaign.py",
+      "canonical_id": "mumei_lean.cli.verifier_fault_campaign.fail_on_undetected",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [],
+      "effect_facets": [
+        "operational.general"
+      ],
+      "evidence_identity_roles": [
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/verifier_fault_campaign.py.",
+        "applicable_capabilities": [],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Sets the exit policy for undetected faults."
+    },
+    {
+      "surface_id": "scripts/verifier_fault_campaign.py:fixtures",
+      "surface_kind": "cli_option",
+      "spelling": "--fixtures",
+      "surface_spellings": [
+        "--fixtures"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/verifier_fault_campaign.py"
+      },
+      "value_shape": {
+        "dest": "fixtures",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/verifier_fault_campaign.py",
+      "canonical_id": "mumei_lean.cli.verifier_fault_campaign.fixtures",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [],
+      "effect_facets": [
+        "execution_behavior.filesystem_read"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/verifier_fault_campaign.py.",
+        "applicable_capabilities": [],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Selects synthetic controls and faults."
+    },
+    {
+      "surface_id": "scripts/verifier_fault_campaign.py:help",
+      "surface_kind": "cli_option",
+      "spelling": "-h",
+      "surface_spellings": [
+        "-h",
+        "--help"
+      ],
+      "aliases": [
+        "--help"
+      ],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/verifier_fault_campaign.py"
+      },
+      "value_shape": {
+        "dest": "help",
+        "action": "_HelpAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/verifier_fault_campaign.py",
+      "canonical_id": "mumei_lean.cli.verifier_fault_campaign.help",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [],
+      "effect_facets": [
+        "operational.general"
+      ],
+      "evidence_identity_roles": [
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/verifier_fault_campaign.py.",
+        "applicable_capabilities": [],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Prints synthetic campaign usage without running it."
+    },
+    {
+      "surface_id": "scripts/verifier_fault_campaign.py:output",
+      "surface_kind": "cli_option",
+      "spelling": "--output",
+      "surface_spellings": [
+        "--output"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/verifier_fault_campaign.py"
+      },
+      "value_shape": {
+        "dest": "output",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/verifier_fault_campaign.py",
+      "canonical_id": "mumei_lean.cli.verifier_fault_campaign.output",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [],
+      "effect_facets": [
+        "artifact_output.path_selection",
+        "execution_behavior.filesystem_write",
+        "artifact_output.diagnostic_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/verifier_fault_campaign.py.",
+        "applicable_capabilities": [],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Selects the diagnostic report path."
     },
     {
       "surface_id": "scripts/verify_axiom_audit.py",

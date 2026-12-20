@@ -24,6 +24,7 @@ import MumeiLean.StdMathAbs
 import MumeiLean.StdMathSettlement
 import MumeiLean.Concurrency
 import MumeiLean.AuthorizationModel
+import MumeiLean.ExactStepModel
 import MumeiLean.StructuralLemmas
 import MumeiLean.StructuralLemmas.Boolean
 
@@ -73,6 +74,8 @@ Top-level layout:
   witnesses for real standard-library atom contracts
 * `MumeiLean.StdMathSettlement` – reusable settlement / smart-contract
   arithmetic lemmas for escalated RTGS obligations
+* `MumeiLean.ExactStepModel` – relational and executable single-step replay
+  for a finite instruction profile
 
 The Python bridge under `scripts/` does the heavy lifting of
 JSON ↔ Lean source translation; the modules above provide the

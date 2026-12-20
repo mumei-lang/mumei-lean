@@ -170,8 +170,19 @@ jobs:
             exit 0
           fi
           mkdir -p out
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from tests.evidence_fixtures import write_synthetic_v1_certificate
+
+          source = Path("tests/fixtures/std_math_abs.proof-cert.json")
+          write_synthetic_v1_certificate(
+              Path("out/std_math_abs.synthetic-v1.proof-cert.json"),
+              json.loads(source.read_text()),
+          )
+          PY
           python scripts/bridge.py \
-              --cert tests/fixtures/std_math_abs.proof-cert.json \
+              --cert out/std_math_abs.synthetic-v1.proof-cert.json \
               --out-dir generated \
               --lean-cert-out out/std_math_abs.lean-cert.json
           python - <<'PY'

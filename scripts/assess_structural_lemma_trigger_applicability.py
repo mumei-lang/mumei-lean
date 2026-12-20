@@ -13,6 +13,11 @@ import re
 from collections import Counter
 from pathlib import Path
 
+try:
+    from .evidence_generation import ensure_evidence_generation_consumable
+except ImportError:  # pragma: no cover - direct script execution
+    from evidence_generation import ensure_evidence_generation_consumable  # type: ignore
+
 SCHEMA = "mumei-lean.structural-lemma-trigger-applicability/v0"
 SCAN_DIR = Path("docs/evidence/2026-12-06-phase4-std-scan")
 REPLAY_DIR = Path("docs/evidence/2026-12-06-std-unknown-3-atoms-live-replay")
@@ -81,6 +86,13 @@ def verify_sha256sums(base: Path, sums_path: Path, root: Path | None = None) -> 
 
 
 def atom_rows(payload: dict) -> list[dict]:
+    # This report is audit-only rather than evidence promotion, so legacy
+    # absence remains measurable. A present semantic-bearing object still
+    # must be exact v1 rather than silently ignored.
+    ensure_evidence_generation_consumable(
+        payload,
+        input_name="structural lemma trigger assessment input",
+    )
     if isinstance(payload.get("atoms"), list):
         return payload["atoms"]
     if isinstance(payload.get("candidates"), list):

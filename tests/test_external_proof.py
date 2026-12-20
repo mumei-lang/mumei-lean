@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 import bridge
+from tests.evidence_fixtures import evidence_generation
 from external_proof import (
     AI_GENERATED_PROOF,
     ExternalProof,
@@ -23,9 +24,9 @@ from tactic_search import STAGE_BUILD_FAILURE, STAGE_RESIDUAL, is_search_eligibl
 def _cert(atoms: list) -> dict:
     return {
         "version": "1.0",
-        "timestamp": "2026-04-28T00:00:00Z",
-        "mumei_version": "0.6.12",
-        "z3_version": "4.12.2",
+        "timestamp": "1970-01-01T00:00:00Z",
+        "mumei_version": "synthetic-v1-consumer-fixture",
+        "z3_version": "synthetic-v1-consumer-fixture",
         "file": "std/quintic.mm",
         "atoms": atoms,
     }
@@ -42,6 +43,7 @@ def _unknown_atom(name: str = "quintic_pos", **overrides) -> dict:
         "status": "unknown",
         "content_hash": "",
         "proof_hash": "",
+        "evidence_generation": evidence_generation(),
         "translator_version": bridge.TRANSLATOR_VERSION,
         "bridge_lemma_hash": bridge.BRIDGE_LEMMA_HASH,
     }

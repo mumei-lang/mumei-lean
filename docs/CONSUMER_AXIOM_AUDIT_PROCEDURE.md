@@ -36,10 +36,15 @@ artifact authenticity.
    not promoted; an unaudited Lean attempt does not count as a proof. A
    dual check stays separate, with the original Z3 `unsat` verdict.
 4. The policy allows `propext`, `Classical.choice`, and `Quot.sound`
-   everywhere. Only explicit atom-level `encoding: "bv64"` may add
-   `Lean.ofReduceBool`, and only as the sole extra axiom. The valid scoped row
-   has raw `rejected`, effective `passed`, and
-   `scoped_allowance_applied: true`. Producer claims and optional raw entries
+   everywhere. `Lean.ofReduceBool` may be added only as the sole extra axiom
+   and only when exact-v1 `evidence_generation.semantic_model.integer_encoding`
+   is `bv64`. The legacy atom-level `encoding` selector alone is not
+   generation evidence: a legacy metadata-less certificate remains auditable
+   for standard-axiom rows, but its scoped bv64 allowance fails closed rather
+   than treating unknown-generation evidence as a default mode. Unsupported or
+   malformed present `evidence_generation` metadata makes the certificate
+   invalid input. The valid scoped row has raw `rejected`, effective `passed`,
+   and `scoped_allowance_applied: true`. Producer claims and optional raw entries
    must agree with the independent result. A raw file may contain rows for
    other certificates from the same run; only theorems cited by the supplied
    certificate are compared. Each cited theorem must resolve to exactly one
@@ -63,12 +68,15 @@ project or follow producer-supplied filesystem paths.
 `tests/fixtures/consumer_axiom_audit/` contains a synthetic byte-only golden
 certificate and raw audit pair, plus a Lean fixture for live replay tests.
 The synthetic JSON pair is a policy control, not an attestation of the
-Lean fixture or a naturally occurring Z3 unknown. The live test compares
-against the axioms actually reported for the compiled fixture.
+Lean fixture or a naturally occurring Z3 unknown. Its `bv_identity` atom
+carries explicit exact-v1 generation metadata so the scoped allowance can be
+tested; `z3_only` deliberately remains metadata-less unknown-generation
+legacy evidence and must not be reinterpreted as default-mode evidence. The
+live test compares against the axioms actually reported for the compiled fixture.
 
 | Fixture | SHA-256 |
 |---|---|
-| `synthetic-scoped.lean-cert.json` | `7835fc728d2bc1ccda79ef31105d21d51be0cad06e809767683177eb8835629a` |
+| `synthetic-scoped.lean-cert.json` | `28b79fe20bd86f2bd116abf0ce280dd55b0794da1c63cc10d546934f2d91f682` |
 | `synthetic-scoped.axiom_audit.json` | `1b16bc0a19c33d67d6192011cec30dff912102e15de9f75eaabfc346d6896003` |
 | `ConsumerAuditFixture.lean` | `58305efade54f5e5d944d6f19810015f7371eed9166489a7fed4c214905803f3` |
 

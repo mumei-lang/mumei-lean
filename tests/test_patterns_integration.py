@@ -6,14 +6,15 @@ from pathlib import Path
 
 import bridge
 from bridge import main
+from tests.evidence_fixtures import evidence_generation
 
 
 def _pattern_cert() -> dict:
     return {
         "version": "1.0",
-        "timestamp": "2026-05-11T00:00:00Z",
-        "mumei_version": "0.6.12",
-        "z3_version": "4.12.2",
+        "timestamp": "1970-01-01T00:00:00Z",
+        "mumei_version": "synthetic-v1-consumer-fixture",
+        "z3_version": "synthetic-v1-consumer-fixture",
         "file": "std/math/patterns.mm",
         "atoms": [
             {
@@ -29,6 +30,7 @@ def _pattern_cert() -> dict:
                 "proof_hash": "p-clamp",
                 "dependencies": [],
                 "effects": [],
+                "evidence_generation": evidence_generation(),
                 "translator_version": bridge.TRANSLATOR_VERSION,
                 "bridge_lemma_hash": bridge.BRIDGE_LEMMA_HASH,
             },
@@ -43,6 +45,7 @@ def _pattern_cert() -> dict:
                 "proof_hash": "p-mul",
                 "dependencies": [],
                 "effects": [],
+                "evidence_generation": evidence_generation(),
                 "translator_version": bridge.TRANSLATOR_VERSION,
                 "bridge_lemma_hash": bridge.BRIDGE_LEMMA_HASH,
             },

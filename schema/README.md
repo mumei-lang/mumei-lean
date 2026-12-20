@@ -1,7 +1,9 @@
 `proof-cert.schema.json` is a synced copy of the proof-certificate schema from `/home/ubuntu/repos/mumei`.
 
 Treat `mumei` as the source of truth for that contract. Refresh this copy when
-the schema changes upstream.
+the schema changes upstream. The additive `evidence_generation` definition is
+the same closed `mumei.evidence-generation/v1` object used by the consumer
+gate; absence remains unknown-generation evidence rather than a default mode.
 
 `translator-replay-evidence.schema.json`, `translator-acceptance-report.schema.json`,
 `bridge-inventory.schema.json`, and `bridge-execution.schema.json` are local

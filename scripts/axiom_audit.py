@@ -31,12 +31,20 @@ class ScopedAuditResult(AuditResult):
     encoding: str
 
 
-def scope_axiom_audit(raw: AuditResult, encoding: str) -> ScopedAuditResult:
+def scope_axiom_audit(
+    raw: AuditResult,
+    encoding: str,
+    *,
+    evidence_integer_encoding: str | None = None,
+) -> ScopedAuditResult:
     # bv_decide uses kernel reflection on bv64; this does not authorize
-    # Lean.ofReduceBool on int or Lean.trustCompiler on any encoding.
+    # Lean.ofReduceBool on int or Lean.trustCompiler on any encoding. The
+    # legacy encoding selector is disclosed in the audit record, but the
+    # semantic-sensitive allowance requires exact-v1 generation evidence;
+    # unknown-generation evidence is never treated as a default mode.
     applied = (
         raw["status"] == "rejected"
-        and encoding == "bv64"
+        and evidence_integer_encoding == "bv64"
         and set(raw["axioms"]) - STANDARD_KERNEL_AXIOMS == {BV64_REFLECTION_AXIOM}
         and set(raw["disallowed"]) == {BV64_REFLECTION_AXIOM}
     )

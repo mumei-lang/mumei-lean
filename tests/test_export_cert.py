@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.evidence_fixtures import evidence_generation
 from export_cert import (
     BRIDGE_LEMMA_HASH,
     LEAN_VERIFIED,
@@ -29,6 +30,7 @@ def _atom(name: str, z3: str = "unknown") -> dict:
         "proof_hash": "p",
         "dependencies": [],
         "effects": [],
+        "evidence_generation": evidence_generation(),
         # mumei stamps the translator contract on every atom; certs that
         # predate it are treated as stale, so fixtures must set both.
         "translator_version": TRANSLATOR_VERSION,
@@ -56,9 +58,9 @@ def _meta(**kw) -> dict:
 def _certificate(atoms: list) -> dict:
     return {
         "version": "1.0",
-        "timestamp": "2026-04-28T00:00:00Z",
-        "mumei_version": "0.6.12",
-        "z3_version": "4.12.2",
+        "timestamp": "1970-01-01T00:00:00Z",
+        "mumei_version": "synthetic-v1-consumer-fixture",
+        "z3_version": "synthetic-v1-consumer-fixture",
         "file": "math.mm",
         "atoms": atoms,
         "package_name": "test",

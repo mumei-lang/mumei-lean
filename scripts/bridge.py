@@ -580,7 +580,11 @@ def _audit_proved_atoms(
     results_by_atom: Dict[AtomKey, Tuple[str, ScopedAuditResult]] = {}
     for key, theorem in theorem_by_atom.items():
         atom = atoms_by_key[key]
-        result = scope_axiom_audit(audit_results[theorem], atom.encoding)
+        result = scope_axiom_audit(
+            audit_results[theorem],
+            atom.encoding,
+            evidence_integer_encoding=atom.evidence_integer_encoding,
+        )
         results_by_atom[key] = (theorem, result)
         scoped_results[theorem] = result
         if result["effective_audit_status"] == "rejected":
@@ -1710,7 +1714,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 args.scan_unknown / "std" / "certs",
                 include_z3_unsat=args.dual_check,
             )
-    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
         return _invalid_input_exit(args, harness_contract, str(exc))
 
     if input_kind != "scan_unknown":
@@ -1803,6 +1807,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             atoms = collect_unknown_atoms(
                 payload,
                 include_z3_unsat=args.dual_check,
+                require_current_evidence_generation=(
+                    not args.no_export and args.lean_cert_out is not None
+                ),
             )
         except (AttributeError, KeyError, TypeError, ValueError) as exc:
             return _invalid_input_exit(

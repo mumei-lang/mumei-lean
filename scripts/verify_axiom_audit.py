@@ -11,6 +11,10 @@ from collections import Counter
 from pathlib import Path
 
 try:
+    from .evidence_generation import (
+        current_evidence_integer_encoding,
+        ensure_evidence_generation_consumable,
+    )
     from .axiom_audit import (
         AXIOM_AUDIT_POLICY,
         BV64_ALLOWANCE_REASON,
@@ -20,6 +24,10 @@ try:
         run_axiom_audit,
     )
 except ImportError:  # direct CLI invocation
+    from evidence_generation import (  # type: ignore
+        current_evidence_integer_encoding,
+        ensure_evidence_generation_consumable,
+    )
     from axiom_audit import (
         AXIOM_AUDIT_POLICY,
         BV64_ALLOWANCE_REASON,
@@ -204,8 +212,12 @@ def _check_atom(atom: object, module: str | None, raw: dict | None, live_audit) 
 
     extra = kernel - STANDARD_KERNEL_AXIOMS
     # bv_decide relies on kernel reflection for bv64 only. The exception
-    # never covers int obligations or Lean.trustCompiler.
-    scoped = row["encoding"] == "bv64" and extra == {BV64_REFLECTION_AXIOM}
+    # never covers int obligations or Lean.trustCompiler. Because this is a
+    # semantic-sensitive allowance, the legacy ``encoding`` field alone is not
+    # enough: unknown-generation evidence must not be promoted to a presumed
+    # default mode. Require explicit exact-v1 evidence-generation metadata.
+    evidence_encoding = current_evidence_integer_encoding(atom)
+    scoped = evidence_encoding == "bv64" and extra == {BV64_REFLECTION_AXIOM}
     audit_error = metadata.get("axiom_audit") == "error" or metadata.get("raw_axiom_audit_status") == "error"
     raw_status = "error" if audit_error else ("rejected" if extra else "passed")
     scoped = scoped and not audit_error
@@ -271,6 +283,10 @@ def verify_axiom_audit(
         report["raw_audit_sha256"] = None
     try:
         payload = _read_json(cert, report, "cert_sha256")
+        # Axiom audit is an assurance check, not semantic evidence promotion.
+        # Legacy absence therefore remains auditable, but a present semantic-
+        # bearing extension must be exact v1 rather than silently ignored.
+        ensure_evidence_generation_consumable(payload, input_name="axiom audit certificate")
         recorded = payload.get("lean_toolchain", payload.get("lean_version"))
         if _nonblank_string(recorded) and recorded != "unknown":
             report["lean_toolchain"] = recorded

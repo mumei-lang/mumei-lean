@@ -25,6 +25,7 @@ import MumeiLean.StdMathSettlement
 import MumeiLean.Concurrency
 import MumeiLean.AuthorizationModel
 import MumeiLean.ExactStepModel
+import MumeiLean.ProfileMonotonicity
 import MumeiLean.StructuralLemmas
 import MumeiLean.StructuralLemmas.Boolean
 
@@ -76,6 +77,8 @@ Top-level layout:
   arithmetic lemmas for escalated RTGS obligations
 * `MumeiLean.ExactStepModel` – relational and executable single-step replay
   for a finite instruction profile
+* `MumeiLean.ProfileMonotonicity` – profile inclusion, narrow closure, and
+  trace transfer for instruction models
 
 The Python bridge under `scripts/` does the heavy lifting of
 JSON ↔ Lean source translation; the modules above provide the

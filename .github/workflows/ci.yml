@@ -224,6 +224,7 @@ jobs:
               tests/test_bridge.py \
               tests/test_verify_axiom_audit.py \
               tests/test_exact_step_model.py \
+              tests/test_profile_monotonicity.py \
               -v \
               --run-integration \
               -k "lake_available" \

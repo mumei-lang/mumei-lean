@@ -10,13 +10,20 @@ import argparse
 import hashlib
 import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 
 try:
-    from .evidence_generation import ensure_evidence_generation_consumable
+    from .evidence_generation import (
+        EvidenceGenerationError,
+        ensure_evidence_generation_consumable,
+    )
 except ImportError:  # pragma: no cover - direct script execution
-    from evidence_generation import ensure_evidence_generation_consumable  # type: ignore
+    from evidence_generation import (  # type: ignore
+        EvidenceGenerationError,
+        ensure_evidence_generation_consumable,
+    )
 
 SCHEMA = "mumei-lean.structural-lemma-trigger-applicability/v0"
 SCAN_DIR = Path("docs/evidence/2026-12-06-phase4-std-scan")
@@ -307,7 +314,11 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
-    assessment = assess(args.repo.resolve())
+    try:
+        assessment = assess(args.repo.resolve())
+    except EvidenceGenerationError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(assessment, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({"outcome": "assessed", "totals": assessment["totals"]}, sort_keys=True))

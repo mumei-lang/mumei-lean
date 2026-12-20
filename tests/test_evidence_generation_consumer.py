@@ -69,6 +69,9 @@ def test_current_v1_metadata_is_the_supported_schema() -> None:
         lean_version="test-lean",
     )
     assert upgraded["atoms"][0]["z3_check_result"] == LEAN_VERIFIED
+    assert upgraded["atoms"][0]["evidence_generation"] == (
+        cert["atoms"][0]["evidence_generation"]
+    )
 
 
 def test_synthetic_positive_copy_does_not_rewrite_legacy_source() -> None:
@@ -192,7 +195,62 @@ def test_bridge_export_fails_closed_for_legacy_but_no_export_scanning_still_work
     cert_path.write_text(json.dumps(_cert([_atom(evidence=unsupported)])))
     rc = bridge.main([*common, "--no-export"])
     assert rc == 2
-    assert "unsupported_evidence_generation_schema" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "unsupported_evidence_generation_schema" in err
+    assert "mumei.evidence-generation/v2" not in err
+
+
+def test_escalation_bundle_export_fails_closed_for_legacy_input(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    source = (
+        Path(__file__).resolve().parent
+        / "fixtures"
+        / "abs_saturating.escalation-bundle.json"
+    )
+    legacy_payload = json.loads(source.read_text())
+    assert "evidence_generation" not in legacy_payload["candidates"][0]
+    bundle_path = tmp_path / "abs.escalation-bundle.json"
+    bundle_path.write_text(json.dumps(legacy_payload))
+    out_cert = tmp_path / "out.lean-cert.json"
+    common = [
+        "--escalation-bundle", str(bundle_path),
+        "--out-dir", str(tmp_path / "generated"),
+        "--no-build",
+    ]
+
+    rc = bridge.main([*common, "--lean-cert-out", str(out_cert)])
+    assert rc == 2
+    assert "unknown_generation_evidence" in capsys.readouterr().err
+    assert not out_cert.exists()
+
+    assert bridge.main([*common, "--no-export"]) == 0
+
+
+def test_proof_bundle_export_fails_closed_for_legacy_input(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    source = (
+        Path(__file__).resolve().parent
+        / "fixtures"
+        / "abs_saturating.proof-cert.json"
+    )
+    legacy_payload = json.loads(source.read_text())
+    bundle_path = tmp_path / "proof-bundle.json"
+    bundle_path.write_text(json.dumps({"modules": {"std/math": legacy_payload}}))
+    out_cert = tmp_path / "out.lean-cert.json"
+
+    rc = bridge.main([
+        "--bundle", str(bundle_path),
+        "--out-dir", str(tmp_path / "generated"),
+        "--no-build",
+        "--lean-cert-out", str(out_cert),
+    ])
+    assert rc == 2
+    assert "unknown_generation_evidence" in capsys.readouterr().err
+    assert not out_cert.exists()
 
 
 def test_scan_unknown_accepts_legacy_but_propagates_unknown_schema_failure(

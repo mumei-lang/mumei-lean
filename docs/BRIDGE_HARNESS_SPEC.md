@@ -43,7 +43,7 @@ Certificate-consuming paths are classified as follows:
 | proof bundles and escalation bundles | Same per-atom rule as single certificates | Same per-atom rule | Same per-atom rule |
 | `verify_axiom_audit.py` | Independent assurance validation | Standard-axiom rows remain auditable; semantic-dependent scoped allowances fail closed | Rejected as invalid input |
 | `lean_to_executable.py` certificate pairing | Transport/copying, not evidence promotion | May transport the artifact | Rejected rather than propagated |
-| measurement/report certificate reads | Audit-only measurement, not evidence promotion | May measure unknown-generation artifacts | Rejected rather than silently ignored |
+| `assess_structural_lemma_trigger_applicability.py` certificate rows | Audit-only measurement, not evidence promotion | May measure unknown-generation artifacts | Rejected rather than silently ignored |
 
 Unknown-generation evidence is never recorded or treated as default-mode
 evidence. In particular, the `bv64` axiom-audit scoped allowance requires exact
@@ -73,8 +73,9 @@ and must use the strict gate rather than this audit-only legacy allowance.
 Artifact-only readers such as contract-constant synchronization, structural
 inventory scans, schema/digest validation, and translator replay acceptance do
 not themselves upgrade a certificate to semantic evidence. They may use bytes,
-hashes, or same-run artifact shape for freshness/integrity checks, but their
-outputs are not evidence-generation decisions. Translator replay evidence does
+hashes, recorded statuses as inventory measurements, or same-run artifact shape
+for freshness/integrity checks, but their outputs are not evidence-generation
+decisions. Translator replay evidence does
 not yet propagate per-atom generation metadata; its certificate-promotion
 surface is correspondingly not a consumer-grade semantic-generation decision
 (see [`TRANSLATOR_ACCEPTANCE_SURFACE.md`](TRANSLATOR_ACCEPTANCE_SURFACE.md)).

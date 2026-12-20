@@ -223,6 +223,7 @@ jobs:
               tests/test_lean_bridge_e2e.py \
               tests/test_bridge.py \
               tests/test_verify_axiom_audit.py \
+              tests/test_exact_step_model.py \
               -v \
               --run-integration \
               -k "lake_available" \

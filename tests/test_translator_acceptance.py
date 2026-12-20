@@ -1026,6 +1026,23 @@ def test_external_claim_is_not_updated_on_non_claim_or_invalid_runs(tmp_path):
     assert {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in bundle.iterdir()} == original
 
 
+@pytest.mark.parametrize("status", ["established", "not_established"])
+@pytest.mark.parametrize("invalid_evidence", [None, []], ids=["null", "array"])
+def test_external_claim_rejects_non_object_semantic_evidence(tmp_path, status, invalid_evidence):
+    payload = make_evidence()
+    payload["pairs"][0]["semantic_equivalence"] = {"status": status, "evidence": invalid_evidence}
+    with pytest.raises(jsonschema.ValidationError):
+        _schema_validator(EVIDENCE_SCHEMA_PATH).validate(payload)
+    assert any("semantic_equivalence.evidence: expected object" in problem
+               for problem in validate_replay_evidence(payload))
+    artifact = tmp_path / "evidence.json"
+    artifact.write_text(json.dumps(payload), encoding="utf-8")
+    bundle = tmp_path / "run"
+    proc = run_cli(artifact, "--claim-dir", bundle)
+    assert proc.returncode == 2, proc.stderr
+    assert not bundle.exists()
+
+
 def test_external_claim_updates_outcome_only_after_rerun(tmp_path):
     evidence = make_evidence()
     artifact = tmp_path / "evidence.json"

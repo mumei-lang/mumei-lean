@@ -490,7 +490,9 @@ def validate_replay_evidence(payload: Any) -> list[str]:
                 problems.append(f"{path}.semantic_equivalence: unexpected keys {sorted(set(semantic) - _SEMANTIC_KEYS)}")
             if semantic.get("status") not in SEMANTIC_EQUIVALENCE_STATUSES:
                 problems.append(f"{path}.semantic_equivalence.status: expected one of {sorted(SEMANTIC_EQUIVALENCE_STATUSES)}")
-            if semantic.get("status") == "established" and not isinstance(semantic.get("evidence"), dict):
+            if "evidence" in semantic and not isinstance(semantic["evidence"], dict):
+                problems.append(f"{path}.semantic_equivalence.evidence: expected object")
+            elif semantic.get("status") == "established" and "evidence" not in semantic:
                 problems.append(f"{path}.semantic_equivalence.evidence: required when status is established")
     return problems
 

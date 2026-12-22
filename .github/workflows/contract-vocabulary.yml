@@ -69,7 +69,7 @@ jobs:
       - name: Run contract vocabulary checks
         # Pin the upstream action commit: this check is a security gate, so a
         # mutable branch must not be able to replace it outside this repo's review.
-        uses: mumei-lang/mumei/.github/actions/contract-vocabulary@c696632f19cbadb81a9faf6c2cb8b9780e5fa28f
+        uses: mumei-lang/mumei/.github/actions/contract-vocabulary@06b7f3b7bb220a795546ad84d487be52b69ce718
         with:
           python_version: '3.12'
           install_command: python -m pip install pytest pyyaml

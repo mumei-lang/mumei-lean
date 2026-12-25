@@ -57,6 +57,7 @@ EXPECTED = {
         "bv64_wrapping_arithmetic",
         "bv64_signed_comparison",
         "bv64_bitwise",
+        "bv64_shift",
         "index_bounds_predicate",
         "pre_post_relation",
         "conditional_body",
@@ -67,7 +68,7 @@ EXPECTED = {
         "abs": ["i64_no_overflow"],
         "bv64_division": ["divisor_nonzero_and_not_min_div_neg_one"],
         "bv64_remainder": ["divisor_nonzero_and_not_min_div_neg_one"],
-        "bv64_shift": ["shift_amount_in_range"],
+        "bv64_variable_shift": ["shift_amount_in_range"],
         "bounded_forall_array": ["array_index_in_bounds"],
         "bounded_exists_array": ["array_index_in_bounds"],
         "direct_index": ["array_index_in_bounds"],
@@ -217,6 +218,27 @@ def test_trace_lowering_rules_come_from_the_translator(monkeypatch, shape_id, co
     monkeypatch.setattr(expr_translator, constant, "renamed_lowering")
     shape = next(shape for shape in audit.SHAPES if shape.shape_id == shape_id)
     assert audit.audit_shape(shape)["lowering_rules"] == ["renamed_lowering"]
+
+
+@pytest.mark.parametrize(
+    ("source", "status"),
+    [
+        ("result == a << 0", "supported"),
+        ("result == a >> 63", "supported"),
+        ("result == a << (1)", "supported"),
+        ("result == (a << 1) >> 2", "supported"),
+        ("result == a << 64", "semantic_gap"),
+        ("result == a << -1", "semantic_gap"),
+        ("result == a >> b", "semantic_gap"),
+        ("result == a << 1 + b", "semantic_gap"),
+        ("result == (a << 1) >> b", "semantic_gap"),
+    ],
+)
+def test_shift_range_is_assumed_only_for_unbounded_amounts(source, status):
+    entry = _classify(source, encoding="bv64")
+    assert entry["status"] == status
+    expected = [] if status == "supported" else ["shift_amount_in_range"]
+    assert entry["assumptions"] == expected
 
 
 def test_add_sub_overflow_gap_is_reported_without_a_translator_note(report):

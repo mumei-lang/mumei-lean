@@ -1070,9 +1070,7 @@
           "unsupported_reasons": []
         },
         {
-          "assumptions": [
-            "shift_amount_in_range"
-          ],
+          "assumptions": [],
           "bridge_lemmas": [
             "Std.Tactic.BVDecide.bv_decide"
           ],
@@ -1082,6 +1080,23 @@
           "lowering_rules": [],
           "role": "contract",
           "source": "result == a << 1",
+          "status": "supported",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [
+            "shift_amount_in_range"
+          ],
+          "bridge_lemmas": [
+            "Std.Tactic.BVDecide.bv_decide"
+          ],
+          "encoding": "bv64",
+          "id": "bv64_variable_shift",
+          "lean": "(result = (a <<< b))",
+          "lowering_rules": [],
+          "role": "contract",
+          "source": "result == a << b",
           "status": "semantic_gap",
           "translator_semantic_gap_notes": [],
           "unsupported_reasons": []
@@ -1109,14 +1124,15 @@
           "abs",
           "bv64_division",
           "bv64_remainder",
-          "bv64_shift"
+          "bv64_variable_shift"
         ],
         "supported": [
           "signed_comparison",
           "min_max",
           "bv64_wrapping_arithmetic",
           "bv64_signed_comparison",
-          "bv64_bitwise"
+          "bv64_bitwise",
+          "bv64_shift"
         ],
         "unsupported": [
           "abs_compound_argument",

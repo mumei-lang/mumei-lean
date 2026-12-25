@@ -1520,7 +1520,7 @@ The audit assumes well-typed sources and is not a type checker.
 
 | Profile | `supported` | `semantic_gap` (assumption) | `unsupported` |
 |---|---|---|---|
-| `bounded_integer_arithmetic` | comparisons, `min`/`max`; `bv64` wrapping arithmetic, signed comparisons, bitwise | `+ - *`, `abs` (no overflow); `bv64` `/ %` (divisor), shift (range) | `int` `/ %`, bitwise and shift; out-of-range literals; unknown calls; `bv64` calls; compound call arguments; chained comparisons |
+| `bounded_integer_arithmetic` | comparisons, `min`/`max`; `bv64` wrapping arithmetic, signed comparisons, bitwise, shift by a literal in `0..64` | `+ - *`, `abs` (no overflow); `bv64` `/ %` (divisor), shift by any other amount (range) | `int` `/ %`, bitwise and shift; out-of-range literals; unknown calls; `bv64` calls; compound call arguments; chained comparisons |
 | `boundary_and_array_index` | scalar bounds predicates | `arr[i]`, bounded `forall`/`exists`, `len` of an indexed array (in-bounds index); `len` of an unindexed name (free `Int`) | division in index arithmetic; `result[i]`; nested indexing; array store; `exists` body with `\|\|` or `=>` |
 | `state_transition` | implication between states, `if` body | `old(x)`, `let` and `perform` bodies; guard, access-control and CEI traces (trace extraction unchecked) | `match`, assignment and channel bodies; unknown trace ops |
 

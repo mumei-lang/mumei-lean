@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
-from bv64_translator import translate_bv64_scalar
+from bv64_translator import _pratt_parse, translate_bv64_scalar
 from expr_translator import (
     BRIDGE_LEMMA_HASH,
     TRANSLATOR_VERSION,
@@ -187,6 +187,7 @@ SHAPES: Sequence[Shape] = (
     Shape(ARITHMETIC, "bv64_remainder", "result == a % b", encoding="bv64"),
     Shape(ARITHMETIC, "bv64_bitwise", "result == ((a & b) | (a ^ b))", encoding="bv64"),
     Shape(ARITHMETIC, "bv64_shift", "result == a << 1", encoding="bv64"),
+    Shape(ARITHMETIC, "bv64_variable_shift", "result == a << b", encoding="bv64"),
     Shape(ARITHMETIC, "bv64_call", "result == abs(a)", encoding="bv64"),
     Shape(INDEXING, "index_bounds_predicate", "0 <= i && i < n"),
     Shape(INDEXING, "bounded_forall_array", "forall(i, 0, n, arr[i] >= 0)"),
@@ -427,6 +428,15 @@ def _allowlist_violations(shape: Shape, source: str) -> List[str]:
     return sorted(reasons)
 
 
+def _has_unbounded_shift(node: tuple) -> bool:
+    """Whether any shift amount is not a literal in ``0..64``."""
+    if node[0] == "bin" and node[1] in {"<<", ">>"}:
+        amount = node[3]
+        if amount[0] != "lit" or not 0 <= int(amount[1]) < 64:
+            return True
+    return any(_has_unbounded_shift(child) for child in node if isinstance(child, tuple))
+
+
 def _source_assumptions(shape: Shape, lean: str) -> List[str]:
     tokens = _tokenize(shape.source)
     operators = {text for kind, text in tokens if kind == "OP"}
@@ -435,7 +445,9 @@ def _source_assumptions(shape: Shape, lean: str) -> List[str]:
     if shape.encoding == "bv64":
         if operators & {"/", "%"}:
             found.add("divisor_nonzero_and_not_min_div_neg_one")
-        if operators & {"<<", ">>"}:
+        if operators & {"<<", ">>"} and _has_unbounded_shift(
+            _pratt_parse(tokens, 0, 0)[0]
+        ):
             found.add("shift_amount_in_range")
     elif operators & {"+", "-", "*"} or "abs" in names:
         found.add("i64_no_overflow")

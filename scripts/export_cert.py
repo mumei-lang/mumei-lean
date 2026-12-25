@@ -580,6 +580,8 @@ def _metadata_for_atom(
     metadata["status"] = status
     if status == LEAN_VERIFIED:
         metadata = _apply_known_witness_metadata(name, metadata)
+    if metadata.get("known_witness_used") or metadata.get("kernel_statement") is None:
+        metadata.pop("kernel_statement", None)
     return metadata
 
 

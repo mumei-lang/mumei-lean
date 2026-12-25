@@ -4631,6 +4631,115 @@
       "secret_value_policy": "not_sensitive"
     },
     {
+      "surface_id": "scripts/profile_boundary_audit.py",
+      "surface_kind": "script_surface",
+      "spelling": "scripts/profile_boundary_audit.py",
+      "surface_spellings": [
+        "scripts/profile_boundary_audit.py"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "python_entrypoint",
+        "detail": "scripts/profile_boundary_audit.py"
+      },
+      "canonical_id": "mumei_lean.cli.profile_boundary_audit",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [],
+      "effect_facets": [
+        "execution_behavior.filesystem_write",
+        "artifact_output.diagnostic_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Contributor translator boundary audit; does not accept proof evidence."
+    },
+    {
+      "surface_id": "scripts/profile_boundary_audit.py:--check",
+      "surface_kind": "cli_option",
+      "spelling": "--check",
+      "surface_spellings": [
+        "--check"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "python_entrypoint",
+        "detail": "scripts/profile_boundary_audit.py"
+      },
+      "command_path": "scripts/profile_boundary_audit.py",
+      "canonical_id": "mumei_lean.cli.profile_boundary_audit.check",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [],
+      "effect_facets": [
+        "execution_behavior.verification_execution"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/profile_boundary_audit.py.",
+        "applicable_capabilities": [],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Checks the committed boundary report without writing."
+    },
+    {
+      "surface_id": "scripts/profile_boundary_audit.py:--write",
+      "surface_kind": "cli_option",
+      "spelling": "--write",
+      "surface_spellings": [
+        "--write"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "python_entrypoint",
+        "detail": "scripts/profile_boundary_audit.py"
+      },
+      "command_path": "scripts/profile_boundary_audit.py",
+      "canonical_id": "mumei_lean.cli.profile_boundary_audit.write",
+      "inventory_state": "internal",
+      "lifecycle_state": "internal",
+      "stability_state": "unstable",
+      "capabilities": [],
+      "effect_facets": [
+        "execution_behavior.filesystem_write"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/profile_boundary_audit.py.",
+        "applicable_capabilities": [],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive",
+      "exclusion_reason": "Refreshes the committed boundary report."
+    },
+    {
       "surface_id": "scripts/sync_contract_constants.py",
       "surface_kind": "cli_command",
       "spelling": "scripts/sync_contract_constants.py",

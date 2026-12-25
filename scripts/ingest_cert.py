@@ -1478,19 +1478,25 @@ def _theorem_preamble(atom: IngestedAtom) -> str:
     )
 
 
-def render_theorem(atom: IngestedAtom) -> str:
-    """Render a single Lean ``theorem`` declaration for ``atom``."""
+@dataclass(frozen=True)
+class RenderedTheorem:
+    source: str
+    kernel_statement: Optional[str] = None
+
+
+def render_theorem_with_statement(atom: IngestedAtom) -> RenderedTheorem:
+    """Render a Lean ``theorem`` declaration and its optional ``kernel_statement``."""
     if atom.encoding == "bv64":
         from bv64_translator import render_bv64_theorem
 
         rendered = render_bv64_theorem(atom, provenance_prefix=_theorem_preamble(atom))
         if rendered is not None:
-            return rendered
+            return RenderedTheorem(source=rendered)
         # Outside the supported scalar slice: emit nothing rather than a
         # mis-encoded Int theorem. The atom stays un-escalated, which is
         # conservative and honest — a wrong-encoding theorem would either
         # fail elaboration (noise) or, worse, state a different obligation.
-        return ""
+        return RenderedTheorem(source="")
     if isinstance(atom.translator_ir, dict):
         guard_trace = atom.translator_ir.get("guard_trace")
         if (
@@ -1498,10 +1504,12 @@ def render_theorem(atom: IngestedAtom) -> str:
             == OBLIGATION_CLASS_SMART_CONTRACT_GUARD_TRACE
             and isinstance(guard_trace, dict)
         ):
-            return render_guard_trace_theorem(
-                atom.name,
-                guard_trace,
-                provenance_prefix=_theorem_preamble(atom),
+            return RenderedTheorem(
+                source=render_guard_trace_theorem(
+                    atom.name,
+                    guard_trace,
+                    provenance_prefix=_theorem_preamble(atom),
+                )
             )
         access_control = atom.translator_ir.get("access_control")
         if (
@@ -1509,10 +1517,12 @@ def render_theorem(atom: IngestedAtom) -> str:
             == OBLIGATION_CLASS_SMART_CONTRACT_ACCESS_CONTROL
             and isinstance(access_control, dict)
         ):
-            return render_access_control_theorem(
-                atom.name,
-                access_control,
-                provenance_prefix=_theorem_preamble(atom),
+            return RenderedTheorem(
+                source=render_access_control_theorem(
+                    atom.name,
+                    access_control,
+                    provenance_prefix=_theorem_preamble(atom),
+                )
             )
         cei = atom.translator_ir.get("cei")
         if (
@@ -1520,20 +1530,22 @@ def render_theorem(atom: IngestedAtom) -> str:
             == OBLIGATION_CLASS_SMART_CONTRACT_CEI
             and isinstance(cei, dict)
         ):
-            return render_cei_theorem(
-                atom.name,
-                cei,
-                provenance_prefix=_theorem_preamble(atom),
+            return RenderedTheorem(
+                source=render_cei_theorem(
+                    atom.name,
+                    cei,
+                    provenance_prefix=_theorem_preamble(atom),
+                )
             )
     sort_proof = _sort_ascending_proof(atom)
     if sort_proof is not None:
-        return sort_proof
+        return RenderedTheorem(source=sort_proof)
     swap_proof = _forall_exists_swap_proof(atom)
     if swap_proof is not None:
-        return swap_proof
+        return RenderedTheorem(source=swap_proof)
     induction_proof = _int_nonnegative_induction_proof(atom)
     if induction_proof is not None:
-        return induction_proof
+        return RenderedTheorem(source=induction_proof)
 
     req = atom.requires_translation
     ens = atom.ensures_translation
@@ -1606,7 +1618,7 @@ def render_theorem(atom: IngestedAtom) -> str:
     if not use_body_semantics:
         known_delegate = _render_known_witness_delegate(atom)
         if known_delegate is not None:
-            return known_delegate
+            return RenderedTheorem(source=known_delegate)
     # ``task_group:any`` lowers to a ``List Int`` of candidate values; the
     # observed ``result`` is still an ``Int`` picked from that list, so the
     # list type feeds the emitted ``def`` while ``result`` stays scalar and
@@ -1720,6 +1732,7 @@ def render_theorem(atom: IngestedAtom) -> str:
     def_params = [i for i in idents if i != "result"]
     def_decl = ""
     h_body_param = ""
+    prop_def = False
     if use_body_semantics and not is_loop_vc:
         body_type = (
             "List Int" if is_any_group else (result_type_override or "Int")
@@ -1874,14 +1887,33 @@ def render_theorem(atom: IngestedAtom) -> str:
         )
         goal_lean = " ∧\n      ".join(conjuncts)
 
+    theorem_header = (
+        f"theorem {_lean_theorem_name(atom.name)} {params_decl}{h_body_param} :\n"
+        f"    ({requires_lean}) → ({goal_lean})"
+    )
     decl = (
         def_decl +
         _theorem_preamble(atom) +
-        f"theorem {_lean_theorem_name(atom.name)} {params_decl}{h_body_param} :\n"
-        f"    ({requires_lean}) → ({goal_lean}) := by\n"
+        f"{theorem_header} := by\n"
         f"{note_block}{body}\n"
     )
-    return decl
+    emit_kernel_statement = (
+        atom.encoding == "int"
+        and atom.external_proof is None
+        and finite_field_body is None
+        and not is_loop_vc
+        and not is_any_group
+        and not prop_def
+    )
+    kernel_statement = (
+        f"{def_decl}{theorem_header}" if emit_kernel_statement else None
+    )
+    return RenderedTheorem(source=decl, kernel_statement=kernel_statement)
+
+
+def render_theorem(atom: IngestedAtom) -> str:
+    """Render a single Lean ``theorem`` declaration for ``atom``."""
+    return render_theorem_with_statement(atom).source
 
 
 def _render_known_witness_delegate(atom: IngestedAtom) -> Optional[str]:
@@ -1939,7 +1971,13 @@ def uses_generic_fallback_tactic(atom: IngestedAtom) -> bool:
     return lines[-1].strip() in {"mumei_arith", "mumei_arith_deep"}
 
 
-def render_module(module_key: str, prefix: str, atoms: List[IngestedAtom]) -> str:
+def render_module(
+    module_key: str,
+    prefix: str,
+    atoms: List[IngestedAtom],
+    *,
+    kernel_statements: Optional[dict[tuple[str, str], str]] = None,
+) -> str:
     """Render the full Lean source for a module's worth of atoms."""
     namespace = _module_to_lean_namespace(module_key, prefix)
     import_lines = ["import MumeiLean"]
@@ -1976,8 +2014,17 @@ def render_module(module_key: str, prefix: str, atoms: List[IngestedAtom]) -> st
     rendered: List[str] = []
     for atom in atoms:
         try:
-            rendered.append(render_theorem(atom))
+            rendered_theorem = render_theorem_with_statement(atom)
+            rendered.append(rendered_theorem.source)
+            if kernel_statements is not None:
+                key = (atom.module_key, atom.name)
+                if rendered_theorem.kernel_statement is not None:
+                    kernel_statements[key] = rendered_theorem.kernel_statement
+                else:
+                    kernel_statements.pop(key, None)
         except ValueError as exc:
+            if kernel_statements is not None:
+                kernel_statements.pop((atom.module_key, atom.name), None)
             # A renderer refusing certificate-supplied content (e.g. an
             # ops entry that is not a Lean constructor identifier) must
             # not sink the rest of the module: emit no theorem so the
@@ -1995,6 +2042,8 @@ def write_modules(
     atoms: List[IngestedAtom],
     out_dir: Path,
     module_prefix: str,
+    *,
+    kernel_statements: Optional[dict[tuple[str, str], str]] = None,
 ) -> List[Path]:
     """Group ``atoms`` by ``module_key`` and write one Lean file each.
 
@@ -2009,7 +2058,14 @@ def write_modules(
         rel = _module_to_path(module_key, module_prefix)
         target = out_dir / rel
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(render_module(module_key, module_prefix, group))
+        target.write_text(
+            render_module(
+                module_key,
+                module_prefix,
+                group,
+                kernel_statements=kernel_statements,
+            )
+        )
         written.append(target)
     return written
 

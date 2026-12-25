@@ -625,6 +625,7 @@ def _candidate_metadata(
     lean_solver_time_s: Optional[float] = None,
     tactic_search: Optional[dict] = None,
     build_failures: Optional[List[dict]] = None,
+    kernel_statement: Optional[str] = None,
 ) -> dict:
     rel = module_to_path(atom.module_key, module_prefix)
     lean_module = ".".join(rel.with_suffix("").parts)
@@ -710,6 +711,8 @@ def _candidate_metadata(
         "known_witness_used": known_witness_used,
         "lean_solver_time_s": lean_solver_time_s,
     }
+    if kernel_statement is not None:
+        metadata["kernel_statement"] = kernel_statement
     if tactic_search is not None:
         metadata["tactic_search"] = tactic_search
     if build_failures:
@@ -857,11 +860,13 @@ def _metadata_for_atoms(
     tactic_search_results: Optional[Dict[AtomKey, TacticSearchResult]] = None,
     build_failures: Optional[List[dict]] = None,
     axiom_audit_by_atom: Optional[Dict[AtomKey, Tuple[str, ScopedAuditResult]]] = None,
+    kernel_statements_by_atom: Optional[Dict[AtomKey, str]] = None,
 ) -> Dict[str, dict]:
     metadata_by_atom: Dict[str, dict] = {}
     known_witness_proved = known_witness_proved or set()
     tactic_search_results = tactic_search_results or {}
     axiom_audit_by_atom = axiom_audit_by_atom or {}
+    kernel_statements_by_atom = kernel_statements_by_atom or {}
     failed_names = set(failed)
     for atom in atoms:
         atom_failures = (
@@ -875,18 +880,24 @@ def _metadata_for_atoms(
             atom_solver_time = round(
                 atom_solver_time + search_result.search_time_s, 3
             )
+        key = _atom_key(atom)
         metadata = _candidate_metadata(
             atom,
             out_dir,
             module_prefix,
             _candidate_status(atom, proved, failed, known_witness_proved=known_witness_proved),
             harness_stage,
-            _atom_key(atom) in known_witness_proved,
+            key in known_witness_proved,
             atom_solver_time,
             search_result.as_metadata() if search_result is not None else None,
             atom_failures,
+            kernel_statement=(
+                None
+                if key in known_witness_proved
+                else kernel_statements_by_atom.get(key)
+            ),
         )
-        if _atom_key(atom) in known_witness_proved:
+        if key in known_witness_proved:
             metadata = _known_witness_metadata(atom, metadata, harness_stage)
         audit = axiom_audit_by_atom.get(_atom_key(atom))
         if audit is not None:
@@ -951,6 +962,7 @@ def _known_witness_metadata(
     metadata["lean_theorem_name"] = witness["theorem"]
     metadata["lean_module"] = witness["module"]
     metadata["known_witness_used"] = True
+    metadata.pop("kernel_statement", None)
     metadata["proof_path"] = _module_source_path(
         Path("."),
         witness["module"],
@@ -1880,7 +1892,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         module_prefix=args.module_prefix,
         generated_atoms=all_atoms,
     )
-    write_modules(all_atoms, args.out_dir, args.module_prefix)
+    kernel_statements_by_atom: Dict[AtomKey, str] = {}
+    write_modules(
+        all_atoms,
+        args.out_dir,
+        args.module_prefix,
+        kernel_statements=kernel_statements_by_atom,
+    )
     _write_replay_evidence_if_requested(args, all_atoms)
     _mirror_generated_modules(args.out_dir, args.repo_dir, args.module_prefix)
     _remove_stale_generated_modules(
@@ -1967,6 +1985,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 proved,
                 harness_stage,
                 known_witness_proved=set(),
+                kernel_statements_by_atom=kernel_statements_by_atom,
             )
             for atoms, proved in zip(atoms_per_payload, proved_per_payload)
         ]
@@ -2114,7 +2133,12 @@ def main(argv: Optional[List[str]] = None) -> int:
             history_path=args.tactic_search_history,
         )
         if adopted:
-            write_modules(all_atoms, args.out_dir, args.module_prefix)
+            write_modules(
+                all_atoms,
+                args.out_dir,
+                args.module_prefix,
+                kernel_statements=kernel_statements_by_atom,
+            )
             _write_replay_evidence_if_requested(args, all_atoms)
             _mirror_generated_modules(
                 args.out_dir,
@@ -2281,6 +2305,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             tactic_search_results,
             failure_report["failures"],
             axiom_audit_by_atom,
+            kernel_statements_by_atom,
         )
         for atoms, proved, failed in zip(
             atoms_per_payload,

@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased: `kernel_statement` metadata export (N2)
+
+- Added optional `kernel_statement` string to exported Lean result metadata
+  (`lean_result_metadata` / `lean_metadata` and `lean_dual_check`) for profile
+  `mumei.kernel-statement-correspondence.int-scalar/v1`.
+- Captured directly from the exact `def` (when body semantics are used) and
+  `theorem` header strings written to the generated `.lean` file (without
+  ` := by` and the proof) on the default `int` render path of
+  `scripts/ingest_cert.py::render_theorem` with no external proof; omitted for
+  `bv64`, smart-contract trace, sort/swap/induction bridges, finite-field
+  proofs, loop-VC, `task_group:any` membership, known witnesses, external/AI
+  proofs, and `open Classical`/`noncomputable` defs.
+- Evidence metadata only (non-promoting); `translator_version`,
+  `bridge_lemma_hash`, generated theorem text, and certificate verdicts are
+  unchanged.
+
 ## Unreleased: `=>` implication and body-def argument order
 
 - Mumei's `=>` implication now translates to Lean `→` like `==>`. A chain

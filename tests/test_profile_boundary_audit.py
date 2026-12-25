@@ -6,6 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import expr_translator
 import pytest
 
 import profile_boundary_audit as audit
@@ -202,6 +203,20 @@ def test_unknown_trace_kind_fails_closed():
     )
     assert entry["status"] == "unsupported"
     assert entry["unsupported_reasons"] == ["unknown_trace_kind"]
+
+
+@pytest.mark.parametrize(
+    ("shape_id", "constant"),
+    [
+        ("guard_trace", "SMART_CONTRACT_GUARD_TRACE_LOWERING"),
+        ("access_control_trace", "SMART_CONTRACT_ACCESS_CONTROL_LOWERING"),
+        ("cei_trace", "SMART_CONTRACT_CEI_LOWERING"),
+    ],
+)
+def test_trace_lowering_rules_come_from_the_translator(monkeypatch, shape_id, constant):
+    monkeypatch.setattr(expr_translator, constant, "renamed_lowering")
+    shape = next(shape for shape in audit.SHAPES if shape.shape_id == shape_id)
+    assert audit.audit_shape(shape)["lowering_rules"] == ["renamed_lowering"]
 
 
 def test_add_sub_overflow_gap_is_reported_without_a_translator_note(report):

@@ -219,24 +219,21 @@ SHAPES: Sequence[Shape] = (
     Shape(STATE, "channel_send", "{ ch <- v }", role="body"),
 )
 
-# kind: (lowering rule, IR normalizer, renderer, expected outcome, Lean constructors)
+# kind: (IR normalizer, renderer, expected outcome, Lean constructors)
 _TRACE_KINDS = {
     "guard_trace": (
-        "smart_contract_guard_trace_lowering",
         normalize_guard_trace_translator_ir,
         render_guard_trace_theorem,
         "safe",
         frozenset({"lock", "unlock", "externalCall"}),
     ),
     "access_control": (
-        "smart_contract_access_control_lowering",
         normalize_access_control_translator_ir,
         render_access_control_theorem,
         "authorized",
         frozenset({"authCheck", "stateWrite"}),
     ),
     "cei": (
-        "smart_contract_cei_lowering",
         normalize_cei_translator_ir,
         render_cei_theorem,
         "safe",
@@ -465,7 +462,7 @@ def _trace_entry(shape: Shape) -> Dict[str, Any]:
     if kind is None:
         entry["unsupported_reasons"] = ["unknown_trace_kind"]
         return entry
-    rule, normalize, render, expected, constructors = kind
+    normalize, render, expected, constructors = kind
     ops = [op.strip() for op in shape.source.split(",")]
     unknown = sorted({f"unknown_trace_op:{op}" for op in ops if op not in constructors})
     if unknown:
@@ -476,7 +473,7 @@ def _trace_entry(shape: Shape) -> Dict[str, Any]:
     entry.update(
         {
             "lean": render(shape.shape_id, payload).strip(),
-            "lowering_rules": [rule],
+            "lowering_rules": list(ir.get("lowering_rules", [])),
             "bridge_lemmas": list(ir.get("requires_bridge_lemmas", [])),
             "translator_semantic_gap_notes": list(ir.get("semantic_gap_notes", [])),
             "assumptions": ["trace_extraction_not_checked"],

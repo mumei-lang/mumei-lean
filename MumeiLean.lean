@@ -26,6 +26,7 @@ import MumeiLean.Concurrency
 import MumeiLean.AuthorizationModel
 import MumeiLean.ExactStepModel
 import MumeiLean.ProfileMonotonicity
+import MumeiLean.ProfileBoundary
 import MumeiLean.StructuralLemmas
 import MumeiLean.StructuralLemmas.Boolean
 

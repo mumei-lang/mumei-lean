@@ -6,7 +6,7 @@ Machine-readable mapping: [`inventory/mumei-lean-option-surface-mapping.v1.json`
 This is a static inventory, not runtime effective configuration, an evidence verdict,
 or adoption guidance. A lane binding does not establish that the lane executed.
 
-`deprecated`: 1, `experimental`: 1, `internal`: 18, `inventoried`: 99
+`deprecated`: 1, `experimental`: 1, `internal`: 21, `inventoried`: 99
 
 | Canonical ID | Surface | Status | Capabilities / lane | Facets | Applicability / reason |
 |---|---|---|---|---|---|
@@ -103,6 +103,9 @@ or adoption guidance. A lane binding does not establish that the lane executed.
 | `mumei_lean.cli.lean_to_executable.run_args` | `--run-args` | `inventoried` | `build_artifact` | `execution_behavior.program_execution` | Used only when binary execution is requested. |
 | `mumei_lean.cli.lean_to_executable.run_timeout` | `--run-timeout` | `inventoried` | `build_artifact` | `solver_resource.external_tool_timeout` | Applies to running the binary, not to Lake build. |
 | `mumei_lean.cli.lean_to_executable.target` | `--target` | `inventoried` | `build_artifact` | `execution_behavior.compilation` | Only when processed by scripts/lean_to_executable.py. |
+| `mumei_lean.cli.profile_boundary_audit` | `scripts/profile_boundary_audit.py` | `internal` | — | `execution_behavior.filesystem_write`, `artifact_output.diagnostic_emission` | Only when this surface is used in the relevant execution; static presence does not establish use. **Reason:** Contributor translator boundary audit; does not accept proof evidence. |
+| `mumei_lean.cli.profile_boundary_audit.check` | `--check` | `internal` | — | `execution_behavior.verification_execution` | Only when processed by scripts/profile_boundary_audit.py. **Reason:** Checks the committed boundary report without writing. |
+| `mumei_lean.cli.profile_boundary_audit.write` | `--write` | `internal` | — | `execution_behavior.filesystem_write` | Only when processed by scripts/profile_boundary_audit.py. **Reason:** Refreshes the committed boundary report. |
 | `mumei_lean.cli.sync_contract_constants` | `scripts/sync_contract_constants.py` | `inventoried` | `conformance_traceability` | `execution_behavior.filesystem_read`, `execution_behavior.filesystem_write`, `integration_injection.provenance_metadata` | Only when this surface is used in the relevant execution; static presence does not establish use. |
 | `mumei_lean.cli.sync_contract_constants.catalog` | `--catalog` | `inventoried` | `conformance_traceability` | `execution_behavior.filesystem_read`, `integration_injection.provenance_metadata` | Only when processed by scripts/sync_contract_constants.py. |
 | `mumei_lean.cli.sync_contract_constants.check` | `--check` | `inventoried` | `conformance_traceability` | `execution_behavior.verification_execution` | Only when processed by scripts/sync_contract_constants.py. |

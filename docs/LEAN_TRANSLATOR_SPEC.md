@@ -81,7 +81,7 @@ catalog and Rust certificate metadata must only emit rule IDs documented here.
 | `-` | `bvsub` | `HSub.hSub` | Integer subtraction; overflow handled by the integer bridge. |
 | `*` | `bvmul` | `HMul.hMul` | Integer multiplication; overflow handled by the integer bridge. |
 | `/` | `bvsdiv` | `HDiv.hDiv` | Integer division; division by zero is undefined in the Mumei contract layer. |
-| `%` | `bvsmod` | `HMod.hMod` | Integer remainder; division by zero is undefined in the Mumei contract layer. |
+| `%` | `bvsrem` | `HMod.hMod` | Integer remainder; division by zero is undefined in the Mumei contract layer. |
 | `&&` | `and` | `And` | Logical conjunction. |
 | `\|\|` | `or` | `Or` | Logical disjunction. |
 | `!` | `not` | `Not` | Logical negation. |
@@ -1465,6 +1465,65 @@ runs the live bridge over `tests/fixtures/std_quintic_external_proof.proof-cert.
 | script leaving unsolved goals | `unknown` / `manual_lemma_required` | `false` |
 | script with a type mismatch | `unknown` / `manual_lemma_required` | `false` |
 | witness lemma that does not exist | `unknown` / `manual_lemma_required` | `false` |
+
+## 14. High-value profile translator boundary audit
+
+`scripts/profile_boundary_audit.py` runs the production translators over a fixed
+shape set and writes `inventory/translator-profile-boundary.v1.json`: per
+profile, each shape's status, emitted Lean, `lowering_rules`, `bridge_lemmas`
+(the translator's `requires_bridge_lemmas`), translator `semantic_gap_notes`,
+unmet assumptions and unsupported reasons.
+
+```bash
+python scripts/profile_boundary_audit.py --write   # after a reviewed translator change
+python scripts/profile_boundary_audit.py --check   # fail on drift
+```
+
+The report does not prove the translator correct, and it changes no
+`lean_verified` promotion rule, `translator_version` or `bridge_lemma_hash`.
+Anything not listed as `supported` or `semantic_gap` is `unsupported`.
+
+| Status | Meaning |
+|---|---|
+| `supported` | Translates; no divergence identified beyond the report's `trusted_assumptions`. |
+| `semantic_gap` | Translates; agrees with source semantics only under assumptions the theorem does not enforce. |
+| `unsupported` | Partial or no translation, a divergent operator, or a construct outside the audited allowlist. |
+
+"Unsupported" is an audit verdict: the translator may still emit a
+non-partial theorem for such a shape (for example `/` in the `int` encoding).
+
+### 14.1 Source semantics used for the comparison
+
+- mumei's default proof encoding is `int`: Z3 and Lean both use unbounded
+  integers. Compiled `i64` arithmetic wraps, and mumei rejects possible overflow
+  only under `--check-i64-overflow`. The Z3 column of §2 names the `bv64`
+  operators.
+- In the `int` encoding mumei truncates `/` and `%` toward zero and rejects a
+  zero divisor. Lean `Int` `/` and `%` are Euclidean and `x / 0 = 0`.
+- In the `bv64` encoding arithmetic wraps on both sides, but the theorem omits
+  source-side divisor, `i64::MIN / -1` and shift-range obligations.
+
+`MumeiLean/ProfileBoundary.lean` holds kernel-checked witnesses for these
+divergences. They are not bridge lemmas.
+
+### 14.2 Profiles
+
+| Profile | `supported` | `semantic_gap` (assumption) | `unsupported` |
+|---|---|---|---|
+| `bounded_integer_arithmetic` | comparisons, `min`/`max`; `bv64` wrapping arithmetic, signed comparisons, bitwise | `+ - *`, `abs` (no overflow); `bv64` `/ %` (divisor), shift (range) | `int` `/ %`, bitwise and shift; out-of-range literals; unknown calls; `bv64` calls |
+| `boundary_and_array_index` | scalar bounds predicates | `arr[i]`, bounded `forall`/`exists`, `len` of an indexed array (in-bounds index); `len` of an unindexed name (free `Int`) | division in index arithmetic; `result[i]`; nested indexing; array store |
+| `state_transition` | implication between states, `if` body | `old(x)`, `let` and `perform` bodies; guard, access-control and CEI traces (trace extraction unchecked) | `match`, assignment and channel bodies; unknown trace ops |
+
+The table summarises the shape set; the JSON report is authoritative. Notable
+gaps it records:
+
+- `integer_overflow_bridge` and its note fire for `* / %` only, so `+`, `-` and
+  `abs` carry no translator note.
+- `mumei_i64_overflow_bridge` and the array and division bridges in
+  `MumeiLean/Basic.lean` restate their hypotheses or are reflexivity. They
+  discharge no correspondence obligation.
+- Some `bridge_lemmas` names, such as `mumei_implication_bridge`, have no Lean
+  declaration (`declared_in: null`).
 
 ## README translator contract
 

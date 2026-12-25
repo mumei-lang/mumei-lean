@@ -166,6 +166,12 @@ SCRIPTS = {
     "generate_option_surface_mapping.py": script(None, option(
         WRITE, DIAGNOSTIC, state="internal", reason="Contributor static mapping projection; does not accept proof evidence.",
     ), {"--check": option(VERIFY, state="internal", reason="Checks both static projections without writing.")}),
+    "profile_boundary_audit.py": script(None, option(
+        WRITE, DIAGNOSTIC, state="internal", reason="Contributor translator boundary audit; does not accept proof evidence.",
+    ), {
+        "--check": option(VERIFY, state="internal", reason="Checks the committed boundary report without writing."),
+        "--write": option(WRITE, state="internal", reason="Refreshes the committed boundary report."),
+    }),
     "validate_option_mapping.py": script(None, option(
         READ, VERIFY, state="internal", reason="Contributor static mapping validator; does not accept proof evidence.",
     )),

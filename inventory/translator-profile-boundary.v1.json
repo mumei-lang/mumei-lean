@@ -1,0 +1,1399 @@
+{
+  "affects_promotion": false,
+  "assumptions": {
+    "array_index_in_bounds": {
+      "description": "Every index satisfies 0 <= i < len. The theorem uses List.get! with Int.toNat, which is total: a negative index reads element 0 and an index past the end reads the default value.",
+      "kernel_witness": "MumeiLean.ProfileBoundary.negative_index_reads_head"
+    },
+    "divisor_nonzero_and_not_min_div_neg_one": {
+      "description": "The divisor is nonzero and the pair is not i64::MIN / -1. Source verification rejects both; BitVec.sdiv/srem are total and the theorem carries neither hypothesis.",
+      "kernel_witness": "MumeiLean.ProfileBoundary.bitvec_sdiv_zero"
+    },
+    "effect_order_not_checked": {
+      "description": "perform statements are dropped from the value theorem; effect_pre / effect_post are not proved by it.",
+      "kernel_witness": null
+    },
+    "i64_no_overflow": {
+      "description": "No intermediate value leaves the i64 range: compiled i64 arithmetic wraps in two's complement, while the int encoding (Z3 and Lean Int) is unbounded and the theorem carries no mumei_i64_in_range hypothesis. mumei checks this only under --check-i64-overflow.",
+      "kernel_witness": "MumeiLean.ProfileBoundary.int_add_leaves_i64_range"
+    },
+    "length_is_unconstrained_int": {
+      "description": "len(x) of a name that is never indexed lowers to mumei_len over a free Int; non-negativity and the link to an array are not stated.",
+      "kernel_witness": "MumeiLean.ProfileBoundary.mumei_len_can_be_negative"
+    },
+    "old_value_is_free_variable": {
+      "description": "old(x) lowers to a free binder old_x; its link to the pre-state is only what the contract itself states.",
+      "kernel_witness": null
+    },
+    "shift_amount_in_range": {
+      "description": "Every shift amount is in 0..64. Source verification requires it; the theorem carries no such hypothesis.",
+      "kernel_witness": "MumeiLean.ProfileBoundary.bitvec_overshift"
+    },
+    "trace_extraction_not_checked": {
+      "description": "Lean checks the finite state machine on the operation list in translator_ir; that the list matches the source body is not checked.",
+      "kernel_witness": null
+    }
+  },
+  "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
+  "bridge_lemmas": {
+    "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination": {
+      "declared_in": "MumeiLean/AdvancedPatterns.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step": {
+      "declared_in": "MumeiLean/AdvancedPatterns.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.AdvancedPatterns.bounded_exists_map": {
+      "declared_in": "MumeiLean/AdvancedPatterns.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.AdvancedPatterns.bounded_forall_weaken": {
+      "declared_in": "MumeiLean/AdvancedPatterns.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.AdvancedPatterns.int_nonnegative_induction_pattern": {
+      "declared_in": "MumeiLean/AdvancedPatterns.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.AdvancedPatterns.nested_forall_swap": {
+      "declared_in": "MumeiLean/AdvancedPatterns.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.Algebra.arith_add_monotone": {
+      "declared_in": "MumeiLean/Algebra.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.Algebra.arith_add_upper_bound": {
+      "declared_in": "MumeiLean/Algebra.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.Algebra.arith_bounded_of_interval": {
+      "declared_in": "MumeiLean/Algebra.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg": {
+      "declared_in": "MumeiLean/Algebra.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.Algebra.arith_square_nonneg": {
+      "declared_in": "MumeiLean/Algebra.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.Algebra.sc_subtraction_nonnegative": {
+      "declared_in": "MumeiLean/Algebra.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.Quantifiers.bounded_exists_of_nonempty_forall": {
+      "declared_in": "MumeiLean/Quantifiers.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.Quantifiers.bounded_exists_of_witness": {
+      "declared_in": "MumeiLean/Quantifiers.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.Quantifiers.bounded_forall_imp": {
+      "declared_in": "MumeiLean/Quantifiers.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.Quantifiers.bounded_forall_of_field_range": {
+      "declared_in": "MumeiLean/Quantifiers.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.Quantifiers.bounded_forall_of_unrestricted": {
+      "declared_in": "MumeiLean/Quantifiers.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.Quantifiers.bounded_forall_shift": {
+      "declared_in": "MumeiLean/Quantifiers.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.Quantifiers.bounded_forall_split_at": {
+      "declared_in": "MumeiLean/Quantifiers.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.Quantifiers.forall_and_intro": {
+      "declared_in": "MumeiLean/Quantifiers.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.Quantifiers.forall_exists_swap_of_finite": {
+      "declared_in": "MumeiLean/Quantifiers.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.Quantifiers.herbrand_forall": {
+      "declared_in": "MumeiLean/Quantifiers.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.Quantifiers.nested_bounded_forall_intro": {
+      "declared_in": "MumeiLean/Quantifiers.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.Quantifiers.nested_exists_intro": {
+      "declared_in": "MumeiLean/Quantifiers.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.Quantifiers.nested_forall_intro": {
+      "declared_in": "MumeiLean/Quantifiers.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.Quantifiers.skolemize_exists": {
+      "declared_in": "MumeiLean/Quantifiers.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.SmartContract.effect_after_interaction_is_none": {
+      "declared_in": "MumeiLean/SmartContract.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.SmartContract.no_external_call_without_lock": {
+      "declared_in": "MumeiLean/SmartContract.lean",
+      "note": "not assessed by this audit"
+    },
+    "MumeiLean.SmartContract.no_state_write_without_auth": {
+      "declared_in": "MumeiLean/SmartContract.lean",
+      "note": "not assessed by this audit"
+    },
+    "Std.Tactic.BVDecide.bv_decide": {
+      "declared_in": "lean-toolchain",
+      "note": "tactic, not a correspondence lemma"
+    },
+    "mumei_array_bounds_bridge": {
+      "declared_in": "MumeiLean/Basic.lean",
+      "note": "restates its own hypothesis or is reflexivity; it discharges no translator correspondence obligation"
+    },
+    "mumei_array_get_bridge": {
+      "declared_in": "MumeiLean/Basic.lean",
+      "note": "restates its own hypothesis or is reflexivity; it discharges no translator correspondence obligation"
+    },
+    "mumei_i64_overflow_bridge": {
+      "declared_in": "MumeiLean/Basic.lean",
+      "note": "restates its own hypothesis or is reflexivity; it discharges no translator correspondence obligation"
+    },
+    "mumei_implication_bridge": {
+      "declared_in": null,
+      "note": "metadata name with no Lean declaration"
+    },
+    "mumei_subtype_predicate_bridge": {
+      "declared_in": "MumeiLean/Basic.lean",
+      "note": "not assessed by this audit"
+    }
+  },
+  "default_status": "unsupported",
+  "profiles": {
+    "boundary_and_array_index": {
+      "bridge_lemmas": [
+        "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+        "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
+        "MumeiLean.AdvancedPatterns.bounded_exists_map",
+        "MumeiLean.AdvancedPatterns.bounded_forall_weaken",
+        "MumeiLean.AdvancedPatterns.int_nonnegative_induction_pattern",
+        "MumeiLean.AdvancedPatterns.nested_forall_swap",
+        "MumeiLean.Algebra.arith_add_monotone",
+        "MumeiLean.Algebra.arith_add_upper_bound",
+        "MumeiLean.Algebra.arith_bounded_of_interval",
+        "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+        "MumeiLean.Algebra.arith_square_nonneg",
+        "MumeiLean.Algebra.sc_subtraction_nonnegative",
+        "MumeiLean.Quantifiers.bounded_exists_of_nonempty_forall",
+        "MumeiLean.Quantifiers.bounded_exists_of_witness",
+        "MumeiLean.Quantifiers.bounded_forall_imp",
+        "MumeiLean.Quantifiers.bounded_forall_of_field_range",
+        "MumeiLean.Quantifiers.bounded_forall_of_unrestricted",
+        "MumeiLean.Quantifiers.bounded_forall_shift",
+        "MumeiLean.Quantifiers.bounded_forall_split_at",
+        "MumeiLean.Quantifiers.forall_and_intro",
+        "MumeiLean.Quantifiers.forall_exists_swap_of_finite",
+        "MumeiLean.Quantifiers.herbrand_forall",
+        "MumeiLean.Quantifiers.nested_bounded_forall_intro",
+        "MumeiLean.Quantifiers.nested_exists_intro",
+        "MumeiLean.Quantifiers.nested_forall_intro",
+        "MumeiLean.Quantifiers.skolemize_exists",
+        "mumei_array_bounds_bridge",
+        "mumei_array_get_bridge",
+        "mumei_subtype_predicate_bridge"
+      ],
+      "lowering_rules": [
+        "array_bounds_bridge",
+        "contract_lowering",
+        "refinement_predicate_lowering",
+        "type_system_mapping"
+      ],
+      "shapes": [
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "index_bounds_predicate",
+          "lean": "0 ≤ i ∧ i < n",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering"
+          ],
+          "role": "contract",
+          "source": "0 <= i && i < n",
+          "status": "supported",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [
+            "array_index_in_bounds"
+          ],
+          "bridge_lemmas": [
+            "mumei_array_bounds_bridge",
+            "mumei_array_get_bridge",
+            "mumei_subtype_predicate_bridge",
+            "MumeiLean.Quantifiers.skolemize_exists",
+            "MumeiLean.Quantifiers.herbrand_forall",
+            "MumeiLean.Quantifiers.bounded_forall_of_unrestricted",
+            "MumeiLean.Quantifiers.bounded_exists_of_witness",
+            "MumeiLean.Quantifiers.forall_and_intro",
+            "MumeiLean.Quantifiers.nested_forall_intro",
+            "MumeiLean.Quantifiers.nested_exists_intro",
+            "MumeiLean.Quantifiers.forall_exists_swap_of_finite",
+            "MumeiLean.Quantifiers.bounded_forall_split_at",
+            "MumeiLean.Quantifiers.bounded_forall_shift",
+            "MumeiLean.Quantifiers.bounded_exists_of_nonempty_forall",
+            "MumeiLean.Quantifiers.bounded_forall_imp",
+            "MumeiLean.Quantifiers.bounded_forall_of_field_range",
+            "MumeiLean.Quantifiers.nested_bounded_forall_intro",
+            "MumeiLean.AdvancedPatterns.bounded_forall_weaken",
+            "MumeiLean.AdvancedPatterns.bounded_exists_map",
+            "MumeiLean.AdvancedPatterns.nested_forall_swap",
+            "MumeiLean.AdvancedPatterns.int_nonnegative_induction_pattern"
+          ],
+          "encoding": "int",
+          "id": "bounded_forall_array",
+          "lean": "(∀ i : Int, 0 ≤ i → i < n → arr.get! i.toNat ≥ 0)",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering",
+            "array_bounds_bridge",
+            "refinement_predicate_lowering"
+          ],
+          "role": "contract",
+          "source": "forall(i, 0, n, arr[i] >= 0)",
+          "status": "semantic_gap",
+          "translator_semantic_gap_notes": [
+            "array_bounds_bridge: Mumei requires explicit bounds checking, Lean 4 List.get! requires Nat index. Bridge lemma required.",
+            "refinement_predicate_lowering: Quantifiers are lowered to Lean dependent types. Bridge lemma may be required for complex predicates."
+          ],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [
+            "array_index_in_bounds"
+          ],
+          "bridge_lemmas": [
+            "mumei_array_bounds_bridge",
+            "mumei_array_get_bridge",
+            "mumei_subtype_predicate_bridge",
+            "MumeiLean.Quantifiers.skolemize_exists",
+            "MumeiLean.Quantifiers.herbrand_forall",
+            "MumeiLean.Quantifiers.bounded_forall_of_unrestricted",
+            "MumeiLean.Quantifiers.bounded_exists_of_witness",
+            "MumeiLean.Quantifiers.forall_and_intro",
+            "MumeiLean.Quantifiers.nested_forall_intro",
+            "MumeiLean.Quantifiers.nested_exists_intro",
+            "MumeiLean.Quantifiers.forall_exists_swap_of_finite",
+            "MumeiLean.Quantifiers.bounded_forall_split_at",
+            "MumeiLean.Quantifiers.bounded_forall_shift",
+            "MumeiLean.Quantifiers.bounded_exists_of_nonempty_forall",
+            "MumeiLean.Quantifiers.bounded_forall_imp",
+            "MumeiLean.Quantifiers.bounded_forall_of_field_range",
+            "MumeiLean.Quantifiers.nested_bounded_forall_intro",
+            "MumeiLean.AdvancedPatterns.bounded_forall_weaken",
+            "MumeiLean.AdvancedPatterns.bounded_exists_map",
+            "MumeiLean.AdvancedPatterns.nested_forall_swap",
+            "MumeiLean.AdvancedPatterns.int_nonnegative_induction_pattern"
+          ],
+          "encoding": "int",
+          "id": "bounded_exists_array",
+          "lean": "(∃ i : Int, 0 ≤ i ∧ i < n ∧ arr.get! i.toNat = x)",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering",
+            "array_bounds_bridge",
+            "refinement_predicate_lowering"
+          ],
+          "role": "contract",
+          "source": "exists(i, 0, n, arr[i] == x)",
+          "status": "semantic_gap",
+          "translator_semantic_gap_notes": [
+            "array_bounds_bridge: Mumei requires explicit bounds checking, Lean 4 List.get! requires Nat index. Bridge lemma required.",
+            "refinement_predicate_lowering: Quantifiers are lowered to Lean dependent types. Bridge lemma may be required for complex predicates."
+          ],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [
+            "array_index_in_bounds"
+          ],
+          "bridge_lemmas": [
+            "mumei_array_bounds_bridge",
+            "mumei_array_get_bridge",
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "direct_index",
+          "lean": "0 ≤ i ∧ arr.get! i.toNat ≥ 0",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering",
+            "array_bounds_bridge"
+          ],
+          "role": "contract",
+          "source": "0 <= i && arr[i] >= 0",
+          "status": "semantic_gap",
+          "translator_semantic_gap_notes": [
+            "array_bounds_bridge: Mumei requires explicit bounds checking, Lean 4 List.get! requires Nat index. Bridge lemma required."
+          ],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [
+            "array_index_in_bounds"
+          ],
+          "bridge_lemmas": [
+            "mumei_array_bounds_bridge",
+            "mumei_array_get_bridge",
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "indexed_length",
+          "lean": "i < ((arr.length : Int)) ∧ arr.get! i.toNat ≥ 0",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering",
+            "array_bounds_bridge"
+          ],
+          "role": "contract",
+          "source": "i < len(arr) && arr[i] >= 0",
+          "status": "semantic_gap",
+          "translator_semantic_gap_notes": [
+            "array_bounds_bridge: Mumei requires explicit bounds checking, Lean 4 List.get! requires Nat index. Bridge lemma required."
+          ],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [
+            "length_is_unconstrained_int"
+          ],
+          "bridge_lemmas": [
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "scalar_length",
+          "lean": "i < (mumei_len buf)",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering"
+          ],
+          "role": "contract",
+          "source": "i < len(buf)",
+          "status": "semantic_gap",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "mumei_i64_overflow_bridge",
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "midpoint_division",
+          "lean": "result = lo + ( hi - lo ) / 2",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering",
+            "integer_overflow_bridge"
+          ],
+          "role": "contract",
+          "source": "result == lo + (hi - lo) / 2",
+          "status": "unsupported",
+          "translator_semantic_gap_notes": [
+            "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior."
+          ],
+          "unsupported_reasons": [
+            "division_operator_differs_from_lean_int"
+          ]
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "result_index",
+          "lean": "result.get! 0 ≥ 0",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering"
+          ],
+          "role": "contract",
+          "source": "result[0] >= 0",
+          "status": "unsupported",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": [
+            "translator:unsupported_syntax"
+          ]
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "mumei_array_bounds_bridge",
+            "mumei_array_get_bridge",
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "nested_array_index",
+          "lean": "arr.get! i.toNat [j] ≥ 0",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering",
+            "array_bounds_bridge"
+          ],
+          "role": "contract",
+          "source": "arr[i][j] >= 0",
+          "status": "unsupported",
+          "translator_semantic_gap_notes": [
+            "array_bounds_bridge: Mumei requires explicit bounds checking, Lean 4 List.get! requires Nat index. Bridge lemma required."
+          ],
+          "unsupported_reasons": [
+            "unaudited_index_base"
+          ]
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "mumei_array_bounds_bridge",
+            "mumei_array_get_bridge",
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "array_store",
+          "lean": "{ arr.get! i.toNat = x ; 0 }",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering",
+            "array_bounds_bridge"
+          ],
+          "role": "body",
+          "source": "{ arr[i] = x; 0 }",
+          "status": "unsupported",
+          "translator_semantic_gap_notes": [
+            "array_bounds_bridge: Mumei requires explicit bounds checking, Lean 4 List.get! requires Nat index. Bridge lemma required."
+          ],
+          "unsupported_reasons": [
+            "translator:unknown_token",
+            "unaudited_operator:="
+          ]
+        }
+      ],
+      "summary": {
+        "semantic_gap": [
+          "bounded_forall_array",
+          "bounded_exists_array",
+          "direct_index",
+          "indexed_length",
+          "scalar_length"
+        ],
+        "supported": [
+          "index_bounds_predicate"
+        ],
+        "unsupported": [
+          "midpoint_division",
+          "result_index",
+          "nested_array_index",
+          "array_store"
+        ]
+      }
+    },
+    "bounded_integer_arithmetic": {
+      "bridge_lemmas": [
+        "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+        "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
+        "MumeiLean.Algebra.arith_add_monotone",
+        "MumeiLean.Algebra.arith_add_upper_bound",
+        "MumeiLean.Algebra.arith_bounded_of_interval",
+        "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+        "MumeiLean.Algebra.arith_square_nonneg",
+        "MumeiLean.Algebra.sc_subtraction_nonnegative",
+        "Std.Tactic.BVDecide.bv_decide",
+        "mumei_i64_overflow_bridge"
+      ],
+      "lowering_rules": [
+        "contract_lowering",
+        "integer_overflow_bridge",
+        "type_system_mapping"
+      ],
+      "shapes": [
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "signed_comparison",
+          "lean": "a ≥ 0 ∧ a ≤ b",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering"
+          ],
+          "role": "contract",
+          "source": "a >= 0 && a <= b",
+          "status": "supported",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [
+            "i64_no_overflow"
+          ],
+          "bridge_lemmas": [
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "add_sub",
+          "lean": "result = a + b - c",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering"
+          ],
+          "role": "contract",
+          "source": "result == a + b - c",
+          "status": "semantic_gap",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [
+            "i64_no_overflow"
+          ],
+          "bridge_lemmas": [
+            "mumei_i64_overflow_bridge",
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "mul",
+          "lean": "result = a * b",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering",
+            "integer_overflow_bridge"
+          ],
+          "role": "contract",
+          "source": "result == a * b",
+          "status": "semantic_gap",
+          "translator_semantic_gap_notes": [
+            "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior."
+          ],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [
+            "i64_no_overflow"
+          ],
+          "bridge_lemmas": [
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "abs",
+          "lean": "result = (mumei_abs a)",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering"
+          ],
+          "role": "contract",
+          "source": "result == abs(a)",
+          "status": "semantic_gap",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "min_max",
+          "lean": "result = (min a (max b c))",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering"
+          ],
+          "role": "contract",
+          "source": "result == min(a, max(b, c))",
+          "status": "supported",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "mumei_i64_overflow_bridge",
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "division",
+          "lean": "b ≠ 0 ∧ result = a / b",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering",
+            "integer_overflow_bridge"
+          ],
+          "role": "contract",
+          "source": "b != 0 && result == a / b",
+          "status": "unsupported",
+          "translator_semantic_gap_notes": [
+            "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior."
+          ],
+          "unsupported_reasons": [
+            "division_operator_differs_from_lean_int"
+          ]
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "mumei_i64_overflow_bridge",
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "remainder",
+          "lean": "b ≠ 0 ∧ result = a % b",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering",
+            "integer_overflow_bridge"
+          ],
+          "role": "contract",
+          "source": "b != 0 && result == a % b",
+          "status": "unsupported",
+          "translator_semantic_gap_notes": [
+            "integer_overflow_bridge: Mumei uses 2's complement wrap semantics, Lean 4 Int is unbounded. Bridge lemma required for overflow behavior."
+          ],
+          "unsupported_reasons": [
+            "division_operator_differs_from_lean_int"
+          ]
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "bitwise",
+          "lean": "result = ( a & b )",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering"
+          ],
+          "role": "contract",
+          "source": "result == (a & b)",
+          "status": "unsupported",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": [
+            "translator:unsupported_syntax",
+            "unaudited_operator:&"
+          ]
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "shift",
+          "lean": "result = a << 1",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering"
+          ],
+          "role": "contract",
+          "source": "result == a << 1",
+          "status": "unsupported",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": [
+            "translator:unsupported_syntax",
+            "unaudited_operator:<<"
+          ]
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "literal_out_of_range",
+          "lean": "a < 9223372036854775808",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering"
+          ],
+          "role": "contract",
+          "source": "a < 9223372036854775808",
+          "status": "unsupported",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": [
+            "literal_outside_i64"
+          ]
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "unknown_call",
+          "lean": "result = checked_add (a, b)",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering"
+          ],
+          "role": "contract",
+          "source": "result == checked_add(a, b)",
+          "status": "unsupported",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": [
+            "translator:unsupported_call:checked_add",
+            "unaudited_call:checked_add"
+          ]
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "Std.Tactic.BVDecide.bv_decide"
+          ],
+          "encoding": "bv64",
+          "id": "bv64_wrapping_arithmetic",
+          "lean": "(result = (a + (b * c)))",
+          "lowering_rules": [],
+          "role": "contract",
+          "source": "result == a + b * c",
+          "status": "supported",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "Std.Tactic.BVDecide.bv_decide"
+          ],
+          "encoding": "bv64",
+          "id": "bv64_signed_comparison",
+          "lean": "((BitVec.sle 0 a = true) ∧ (BitVec.sle a b = true))",
+          "lowering_rules": [],
+          "role": "contract",
+          "source": "a >= 0 && a <= b",
+          "status": "supported",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [
+            "divisor_nonzero_and_not_min_div_neg_one"
+          ],
+          "bridge_lemmas": [
+            "Std.Tactic.BVDecide.bv_decide"
+          ],
+          "encoding": "bv64",
+          "id": "bv64_division",
+          "lean": "(result = (BitVec.sdiv a b))",
+          "lowering_rules": [],
+          "role": "contract",
+          "source": "result == a / b",
+          "status": "semantic_gap",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [
+            "divisor_nonzero_and_not_min_div_neg_one"
+          ],
+          "bridge_lemmas": [
+            "Std.Tactic.BVDecide.bv_decide"
+          ],
+          "encoding": "bv64",
+          "id": "bv64_remainder",
+          "lean": "(result = (BitVec.srem a b))",
+          "lowering_rules": [],
+          "role": "contract",
+          "source": "result == a % b",
+          "status": "semantic_gap",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "Std.Tactic.BVDecide.bv_decide"
+          ],
+          "encoding": "bv64",
+          "id": "bv64_bitwise",
+          "lean": "(result = ((a &&& b) ||| (a ^^^ b)))",
+          "lowering_rules": [],
+          "role": "contract",
+          "source": "result == ((a & b) | (a ^ b))",
+          "status": "supported",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [
+            "shift_amount_in_range"
+          ],
+          "bridge_lemmas": [
+            "Std.Tactic.BVDecide.bv_decide"
+          ],
+          "encoding": "bv64",
+          "id": "bv64_shift",
+          "lean": "(result = (a <<< 1))",
+          "lowering_rules": [],
+          "role": "contract",
+          "source": "result == a << 1",
+          "status": "semantic_gap",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [],
+          "encoding": "bv64",
+          "id": "bv64_call",
+          "lean": "",
+          "lowering_rules": [],
+          "role": "contract",
+          "source": "result == abs(a)",
+          "status": "unsupported",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": [
+            "translator:function call abs(...) is outside the scalar BV fragment"
+          ]
+        }
+      ],
+      "summary": {
+        "semantic_gap": [
+          "add_sub",
+          "mul",
+          "abs",
+          "bv64_division",
+          "bv64_remainder",
+          "bv64_shift"
+        ],
+        "supported": [
+          "signed_comparison",
+          "min_max",
+          "bv64_wrapping_arithmetic",
+          "bv64_signed_comparison",
+          "bv64_bitwise"
+        ],
+        "unsupported": [
+          "division",
+          "remainder",
+          "bitwise",
+          "shift",
+          "literal_out_of_range",
+          "unknown_call",
+          "bv64_call"
+        ]
+      }
+    },
+    "state_transition": {
+      "bridge_lemmas": [
+        "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+        "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step",
+        "MumeiLean.Algebra.arith_add_monotone",
+        "MumeiLean.Algebra.arith_add_upper_bound",
+        "MumeiLean.Algebra.arith_bounded_of_interval",
+        "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+        "MumeiLean.Algebra.arith_square_nonneg",
+        "MumeiLean.Algebra.sc_subtraction_nonnegative",
+        "MumeiLean.SmartContract.effect_after_interaction_is_none",
+        "MumeiLean.SmartContract.no_external_call_without_lock",
+        "MumeiLean.SmartContract.no_state_write_without_auth",
+        "mumei_implication_bridge"
+      ],
+      "lowering_rules": [
+        "contract_lowering",
+        "implication_lowering",
+        "let_statement_lowering",
+        "perform_statement_lowering",
+        "smart_contract_access_control_lowering",
+        "smart_contract_cei_lowering",
+        "smart_contract_guard_trace_lowering",
+        "type_system_mapping"
+      ],
+      "shapes": [
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "mumei_implication_bridge",
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "pre_post_relation",
+          "lean": "state = 0 → result = 1",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering",
+            "implication_lowering"
+          ],
+          "role": "contract",
+          "source": "state == 0 => result == 1",
+          "status": "supported",
+          "translator_semantic_gap_notes": [
+            "implication_lowering: Mumei => / ==> / implies(a,b) maps to Lean → via MumeiLean.Quantifiers.mumei_implies_intro."
+          ],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [
+            "i64_no_overflow",
+            "old_value_is_free_variable"
+          ],
+          "bridge_lemmas": [
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "old_value",
+          "lean": "result = old_balance - amount",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering"
+          ],
+          "role": "contract",
+          "source": "result == old(balance) - amount",
+          "status": "semantic_gap",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "conditional_body",
+          "lean": "if s = 0 then 1 else s",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering"
+          ],
+          "role": "body",
+          "source": "{ if s == 0 { 1 } else { s } }",
+          "status": "supported",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [
+            "i64_no_overflow"
+          ],
+          "bridge_lemmas": [
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "let_body",
+          "lean": "( s + 1 )",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering",
+            "let_statement_lowering"
+          ],
+          "role": "body",
+          "source": "{ let next = s + 1; next }",
+          "status": "semantic_gap",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [
+            "effect_order_not_checked",
+            "i64_no_overflow"
+          ],
+          "bridge_lemmas": [
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "perform_body",
+          "lean": "balance - amount",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering",
+            "perform_statement_lowering"
+          ],
+          "role": "body",
+          "source": "{ perform Vault.check; balance - amount }",
+          "status": "semantic_gap",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [
+            "trace_extraction_not_checked"
+          ],
+          "bridge_lemmas": [
+            "MumeiLean.SmartContract.no_external_call_without_lock"
+          ],
+          "encoding": "int",
+          "id": "guard_trace",
+          "lean": "theorem guard_trace_correct :\n    runGuard GuardState.Unlocked [GuardOp.lock, GuardOp.externalCall, GuardOp.unlock] = some GuardState.Unlocked := by\n  decide",
+          "lowering_rules": [
+            "smart_contract_guard_trace_lowering"
+          ],
+          "role": "trace",
+          "source": "lock, externalCall, unlock",
+          "status": "semantic_gap",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [
+            "trace_extraction_not_checked"
+          ],
+          "bridge_lemmas": [
+            "MumeiLean.SmartContract.no_state_write_without_auth"
+          ],
+          "encoding": "int",
+          "id": "access_control_trace",
+          "lean": "theorem access_control_trace_correct :\n    runAccess AccessState.Unchecked [AccessOp.authCheck, AccessOp.stateWrite] = some AccessState.Checked := by\n  decide",
+          "lowering_rules": [
+            "smart_contract_access_control_lowering"
+          ],
+          "role": "trace",
+          "source": "authCheck, stateWrite",
+          "status": "semantic_gap",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [
+            "trace_extraction_not_checked"
+          ],
+          "bridge_lemmas": [
+            "MumeiLean.SmartContract.effect_after_interaction_is_none"
+          ],
+          "encoding": "int",
+          "id": "cei_trace",
+          "lean": "theorem cei_trace_correct :\n    runCei CeiState.Effects [CeiOp.effect, CeiOp.interaction] = some CeiState.Interacted := by\n  decide",
+          "lowering_rules": [
+            "smart_contract_cei_lowering"
+          ],
+          "role": "trace",
+          "source": "effect, interaction",
+          "status": "semantic_gap",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": []
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [],
+          "encoding": "int",
+          "id": "guard_trace_unknown_op",
+          "lean": "",
+          "lowering_rules": [],
+          "role": "trace",
+          "source": "lock, delegateCall",
+          "status": "unsupported",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": [
+            "unknown_trace_op:delegateCall"
+          ]
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "mumei_inductive_definition_bridge",
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "match_body",
+          "lean": "(match s with | 0 => 1 | _ => s)",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering",
+            "inductive_definition_lowering"
+          ],
+          "role": "body",
+          "source": "{ match s { 0 => 1, _ => s } }",
+          "status": "unsupported",
+          "translator_semantic_gap_notes": [
+            "implication_lowering: Mumei => / ==> / implies(a,b) maps to Lean → via MumeiLean.Quantifiers.mumei_implies_intro."
+          ],
+          "unsupported_reasons": [
+            "unaudited_keyword:match",
+            "unaudited_operator:,"
+          ]
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "assignment_body",
+          "lean": "{ balance = balance - amount ; balance }",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering"
+          ],
+          "role": "body",
+          "source": "{ balance = balance - amount; balance }",
+          "status": "unsupported",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": [
+            "translator:unknown_token",
+            "unaudited_operator:="
+          ]
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "channel_send",
+          "lean": "",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering"
+          ],
+          "role": "body",
+          "source": "{ ch <- v }",
+          "status": "unsupported",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": [
+            "translator:channel_arrow_requires_manual_lemma"
+          ]
+        }
+      ],
+      "summary": {
+        "semantic_gap": [
+          "old_value",
+          "let_body",
+          "perform_body",
+          "guard_trace",
+          "access_control_trace",
+          "cei_trace"
+        ],
+        "supported": [
+          "pre_post_relation",
+          "conditional_body"
+        ],
+        "unsupported": [
+          "guard_trace_unknown_op",
+          "match_body",
+          "assignment_body",
+          "channel_send"
+        ]
+      }
+    }
+  },
+  "schema": "mumei.translator-profile-boundary/v1",
+  "translator_version": "mumei-lean-translator-ir-v2",
+  "trusted_assumptions": [
+    "The Python translator is not formally verified.",
+    "int-encoding theorems quantify every scalar over all of Lean Int, a superset of i64.",
+    "Every scalar identifier is an i64 and every indexed array holds i64; u64, f64 and other element types are outside this audit."
+  ],
+  "unsupported_reasons": {
+    "division_operator_differs_from_lean_int": {
+      "description": "mumei's int encoding truncates / and % toward zero and rejects a zero divisor; the translator emits Lean Int / and %, which are Euclidean and total.",
+      "kernel_witnesses": [
+        "MumeiLean.ProfileBoundary.int_div_mod_differ_from_truncation",
+        "MumeiLean.ProfileBoundary.int_div_zero"
+      ]
+    }
+  }
+}

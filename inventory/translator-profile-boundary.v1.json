@@ -334,6 +334,47 @@
           "unsupported_reasons": []
         },
         {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "mumei_subtype_predicate_bridge",
+            "MumeiLean.Quantifiers.skolemize_exists",
+            "MumeiLean.Quantifiers.herbrand_forall",
+            "MumeiLean.Quantifiers.bounded_forall_of_unrestricted",
+            "MumeiLean.Quantifiers.bounded_exists_of_witness",
+            "MumeiLean.Quantifiers.forall_and_intro",
+            "MumeiLean.Quantifiers.nested_forall_intro",
+            "MumeiLean.Quantifiers.nested_exists_intro",
+            "MumeiLean.Quantifiers.forall_exists_swap_of_finite",
+            "MumeiLean.Quantifiers.bounded_forall_split_at",
+            "MumeiLean.Quantifiers.bounded_forall_shift",
+            "MumeiLean.Quantifiers.bounded_exists_of_nonempty_forall",
+            "MumeiLean.Quantifiers.bounded_forall_imp",
+            "MumeiLean.Quantifiers.bounded_forall_of_field_range",
+            "MumeiLean.Quantifiers.nested_bounded_forall_intro",
+            "MumeiLean.AdvancedPatterns.bounded_forall_weaken",
+            "MumeiLean.AdvancedPatterns.bounded_exists_map",
+            "MumeiLean.AdvancedPatterns.nested_forall_swap",
+            "MumeiLean.AdvancedPatterns.int_nonnegative_induction_pattern"
+          ],
+          "encoding": "int",
+          "id": "exists_disjunctive_body",
+          "lean": "(∃ i : Int, 0 ≤ i ∧ i < n ∧ i = x ∨ x = 0)",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering",
+            "refinement_predicate_lowering"
+          ],
+          "role": "contract",
+          "source": "exists(i, 0, n, i == x || x == 0)",
+          "status": "unsupported",
+          "translator_semantic_gap_notes": [
+            "refinement_predicate_lowering: Quantifiers are lowered to Lean dependent types. Bridge lemma may be required for complex predicates."
+          ],
+          "unsupported_reasons": [
+            "exists_body_escapes_range"
+          ]
+        },
+        {
           "assumptions": [
             "array_index_in_bounds"
           ],
@@ -560,6 +601,7 @@
           "index_bounds_predicate"
         ],
         "unsupported": [
+          "exists_disjunctive_body",
           "midpoint_division",
           "result_index",
           "nested_array_index",
@@ -720,6 +762,60 @@
           "status": "supported",
           "translator_semantic_gap_notes": [],
           "unsupported_reasons": []
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "abs_compound_argument",
+          "lean": "result = (mumei_abs a - b)",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering"
+          ],
+          "role": "contract",
+          "source": "result == abs(a - b)",
+          "status": "unsupported",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": [
+            "compound_call_argument_not_parenthesized"
+          ]
+        },
+        {
+          "assumptions": [],
+          "bridge_lemmas": [
+            "MumeiLean.Algebra.sc_subtraction_nonnegative",
+            "MumeiLean.Algebra.arith_add_upper_bound",
+            "MumeiLean.Algebra.arith_add_monotone",
+            "MumeiLean.Algebra.arith_mul_nonneg_of_nonneg",
+            "MumeiLean.Algebra.arith_square_nonneg",
+            "MumeiLean.Algebra.arith_bounded_of_interval",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_bounded_combination",
+            "MumeiLean.AdvancedPatterns.arithmetic_obligation_monotone_step"
+          ],
+          "encoding": "int",
+          "id": "chained_comparison",
+          "lean": "a < b < c",
+          "lowering_rules": [
+            "type_system_mapping",
+            "contract_lowering"
+          ],
+          "role": "contract",
+          "source": "a < b < c",
+          "status": "unsupported",
+          "translator_semantic_gap_notes": [],
+          "unsupported_reasons": [
+            "chained_comparison"
+          ]
         },
         {
           "assumptions": [],
@@ -1023,6 +1119,8 @@
           "bv64_bitwise"
         ],
         "unsupported": [
+          "abs_compound_argument",
+          "chained_comparison",
           "division",
           "remainder",
           "bitwise",
@@ -1384,15 +1482,28 @@
   "translator_version": "mumei-lean-translator-ir-v2",
   "trusted_assumptions": [
     "The Python translator is not formally verified.",
+    "Sources are well typed; this audit is not a type checker.",
     "int-encoding theorems quantify every scalar over all of Lean Int, a superset of i64.",
     "Every scalar identifier is an i64 and every indexed array holds i64; u64, f64 and other element types are outside this audit."
   ],
   "unsupported_reasons": {
+    "compound_call_argument_not_parenthesized": {
+      "description": "Arguments of abs, min, max, len and old are emitted without parentheses: abs(a - b) becomes mumei_abs a - b, which is (mumei_abs a) - b.",
+      "kernel_witnesses": [
+        "MumeiLean.ProfileBoundary.call_argument_regroups"
+      ]
+    },
     "division_operator_differs_from_lean_int": {
       "description": "mumei's int encoding truncates / and % toward zero and rejects a zero divisor; the translator emits Lean Int / and %, which are Euclidean and total.",
       "kernel_witnesses": [
         "MumeiLean.ProfileBoundary.int_div_mod_differ_from_truncation",
         "MumeiLean.ProfileBoundary.int_div_zero"
+      ]
+    },
+    "exists_body_escapes_range": {
+      "description": "An exists body is conjoined to the range without parentheses, so a top-level || or => escapes the range bound.",
+      "kernel_witnesses": [
+        "MumeiLean.ProfileBoundary.exists_body_escapes_range"
       ]
     }
   }

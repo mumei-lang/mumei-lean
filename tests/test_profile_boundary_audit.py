@@ -80,6 +80,9 @@ EXPECTED = {
         "cei_trace": ["trace_extraction_not_checked"],
     },
     "unsupported": {
+        "abs_compound_argument",
+        "chained_comparison",
+        "exists_disjunctive_body",
         "division",
         "remainder",
         "bitwise",
@@ -134,6 +137,28 @@ def test_status_matches_evidence(report):
         ("()", {}, "malformed_expression"),
         ("(a) (b)", {}, "malformed_expression"),
         ("a > (b +)", {}, "malformed_expression"),
+        ("result == abs(a - b)", {}, "compound_call_argument_not_parenthesized"),
+        ("result == max(a, b - 1)", {}, "compound_call_argument_not_parenthesized"),
+        ("result == min(-a, b)", {}, "compound_call_argument_not_parenthesized"),
+        ("result == abs((a) - (b))", {}, "compound_call_argument_not_parenthesized"),
+        ("result == abs(abs(a) - b)", {}, "compound_call_argument_not_parenthesized"),
+        (
+            "exists(i, 0, n, i > 1 => i > x)",
+            {"profile": audit.INDEXING},
+            "exists_body_escapes_range",
+        ),
+        ("a == b == c", {}, "chained_comparison"),
+        ("a < b == true", {}, "chained_comparison"),
+        (
+            "{ if a > 0 { 1 } else { 2 } + 3 }",
+            {"profile": audit.STATE, "role": "body"},
+            "conditional_inside_expression",
+        ),
+        (
+            "{ 3 + if a > 0 { 1 } else { 2 } }",
+            {"profile": audit.STATE, "role": "body"},
+            "conditional_inside_expression",
+        ),
         ("{ a + }", {"profile": audit.STATE, "role": "body"}, "malformed_expression"),
         ("a > 1.5", {}, None),
         ('a == "x"', {}, None),
@@ -154,6 +179,21 @@ def test_unlisted_constructs_fail_closed(source, kwargs, reason):
     assert entry["unsupported_reasons"]
     if reason:
         assert reason in entry["unsupported_reasons"]
+
+
+@pytest.mark.parametrize(
+    ("source", "profile"),
+    [
+        ("result == abs((a - b))", audit.ARITHMETIC),
+        ("result == min(a, abs(b))", audit.ARITHMETIC),
+        ("a < b && b < c", audit.ARITHMETIC),
+        ("(a < b) == (b < c)", audit.ARITHMETIC),
+        ("exists(i, 0, n, (i == x || x == 0))", audit.INDEXING),
+        ("forall(i, 0, n, i > 1 || i == 0)", audit.INDEXING),
+    ],
+)
+def test_parenthesised_or_unambiguous_forms_are_not_rejected(source, profile):
+    assert _classify(source, profile=profile)["status"] != "unsupported"
 
 
 def test_unknown_trace_kind_fails_closed():

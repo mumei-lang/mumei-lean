@@ -32,4 +32,11 @@ theorem negative_index_reads_head : [(5 : Int)].get! (-1 : Int).toNat = 5 := by 
 
 theorem mumei_len_can_be_negative : mumei_len (-1) < 0 := by decide
 
+theorem call_argument_regroups : mumei_abs 1 - 2 ≠ mumei_abs (1 - 2) := by decide
+
+theorem exists_body_escapes_range :
+    (∃ i : Int, 0 ≤ i ∧ i < 0 ∧ False ∨ True) ∧
+      ¬ ∃ i : Int, 0 ≤ i ∧ i < 0 ∧ (False ∨ True) :=
+  ⟨⟨0, Or.inr trivial⟩, fun ⟨_, h0, h1, _⟩ => by omega⟩
+
 end MumeiLean.ProfileBoundary

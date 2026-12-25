@@ -110,6 +110,17 @@ ASSUMPTIONS: Dict[str, Dict[str, Optional[str]]] = {
 }
 
 UNSUPPORTED_REASONS: Dict[str, Dict[str, Any]] = {
+    "compound_call_argument_not_parenthesized": {
+        "description": "Arguments of abs, min, max, len and old are emitted "
+        "without parentheses: abs(a - b) becomes mumei_abs a - b, which is "
+        "(mumei_abs a) - b.",
+        "kernel_witnesses": [_WITNESS + "call_argument_regroups"],
+    },
+    "exists_body_escapes_range": {
+        "description": "An exists body is conjoined to the range without "
+        "parentheses, so a top-level || or => escapes the range bound.",
+        "kernel_witnesses": [_WITNESS + "exists_body_escapes_range"],
+    },
     "division_operator_differs_from_lean_int": {
         "description": "mumei's int encoding truncates / and % toward zero and "
         "rejects a zero divisor; the translator emits Lean Int / and %, which "
@@ -123,6 +134,7 @@ UNSUPPORTED_REASONS: Dict[str, Dict[str, Any]] = {
 
 TRUSTED_ASSUMPTIONS = [
     "The Python translator is not formally verified.",
+    "Sources are well typed; this audit is not a type checker.",
     "int-encoding theorems quantify every scalar over all of Lean Int, a "
     "superset of i64.",
     "Every scalar identifier is an i64 and every indexed array holds i64; "
@@ -161,6 +173,8 @@ SHAPES: Sequence[Shape] = (
     Shape(ARITHMETIC, "mul", "result == a * b"),
     Shape(ARITHMETIC, "abs", "result == abs(a)"),
     Shape(ARITHMETIC, "min_max", "result == min(a, max(b, c))"),
+    Shape(ARITHMETIC, "abs_compound_argument", "result == abs(a - b)"),
+    Shape(ARITHMETIC, "chained_comparison", "a < b < c"),
     Shape(ARITHMETIC, "division", "b != 0 && result == a / b"),
     Shape(ARITHMETIC, "remainder", "b != 0 && result == a % b"),
     Shape(ARITHMETIC, "bitwise", "result == (a & b)"),
@@ -177,6 +191,7 @@ SHAPES: Sequence[Shape] = (
     Shape(INDEXING, "index_bounds_predicate", "0 <= i && i < n"),
     Shape(INDEXING, "bounded_forall_array", "forall(i, 0, n, arr[i] >= 0)"),
     Shape(INDEXING, "bounded_exists_array", "exists(i, 0, n, arr[i] == x)"),
+    Shape(INDEXING, "exists_disjunctive_body", "exists(i, 0, n, i == x || x == 0)"),
     Shape(INDEXING, "direct_index", "0 <= i && arr[i] >= 0"),
     Shape(INDEXING, "indexed_length", "i < len(arr) && arr[i] >= 0"),
     Shape(INDEXING, "scalar_length", "i < len(buf)"),
@@ -289,6 +304,83 @@ def _is_malformed(tokens: List[tuple], body: bool) -> bool:
     return bool(stack) or (expect_operand and not body)
 
 
+_COMPARISONS = {"==", "!=", "<", "<=", ">", ">="}
+_CONNECTIVES = {"&&", "||", "=>", "==>", ",", ";", "="}
+_VERBATIM_ARGUMENT_CALLS = {"abs", "min", "max", "len", "old"}
+
+
+def _call_arguments(tokens: List[tuple], opening: int) -> List[List[tuple]]:
+    """Top-level comma-separated arguments of the call opened at ``opening``."""
+    arguments: List[List[tuple]] = [[]]
+    depth = 0
+    for token in tokens[opening + 1 :]:
+        text = token[1]
+        if depth == 0 and text == ")":
+            break
+        if depth == 0 and text == ",":
+            arguments.append([])
+            continue
+        depth += (text in _CLOSERS.values()) - (text in _CLOSERS)
+        arguments[-1].append(token)
+    return arguments
+
+
+def _is_primary(tokens: List[tuple]) -> bool:
+    """One token, one parenthesised group, or one call."""
+    if len(tokens) == 1:
+        return True
+    start = 1 if tokens and tokens[0][0] == "ID" else 0
+    if len(tokens) <= start or tokens[start][1] != "(":
+        return False
+    depth = 0
+    for index in range(start, len(tokens)):
+        depth += (tokens[index][1] == "(") - (tokens[index][1] == ")")
+        if depth == 0:
+            return index == len(tokens) - 1
+    return False
+
+
+def _has_top_level(tokens: List[tuple], operators: set) -> bool:
+    depth = 0
+    for _kind, text in tokens:
+        depth += (text in _CLOSERS.values()) - (text in _CLOSERS)
+        if depth == 0 and text in operators:
+            return True
+    return False
+
+
+def _regrouping_reasons(tokens: List[tuple], body: bool) -> set:
+    """Shapes whose flat token emission Lean groups differently, or rejects."""
+    reasons = set()
+    compared = [False]
+    for index, (kind, text) in enumerate(tokens):
+        following = tokens[index + 1][1] if index + 1 < len(tokens) else None
+        if text in {"(", "[", "{"}:
+            compared.append(False)
+        elif text in _CLOSERS and len(compared) > 1:
+            compared.pop()
+        elif text in _CONNECTIVES or kind == "KW":
+            compared[-1] = False
+        elif text in _COMPARISONS:
+            if compared[-1]:
+                reasons.add("chained_comparison")
+            compared[-1] = True
+        if following == "(" and text in _VERBATIM_ARGUMENT_CALLS:
+            if not all(map(_is_primary, _call_arguments(tokens, index + 1))):
+                reasons.add("compound_call_argument_not_parenthesized")
+        if following == "(" and text == "exists":
+            arguments = _call_arguments(tokens, index + 1)
+            if len(arguments) == 4 and _has_top_level(arguments[3], {"||", "=>", "==>"}):
+                reasons.add("exists_body_escapes_range")
+        if body:
+            previous = tokens[index - 1] if index else (None, None)
+            if (text == "if" and previous[0] == "OP" and previous[1] not in {"{", "="}) or (
+                text == "}" and following in _COMPARISONS | {"+", "-", "*", "&&", "||"}
+            ):
+                reasons.add("conditional_inside_expression")
+    return reasons
+
+
 def _allowlist_violations(shape: Shape, source: str) -> List[str]:
     """Constructs outside the audited allowlist; anything unlisted is rejected."""
     allowed = _PROFILE_TOKENS.get(shape.profile)
@@ -297,7 +389,9 @@ def _allowlist_violations(shape: Shape, source: str) -> List[str]:
     body = shape.role == "body"
     bv64 = shape.encoding == "bv64"
     tokens = _tokenize(source)
-    reasons = {"malformed_expression"} if _is_malformed(tokens, body) else set()
+    reasons = _regrouping_reasons(tokens, body)
+    if _is_malformed(tokens, body):
+        reasons.add("malformed_expression")
     for index, (kind, text) in enumerate(tokens):
         following = tokens[index + 1] if index + 1 < len(tokens) else None
         previous = tokens[index - 1] if index else (None, None)

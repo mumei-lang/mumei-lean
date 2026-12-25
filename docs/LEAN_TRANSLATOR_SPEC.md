@@ -1506,12 +1506,22 @@ non-partial theorem for such a shape (for example `/` in the `int` encoding).
 `MumeiLean/ProfileBoundary.lean` holds kernel-checked witnesses for these
 divergences. They are not bridge lemmas.
 
+The translator emits tokens flat, so these shapes are `unsupported` even though
+it may not mark them partial:
+
+- a compound argument of `abs`, `min`, `max`, `len` or `old`
+  (`abs(a - b)` becomes `mumei_abs a - b`);
+- a top-level `||` or `=>` in an `exists` body, which escapes the range bound;
+- chained comparisons, and `if` used as an operand in a body.
+
+The audit assumes well-typed sources and is not a type checker.
+
 ### 14.2 Profiles
 
 | Profile | `supported` | `semantic_gap` (assumption) | `unsupported` |
 |---|---|---|---|
-| `bounded_integer_arithmetic` | comparisons, `min`/`max`; `bv64` wrapping arithmetic, signed comparisons, bitwise | `+ - *`, `abs` (no overflow); `bv64` `/ %` (divisor), shift (range) | `int` `/ %`, bitwise and shift; out-of-range literals; unknown calls; `bv64` calls |
-| `boundary_and_array_index` | scalar bounds predicates | `arr[i]`, bounded `forall`/`exists`, `len` of an indexed array (in-bounds index); `len` of an unindexed name (free `Int`) | division in index arithmetic; `result[i]`; nested indexing; array store |
+| `bounded_integer_arithmetic` | comparisons, `min`/`max`; `bv64` wrapping arithmetic, signed comparisons, bitwise | `+ - *`, `abs` (no overflow); `bv64` `/ %` (divisor), shift (range) | `int` `/ %`, bitwise and shift; out-of-range literals; unknown calls; `bv64` calls; compound call arguments; chained comparisons |
+| `boundary_and_array_index` | scalar bounds predicates | `arr[i]`, bounded `forall`/`exists`, `len` of an indexed array (in-bounds index); `len` of an unindexed name (free `Int`) | division in index arithmetic; `result[i]`; nested indexing; array store; `exists` body with `\|\|` or `=>` |
 | `state_transition` | implication between states, `if` body | `old(x)`, `let` and `perform` bodies; guard, access-control and CEI traces (trace extraction unchecked) | `match`, assignment and channel bodies; unknown trace ops |
 
 The table summarises the shape set; the JSON report is authoritative. Notable

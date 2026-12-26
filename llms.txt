@@ -1,0 +1,29 @@
+# mumei-lean
+
+External Lean 4 proof backend for mumei. It translates selected Z3 `unknown` obligations into generated Lean theorems and exports certificates for mumei consumers to re-check.
+
+## Trust boundary
+
+Only a successful Lean build with current translator metadata and a passing kernel axiom audit can promote an eligible obligation to `lean_verified`. Dual checks of verified Z3-unsat atoms are recorded separately and do not change their original result or proof status. Translator profile reports and optional `kernel_statement` metadata do not prove translator correctness or promote certificates.
+
+The cross-repository decision boundary is documented in the [Verification-Native architecture](https://github.com/mumei-lang/mumei/blob/develop/docs/VERIFICATION_NATIVE.md).
+
+## Capabilities
+
+- Translate selected unknown obligations into Lean statements and mumei-compatible `.lean-cert.json` output.
+- Run the opt-in `--dual-check` path for eligible verified Z3-unsat atoms.
+- Audit translator profile boundaries and lower chained comparisons to conjunctions.
+- Export optional `kernel_statement` metadata for supported default-`int` renders.
+- Accept caller-supplied proof scripts only through the existing build and export gates.
+
+## Documentation
+
+- [Documentation hub](docs/README.md)
+- [Bridge harness contract](docs/LEAN_HARNESS_CONTRACT.md)
+- [Translator specification](docs/LEAN_TRANSLATOR_SPEC.md)
+- [CLI reference](docs/CLI_REFERENCE.md)
+- [Development guide](docs/DEVELOPMENT.md)
+
+## License
+
+Apache-2.0; see [LICENSE](LICENSE).

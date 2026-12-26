@@ -14,7 +14,11 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 LIVE_JOBS = {
     "ci.yml": ("bridge-e2e",),
-    "authorization-model.yml": ("authorization-model", "structural-lemmas"),
+    "authorization-model.yml": (
+        "authorization-model",
+        "structural-lemmas",
+        "effect-trace-world",
+    ),
 }
 
 

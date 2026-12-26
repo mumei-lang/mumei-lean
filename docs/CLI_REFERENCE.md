@@ -19,6 +19,7 @@ An explicit command-line repository path takes precedence over its environment v
 | `scripts/bridge.py` | 23 | End-to-end orchestrator for the mumei ↔ mumei-lean bridge. |
 | `scripts/build_structural_lemma_natural_case_scan.py` | 2 | Scan commit-pinned measurement/audit JSON/JSONL artifacts for recorded Z3 unknown markers. Artifact-inventory evidence only; never translator-correctness, proof-adequacy, approval, or production-acceptance evidence. |
 | `scripts/check_authorization_model.py` | 1 | Build and axiom-audit the independent record authorization model. This does not export certificates or promote any Mumei atom. |
+| `scripts/check_effect_trace_world.py` | 5 | Compare mumei's effect trace classifier with the independent Lean model. Without arguments the committed corpus is checked. ``--mumei-bin`` runs the full input matrix through a built ``mumei`` binary first, and ``--write-corpus`` regenerates the committed subset from it. ``--profile``/``--trace`` with ``--mumei-bin`` compare one input pair. This is a diagnostic: it exports no certificate and promotes no atom. |
 | `scripts/check_structural_lemmas.py` | 1 | Build and axiom-audit the phase-2 structural lemma lane. Audit-only evidence: this never exports certificates, never promotes atoms, and never claims production translator correctness. |
 | `scripts/check_translator_acceptance.py` | 3 | Validate mumei-lean translator replay evidence and write an acceptance-surface report. This checker does not prove production translator correctness or semantic preservation. |
 | `scripts/export_cert.py` | 5 | Emit a mumei-compatible .lean-cert.json from a lake build run. |
@@ -100,6 +101,21 @@ Build and axiom-audit the independent record authorization model. This does not 
 | Option | Value | Required | Default | Description |
 |---|---|---|---|---|
 | `--out-dir` | `<OUT_DIR>` | no | out/authorization-model | — |
+
+
+## `scripts/check_effect_trace_world.py`
+
+Compare mumei's effect trace classifier with the independent Lean model. Without arguments the committed corpus is checked. ``--mumei-bin`` runs the full input matrix through a built ``mumei`` binary first, and ``--write-corpus`` regenerates the committed subset from it. ``--profile``/``--trace`` with ``--mumei-bin`` compare one input pair. This is a diagnostic: it exports no certificate and promotes no atom.
+
+### Options
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--corpus` | `<CORPUS>` | no | — | corpus to check instead of the committed one |
+| `--mumei-bin` | `<MUMEI_BIN>` | no | — | built mumei binary to compare against |
+| `--write-corpus` | `<WRITE_CORPUS>` | no | — | write the committed subset here and check it |
+| `--profile` | `<PROFILE>` | no | — | compare one profile (with --trace and --mumei-bin) |
+| `--trace` | `<TRACE>` | no | — | compare one trace (with --profile and --mumei-bin) |
 
 
 ## `scripts/check_structural_lemmas.py`

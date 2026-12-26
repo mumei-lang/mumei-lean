@@ -17,6 +17,7 @@ CLI_SCRIPTS = (
     ("scripts/bridge.py", "bridge"),
     ("scripts/build_structural_lemma_natural_case_scan.py", "build_structural_lemma_natural_case_scan"),
     ("scripts/check_authorization_model.py", "check_authorization_model"),
+    ("scripts/check_effect_trace_world.py", "check_effect_trace_world"),
     ("scripts/check_structural_lemmas.py", "check_structural_lemmas"),
     ("scripts/check_translator_acceptance.py", "check_translator_acceptance"),
     ("scripts/export_cert.py", "export_cert"),

@@ -109,3 +109,28 @@ jobs:
           name: structural-lemmas
           path: out/structural-lemmas/
           if-no-files-found: error
+
+  effect-trace-world:
+    name: Effect trace world model and conformance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install pinned Lean toolchain
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          ~/.elan/bin/elan toolchain install "$(cat lean-toolchain)"
+      - name: Cache mathlib and build artifacts
+        uses: actions/cache@v4
+        with:
+          path: .lake
+          key: lean-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+          restore-keys: lean-
+      - name: Audit theorems and replay the conformance corpus
+        run: |
+          python -m pip install pytest pyyaml
+          python -m pytest tests/test_effect_trace_world.py -q

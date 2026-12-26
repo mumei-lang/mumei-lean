@@ -88,6 +88,14 @@ SCRIPTS = {
         TRACE, option(VERIFY, TOOL, DIAGNOSTIC),
         {"help": HELP, "out_dir": option(PATH, WRITE)},
     ),
+    "check_effect_trace_world.py": script(
+        TRACE, option(READ, VERIFY, TOOL, DIAGNOSTIC), {
+            "help": HELP, "corpus": option(READ),
+            "mumei_bin": option(EXECUTE, when="Runs the given binary to record the reports the model is compared with."),
+            "write_corpus": option(PATH, WRITE),
+            "profile": option(READ), "trace": option(READ),
+        },
+    ),
     "check_structural_lemmas.py": script(
         TRACE, option(VERIFY, TOOL, DIAGNOSTIC),
         {"help": HELP, "out_dir": option(PATH, WRITE)},

@@ -73,6 +73,13 @@
         ]
       },
       {
+        "canonical_id": "mumei_lean.cli.check_effect_trace_world.help",
+        "canonical_spelling": "-h",
+        "alias_spellings": [
+          "--help"
+        ]
+      },
+      {
         "canonical_id": "mumei_lean.cli.check_structural_lemmas.help",
         "canonical_spelling": "-h",
         "alias_spellings": [
@@ -2699,6 +2706,348 @@
       "applicability": {
         "state": "conditionally_applicable",
         "condition": "Only when processed by scripts/check_authorization_model.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/check_effect_trace_world.py",
+      "surface_kind": "cli_command",
+      "spelling": "scripts/check_effect_trace_world.py",
+      "surface_spellings": [
+        "scripts/check_effect_trace_world.py"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/check_effect_trace_world.py"
+      },
+      "value_shape": {
+        "allow_abbrev": true,
+        "prefix_chars": "-",
+        "mutually_exclusive_groups": [],
+        "builder_digest": "1c499b2c86ed32f34f01a7864a02803a0751f6031a382432aa95daea189e7c28",
+        "named_default_digests": {}
+      },
+      "canonical_id": "mumei_lean.cli.check_effect_trace_world",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read",
+        "execution_behavior.verification_execution",
+        "execution_behavior.external_tool_invocation",
+        "artifact_output.diagnostic_emission"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when this surface is used in the relevant execution; static presence does not establish use.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/check_effect_trace_world.py:corpus",
+      "surface_kind": "cli_option",
+      "spelling": "--corpus",
+      "surface_spellings": [
+        "--corpus"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/check_effect_trace_world.py"
+      },
+      "value_shape": {
+        "dest": "corpus",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/check_effect_trace_world.py",
+      "canonical_id": "mumei_lean.cli.check_effect_trace_world.corpus",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/check_effect_trace_world.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/check_effect_trace_world.py:help",
+      "surface_kind": "cli_option",
+      "spelling": "-h",
+      "surface_spellings": [
+        "-h",
+        "--help"
+      ],
+      "aliases": [
+        "--help"
+      ],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/check_effect_trace_world.py"
+      },
+      "value_shape": {
+        "dest": "help",
+        "action": "_HelpAction",
+        "type": "NoneType",
+        "nargs": 0,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/check_effect_trace_world.py",
+      "canonical_id": "mumei_lean.cli.check_effect_trace_world.help",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "operational.general"
+      ],
+      "evidence_identity_roles": [
+        "operational_only"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Prints usage and exits without executing the command.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/check_effect_trace_world.py:mumei_bin",
+      "surface_kind": "cli_option",
+      "spelling": "--mumei-bin",
+      "surface_spellings": [
+        "--mumei-bin"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/check_effect_trace_world.py"
+      },
+      "value_shape": {
+        "dest": "mumei_bin",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/check_effect_trace_world.py",
+      "canonical_id": "mumei_lean.cli.check_effect_trace_world.mumei_bin",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.program_execution"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Runs the given binary to record the reports the model is compared with.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/check_effect_trace_world.py:profile",
+      "surface_kind": "cli_option",
+      "spelling": "--profile",
+      "surface_spellings": [
+        "--profile"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/check_effect_trace_world.py"
+      },
+      "value_shape": {
+        "dest": "profile",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/check_effect_trace_world.py",
+      "canonical_id": "mumei_lean.cli.check_effect_trace_world.profile",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/check_effect_trace_world.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/check_effect_trace_world.py:trace",
+      "surface_kind": "cli_option",
+      "spelling": "--trace",
+      "surface_spellings": [
+        "--trace"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/check_effect_trace_world.py"
+      },
+      "value_shape": {
+        "dest": "trace",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/check_effect_trace_world.py",
+      "canonical_id": "mumei_lean.cli.check_effect_trace_world.trace",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "execution_behavior.filesystem_read"
+      ],
+      "evidence_identity_roles": [
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/check_effect_trace_world.py.",
+        "applicable_capabilities": [
+          "conformance_traceability"
+        ],
+        "not_applicable_capabilities": []
+      },
+      "provenance_kinds": [
+        "explicit_cli"
+      ],
+      "secret_value_policy": "not_sensitive"
+    },
+    {
+      "surface_id": "scripts/check_effect_trace_world.py:write_corpus",
+      "surface_kind": "cli_option",
+      "spelling": "--write-corpus",
+      "surface_spellings": [
+        "--write-corpus"
+      ],
+      "aliases": [],
+      "source": {
+        "kind": "argparse_builder",
+        "detail": "scripts/check_effect_trace_world.py"
+      },
+      "value_shape": {
+        "dest": "write_corpus",
+        "action": "_StoreAction",
+        "type": "Path",
+        "nargs": null,
+        "required": false,
+        "hidden": false,
+        "has_choices": false
+      },
+      "command_path": "scripts/check_effect_trace_world.py",
+      "canonical_id": "mumei_lean.cli.check_effect_trace_world.write_corpus",
+      "inventory_state": "inventoried",
+      "lifecycle_state": "active",
+      "stability_state": "stable",
+      "capabilities": [
+        "conformance_traceability"
+      ],
+      "effect_facets": [
+        "artifact_output.path_selection",
+        "execution_behavior.filesystem_write"
+      ],
+      "evidence_identity_roles": [
+        "artifact_shape",
+        "execution_behavior"
+      ],
+      "applicability": {
+        "state": "conditionally_applicable",
+        "condition": "Only when processed by scripts/check_effect_trace_world.py.",
         "applicable_capabilities": [
           "conformance_traceability"
         ],

@@ -274,6 +274,13 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--output",
         ],
         "scripts/check_authorization_model.py": ["--out-dir"],
+        "scripts/check_effect_trace_world.py": [
+            "--corpus",
+            "--mumei-bin",
+            "--write-corpus",
+            "--profile",
+            "--trace",
+        ],
         "scripts/check_structural_lemmas.py": ["--out-dir"],
         "scripts/check_translator_acceptance.py": [
             "--output",

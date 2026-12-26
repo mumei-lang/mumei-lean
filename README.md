@@ -2,16 +2,16 @@
 
 External Lean 4 proof backend for [mumei](https://github.com/mumei-lang/mumei). It translates selected solver obligations into Lean theorem checks and exports certificates for mumei to validate.
 
-## Ecosystem — this repository: mumei-lean
+## Ecosystem
 
 Across the ecosystem, LLMs, agents, and adapters propose; Mumei Core + Z3, the Lean kernel, and explicit acceptance rules decide; the demo measures results and never strengthens evidence. See the canonical [Verification-Native boundary](https://github.com/mumei-lang/mumei/blob/develop/docs/VERIFICATION_NATIVE.md).
 
-| Repository | Role | Decision boundary |
-| --- | --- | --- |
-| `mumei` | Core language, Z3 verifier, compiler, and evidence producers. | Mumei Core + Z3 decide solver obligations; LLMs, agents, and adapters propose inputs. |
-| `mumei-agent` | Agent workflows and source/spec adapters that produce candidate contracts and repair proposals. | Agents and LLMs propose; explicit acceptance rules govern evidence admission. |
-| `mumei-lean` | Bridge that translates selected obligations into Lean statements for kernel checking. | The Lean kernel decides theorem validity; adapters propose translated obligations. |
-| `mumei-demo` | Reproducible evaluation lanes for contracts, audits, and migration evidence. | Measures recorded results; never strengthens or promotes evidence. |
+| Repository | Role | Authority | Start here when |
+| --- | --- | --- | --- |
+| [`mumei`](https://github.com/mumei-lang/mumei) | Language, Z3 verifier, compiler, proof certificates and evidence checks | Decides: Core + Z3 and explicit acceptance rules | you write or verify `.mm` contracts |
+| [`mumei-agent`](https://github.com/mumei-lang/mumei-agent) | Audit, specification extraction, generation, repair and verifier orchestration (CLI and MCP) | Proposes: candidates and observations only | you start from existing code or a natural-language spec |
+| **[`mumei-lean`](https://github.com/mumei-lang/mumei-lean)** | Lean 4 backend for obligations Z3 leaves `unknown` | Decides selected obligations: Lean kernel, then Mumei acceptance | Z3 returns `unknown`, or you want a dual check |
+| [`mumei-demo`](https://github.com/mumei-lang/mumei-demo) | Reproducible scenarios, benchmark lanes and negative controls | Measures: never strengthens evidence | you want evidence of what works and what does not |
 
 ## Trust boundary
 

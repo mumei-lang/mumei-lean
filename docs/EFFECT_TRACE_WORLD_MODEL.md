@@ -28,8 +28,10 @@ The vocabulary and rules are defined by mumei's
 
 ## Running
 
+`lake` must be on `PATH` (for elan, `$HOME/.elan/bin`).
+
 ```bash
-# Replay the committed corpus
+# Replay the committed corpus (or another one with --corpus, not with --mumei-bin)
 python scripts/check_effect_trace_world.py
 
 # Run the full matrix against a built mumei binary

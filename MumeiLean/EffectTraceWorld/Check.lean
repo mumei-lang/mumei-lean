@@ -103,6 +103,19 @@ def decodeRules {α} [BEq α] (table : List (String × α)) (j : Json) (key : St
   unless names.eraseDups.length == names.length do throw s!"duplicate {key}"
   names.mapM (enum table)
 
+def validateAssumptions (j : Json) : M Unit := do
+  closed j ["os", "runtime", "loader"]
+  for key in ["os", "runtime", "loader"] do
+    let values ← (← array j key).mapM Json.getStr?
+    unless !values.isEmpty && values.all nonEmpty do throw s!"invalid assumptions.{key}"
+
+def validateRecheck (j : Json) : M Unit := do
+  closed j ["state", "procedure", "reason"]
+  let procedure ← optNonEmpty j "procedure"
+  let _ ← requireNonEmpty j "reason"
+  let available ← enum [("available", true), ("unavailable", false)] (← str j "state")
+  unless procedure.isSome == available do throw "consumer_recheck state and procedure disagree"
+
 def decodeProfile (j : Json) : M Profile := do
   closed j ["schema_version", "profile_id", "effect_domain", "operation", "event_vocabulary",
     "always_invariants", "terminal_postconditions", "assumptions", "consumer_recheck",
@@ -112,6 +125,8 @@ def decodeProfile (j : Json) : M Profile := do
   requireStr j "operation" "read_all_lines"
   requireStr j "boundary" boundary
   let _ ← requireNonEmpty j "profile_id"
+  validateAssumptions (← field j "assumptions")
+  validateRecheck (← field j "consumer_recheck")
   let vocabulary ← field j "event_vocabulary"
   closed vocabulary ["request", "response", "internal"]
   requireStr vocabulary "request" "file_line_read_request"

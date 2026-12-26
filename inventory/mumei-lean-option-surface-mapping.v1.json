@@ -2732,7 +2732,7 @@
         "allow_abbrev": true,
         "prefix_chars": "-",
         "mutually_exclusive_groups": [],
-        "builder_digest": "1c499b2c86ed32f34f01a7864a02803a0751f6031a382432aa95daea189e7c28",
+        "builder_digest": "25d6275105215d2f8d33e554deb92e25cfc8f2ae5b4f066f1b9a6b0021800db0",
         "named_default_digests": {}
       },
       "canonical_id": "mumei_lean.cli.check_effect_trace_world",

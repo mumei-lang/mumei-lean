@@ -111,7 +111,7 @@ Compare mumei's effect trace classifier with the independent Lean model. Without
 
 | Option | Value | Required | Default | Description |
 |---|---|---|---|---|
-| `--corpus` | `<CORPUS>` | no | — | corpus to check instead of the committed one |
+| `--corpus` | `<CORPUS>` | no | — | replay this corpus instead of the committed one (not with --mumei-bin) |
 | `--mumei-bin` | `<MUMEI_BIN>` | no | — | built mumei binary to compare against |
 | `--write-corpus` | `<WRITE_CORPUS>` | no | — | write the committed subset here and check it |
 | `--profile` | `<PROFILE>` | no | — | compare one profile (with --trace and --mumei-bin) |

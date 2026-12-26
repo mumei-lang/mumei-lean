@@ -151,6 +151,12 @@ TRACES = {
     "extra_result_field": _trace(
         [_request(1, "r1"), _response(2, "r1") | {"result": {"status": "eof", "line": ""}}]
     ),
+    "request_with_result": _trace([_request(1, "r1") | {"result": {"status": "eof"}}, _response(2, "r1", "eof")]),
+    "response_with_arguments": _trace(
+        [_request(1, "r1"), _response(2, "r1", "eof") | {"arguments": {"path": "input.txt"}}]
+    ),
+    "empty_error": _trace([_request(1, "r1"), _response(2, "r1") | {"result": {"status": "error", "error": ""}}]),
+    "non_string_path": _trace([_request(1, "r1", 7), _response(2, "r1", "eof")]),
     "incomplete_capture_flag": _trace(PENDING, capture_complete=False),
     "incomplete_capture_termination": _trace(VALID, "incomplete_capture"),
     "runtime_not_observed": _trace(VALID, runtime_observed=False),
@@ -194,6 +200,9 @@ def matrix(full: bool):
             (_world(response="success_or_error"), POSTCONDITIONS, INVARIANTS),
             (_world(scheduler="external_kill"), POSTCONDITIONS, INVARIANTS),
             (_world(resources="unspecified"), [], INVARIANTS),
+            (None, [], INVARIANTS),
+            (_world(response="success_or_error"), ["no_unresolved_requests"], INVARIANTS),
+            (_world(response="success_or_error"), ["eof_observed"], INVARIANTS),
         ]
     for trace_name, (world, postconditions, invariants) in itertools.product(TRACES, selected):
         profile = {"terminal_postconditions": postconditions, "always_invariants": invariants}
@@ -269,15 +278,16 @@ def _corpus(base_profile, base_trace, traces, cases) -> dict:
     }
 
 
+def encode(value) -> str:
+    # Lean's JSON parser does not join the surrogate pairs of ASCII-only output.
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+
+
 def render(corpus: dict) -> str:
     """One trace or case per line, so regenerated corpora diff readably."""
-
-    def compact(value):
-        return json.dumps(value, separators=(",", ":"), sort_keys=True)
-
-    head = [f"{compact(key)}:{compact(corpus[key])}" for key in ("schema_version", "base_profile", "base_trace")]
-    traces = ",\n".join(f"{compact(k)}:{compact(v)}" for k, v in corpus["traces"].items())
-    cases = ",\n".join(compact(case) for case in corpus["cases"])
+    head = [f"{encode(key)}:{encode(corpus[key])}" for key in ("schema_version", "base_profile", "base_trace")]
+    traces = ",\n".join(f"{encode(k)}:{encode(v)}" for k, v in corpus["traces"].items())
+    cases = ",\n".join(encode(case) for case in corpus["cases"])
     return "{\n" + ",\n".join(head) + ',\n"traces":{\n' + traces + '\n},\n"cases":[\n' + cases + "\n]\n}\n"
 
 
@@ -291,7 +301,7 @@ def lean_check(corpus: Path) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--corpus", type=Path, help="corpus to check instead of the committed one")
+    parser.add_argument("--corpus", type=Path, help="replay this corpus instead of the committed one (not with --mumei-bin)")
     parser.add_argument("--mumei-bin", type=Path, help="built mumei binary to compare against")
     parser.add_argument("--write-corpus", type=Path, help="write the committed subset here and check it")
     parser.add_argument("--profile", type=Path, help="compare one profile (with --trace and --mumei-bin)")
@@ -309,6 +319,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--write-corpus cannot be combined with --profile/--trace")
     if args.write_corpus and not args.mumei_bin:
         parser.error("--write-corpus requires --mumei-bin")
+    if args.corpus and args.mumei_bin:
+        parser.error("--corpus replays recorded reports and cannot be combined with --mumei-bin")
     if not args.mumei_bin:
         return lean_check(args.corpus or CORPUS)
 

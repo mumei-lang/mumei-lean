@@ -25,6 +25,7 @@ THEOREMS = [
     "checked_world_all_answered",
     "checked_success_only_no_error",
     "checked_eof_observed",
+    "checked_no_unresolved_requests",
     "checked_allowErrors",
 ]
 
@@ -97,13 +98,29 @@ def test_corpus_pins_world_rules() -> None:
     assert "world_uncovered_responses" not in handled["failures"]
     assert handled["world"]["uncovered_responses"] == []
     assert _expected(f"valid/{ideal}/no_postconditions/invariants")["status"] == "checked"
+    # A covered error still satisfies postconditions that do not require a normal exit.
+    answered = _expected(f"error_abnormal/{errors}/no_unresolved_requests/invariants")
+    assert answered["status"] == "checked"
+    assert answered["world"]["terminal_postconditions_evaluated"] is True
 
 
 def test_cli_argument_validation() -> None:
-    for argv in (["--profile", "p"], ["--write-corpus", "c"], ["--profile", "p", "--trace", "t"]):
+    for argv in (
+        ["--profile", "p"],
+        ["--write-corpus", "c"],
+        ["--profile", "p", "--trace", "t"],
+        ["--corpus", "c", "--mumei-bin", "m"],
+    ):
         with pytest.raises(SystemExit) as error:
             check.main(argv)
         assert error.value.code == 2
+
+
+def test_render_keeps_non_bmp_text_unescaped() -> None:
+    corpus = _corpus() | {"traces": {"emoji": {"note": "\U0001f600"}}}
+    rendered = check.render(corpus)
+    assert "\U0001f600" in rendered and "\\ud83d" not in rendered
+    assert json.loads(rendered) == corpus
 
 
 def _replay(path: Path) -> subprocess.CompletedProcess[str]:
@@ -169,7 +186,11 @@ def test_lean_model_rejects_wrong_reports_and_inputs(lake_available, tmp_path: P
     reordered["expected"]["world"]["observed_effects"].reverse()
     unknown = copy.deepcopy(valid) | {"name": "unknown-world-key"}
     unknown["profile"]["world"]["network"] = "up"
-    bad = [accepted, reordered, unknown]
+    unassumed = copy.deepcopy(valid) | {"name": "empty-assumption"}
+    unassumed["profile"]["assumptions"] = {"os": [], "runtime": ["r"], "loader": ["l"]}
+    unrechecked = copy.deepcopy(valid) | {"name": "recheck-without-procedure"}
+    unrechecked["profile"]["consumer_recheck"] = {"state": "available", "procedure": None, "reason": "r"}
+    bad = [accepted, reordered, unknown, unassumed, unrechecked]
     path = tmp_path / "corpus.json"
     path.write_text(json.dumps(corpus | {"cases": bad}), encoding="utf-8")
     result = _replay(path)
@@ -180,3 +201,19 @@ def test_lean_model_rejects_wrong_reports_and_inputs(lake_available, tmp_path: P
 
     path.write_text(json.dumps(corpus | {"cases": []}), encoding="utf-8")
     assert _replay(path).returncode == 2
+
+
+@pytest.mark.lake_available
+def test_non_bmp_request_ids_stay_distinct(lake_available, tmp_path: Path) -> None:
+    _build()
+    corpus = _corpus()
+    case = next(c for c in corpus["cases"] if c["trace"] == "valid" and c["expected"]["status"] == "checked")
+    events = copy.deepcopy(corpus["traces"]["valid"]["events"])
+    for event in events:
+        if event["request_id"]:
+            event["request_id"] = {"r1": "\U0001f600", "r2": "\U0001f601"}[event["request_id"]]
+    corpus["traces"]["valid"]["events"] = events
+    path = tmp_path / "corpus.json"
+    path.write_text(check.render(corpus | {"cases": [case]}), encoding="utf-8")
+    result = _replay(path)
+    assert result.returncode == 0, result.stderr

@@ -505,6 +505,29 @@ theorem checked_eof_observed {p : Profile} {t : Trace}
     have := hall.1.2.2
     cases he : (scan p t).eofSequence <;> simp [he, required] at this ⊢
 
+/-- With or without a world, a declared `no_unresolved_requests` holds. -/
+theorem checked_no_unresolved_requests {p : Profile} {t : Trace}
+    (h : (classify p t).status = .checked)
+    (required : Postcondition.noUnresolvedRequests ∈ p.postconditions) :
+    ∀ r ∈ (scan p t).requests, ((scan p t).responses.lookup r.1).isSome = true := by
+  cases hw : p.world with
+  | some w => exact checked_world_all_answered hw h
+  | none =>
+    intro r hr
+    have hall := checked_no_failures h
+    have clean := checked_is_clean_capture h
+    have hcomplete : t.captureComplete = true := by
+      cases hc : t.captureComplete <;> simp [captureIncomplete, hc] at clean ⊢
+    have hterm : (t.termination == .normal || t.termination == .abnormal) = true := by
+      cases ht : t.termination <;> simp [captureIncomplete, ht] at clean ⊢
+    simp only [classify, hw, Option.map_none', Option.getD_none, hcomplete, hterm,
+      Bool.and_self, List.append_eq_nil, terminalFailures, flag_eq_nil] at hall
+    have hpending : pendingRequests (scan p t) = [] := by
+      have := hall.1.2.1
+      simpa [required] using this
+    have := List.filter_eq_nil_iff.mp hpending r hr
+    cases hl : (scan p t).responses.lookup r.1 <;> simp [hl] at this ⊢
+
 /-! ## Relation between worlds -/
 
 def Profile.allowErrors (p : Profile) (w : World) : Profile :=

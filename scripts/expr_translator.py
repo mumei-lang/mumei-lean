@@ -2788,7 +2788,22 @@ _IMPLICATION_OPS = ("=>", "==>")
 _OPEN_TO_CLOSE = {"(": ")", "[": "]", "{": "}"}
 _ORDERING_COMPARISON_OPS = frozenset({"<", "<=", ">", ">="})
 _EQUALITY_COMPARISON_OPS = frozenset({"==", "!="})
+_ALL_COMPARISON_OPS = _ORDERING_COMPARISON_OPS | _EQUALITY_COMPARISON_OPS
 _CHAIN_SEGMENT_DELIMITERS = frozenset({"&&", "||", "=>", "==>", ",", ";", ":", "="})
+
+
+def _has_comparison_in_middle_operands(operands: List[List[tuple]]) -> bool:
+    """Return True if any middle operand contains a comparison operator.
+
+    Mirrors Mumei Core's ``nested_comparison_chain_operand`` guard, which
+    rejects multi-link chains whose duplicated middle operands contain
+    nested comparisons (preventing exponential token growth).
+    """
+    return any(
+        kind == "OP" and text in _ALL_COMPARISON_OPS
+        for operand in operands[1:-1]
+        for kind, text in operand
+    )
 
 
 def _split_top_level_by_ops(
@@ -2858,14 +2873,23 @@ def _lower_comparison_segment(segment: List[tuple]) -> List[tuple]:
         )
         if ord_ops:
             has_ordering_op = True
-        if len(ord_ops) >= 2 and all(ord_operands):
+        if (
+            len(ord_ops) >= 2
+            and all(ord_operands)
+            and not _has_comparison_in_middle_operands(ord_operands)
+        ):
             lowered_eq_operands.append(
                 _build_left_assoc_conjunction(ord_operands, ord_ops)
             )
         else:
             lowered_eq_operands.append(operand)
 
-    if len(eq_ops) >= 2 and all(lowered_eq_operands) and not has_ordering_op:
+    if (
+        len(eq_ops) >= 2
+        and all(lowered_eq_operands)
+        and not has_ordering_op
+        and not _has_comparison_in_middle_operands(lowered_eq_operands)
+    ):
         return _build_left_assoc_conjunction(lowered_eq_operands, eq_ops)
 
     out = list(lowered_eq_operands[0])
@@ -3379,6 +3403,7 @@ def _list_typed_ident_names(tokens: List[tuple]) -> Set[str]:
 
 def _fragment_translation(source: str) -> tuple[str, list[str], bool]:
     tokens, _ = _lower_struct_projection_tokens(_tokenize(source.strip()))
+    tokens = _lower_chained_comparisons(tokens)
     lean_expr, is_partial = _emit_tokens(
         tokens, frozenset(_list_typed_ident_names(tokens))
     )

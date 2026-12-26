@@ -2325,12 +2325,14 @@ def test_non_chained_comparisons_are_unchanged(source, expected):
         "a < b <",
         "a == b < c == d",
         "a == 0 <= x < 10 == b",
+        "a == (0 <= x < 10) == b",
+        "a < (b < c) < d",
         "(0 <= x < 10",
     ],
 )
 def test_malformed_or_mixed_nested_chains_do_not_lower_outer_chain(source):
     result = translate_contract(source)
-    if source == "a == 0 <= x < 10 == b":
+    if source in {"a == 0 <= x < 10 == b", "a == (0 <= x < 10) == b"}:
         # The inner ordering chain lowers, but the outer equality chain stays
         # unlowered (two top-level `=`) so Lean/correspondence fails closed.
         assert result.lean_expr.count(" = ") == 2

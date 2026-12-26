@@ -1513,7 +1513,8 @@ it may not mark them partial:
 - a compound argument of `abs`, `min`, `max`, `len` or `old`
   (`abs(a - b)` becomes `mumei_abs a - b`);
 - a top-level `||` or `=>` in an `exists` body, which escapes the range bound;
-- chained comparisons, and `if` used as an operand in a body.
+- mixed ordering and equality comparisons without parentheses (`a < b == true`),
+  and `if` used as an operand in a body.
 
 The audit assumes well-typed sources and is not a type checker.
 
@@ -1521,7 +1522,7 @@ The audit assumes well-typed sources and is not a type checker.
 
 | Profile | `supported` | `semantic_gap` (assumption) | `unsupported` |
 |---|---|---|---|
-| `bounded_integer_arithmetic` | comparisons, `min`/`max`; `bv64` wrapping arithmetic, signed comparisons, bitwise, shift by a literal in `0..64` | `+ - *`, `abs` (no overflow); `bv64` `/ %` (divisor), shift by any other amount (range) | `int` `/ %`, bitwise and shift; out-of-range literals; unknown calls; `bv64` calls; compound call arguments; chained comparisons |
+| `bounded_integer_arithmetic` | comparisons (including same-precedence chained comparisons lowered to left-associative conjunctions), `min`/`max`; `bv64` wrapping arithmetic, signed comparisons, bitwise, shift by a literal in `0..64` | `+ - *`, `abs` (no overflow); `bv64` `/ %` (divisor), shift by any other amount (range) | `int` `/ %`, bitwise and shift; out-of-range literals; unknown calls; `bv64` calls; compound call arguments; unparenthesized mixed ordering/equality comparisons |
 | `boundary_and_array_index` | scalar bounds predicates | `arr[i]`, bounded `forall`/`exists`, `len` of an indexed array (in-bounds index); `len` of an unindexed name (free `Int`) | division in index arithmetic; `result[i]`; nested indexing; array store; `exists` body with `\|\|` or `=>` |
 | `state_transition` | implication between states, `if` body | `old(x)`, `let` and `perform` bodies; guard, access-control and CEI traces (trace extraction unchecked) | `match`, assignment and channel bodies; unknown trace ops |
 

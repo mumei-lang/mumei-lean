@@ -53,6 +53,7 @@ def test_report_pins_current_translator_contract(report):
 EXPECTED = {
     "supported": {
         "signed_comparison",
+        "chained_comparison",
         "min_max",
         "bv64_wrapping_arithmetic",
         "bv64_signed_comparison",
@@ -83,7 +84,6 @@ EXPECTED = {
     },
     "unsupported": {
         "abs_compound_argument",
-        "chained_comparison",
         "exists_disjunctive_body",
         "division",
         "remainder",
@@ -149,8 +149,8 @@ def test_status_matches_evidence(report):
             {"profile": audit.INDEXING},
             "exists_body_escapes_range",
         ),
-        ("a == b == c", {}, "chained_comparison"),
-        ("a < b == true", {}, "chained_comparison"),
+        ("a < b == true", {}, "mixed_comparison_precedence"),
+        ("a == b < c == d", {}, "mixed_comparison_precedence"),
         (
             "{ if a > 0 { 1 } else { 2 } + 3 }",
             {"profile": audit.STATE, "role": "body"},

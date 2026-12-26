@@ -2786,6 +2786,136 @@ def _emit_tokens(
 
 _IMPLICATION_OPS = ("=>", "==>")
 _OPEN_TO_CLOSE = {"(": ")", "[": "]", "{": "}"}
+_ORDERING_COMPARISON_OPS = frozenset({"<", "<=", ">", ">="})
+_EQUALITY_COMPARISON_OPS = frozenset({"==", "!="})
+_CHAIN_SEGMENT_DELIMITERS = frozenset({"&&", "||", "=>", "==>", ",", ";", ":", "="})
+
+
+def _split_top_level_by_ops(
+    tokens: List[tuple], ops: FrozenSet[str]
+) -> Tuple[List[List[tuple]], List[tuple]]:
+    """Split a flat token slice on depth-0 operators in ``ops``."""
+    operands: List[List[tuple]] = [[]]
+    found_ops: List[tuple] = []
+    depth = 0
+    for tok in tokens:
+        kind, text = tok
+        if kind == "OP" and text in _OPEN_TO_CLOSE:
+            depth += 1
+            operands[-1].append(tok)
+        elif kind == "OP" and text in _OPEN_TO_CLOSE.values():
+            depth -= 1
+            operands[-1].append(tok)
+        elif depth == 0 and kind == "OP" and text in ops:
+            found_ops.append(tok)
+            operands.append([])
+        else:
+            operands[-1].append(tok)
+    return operands, found_ops
+
+
+def _build_left_assoc_conjunction(
+    operands: List[List[tuple]], ops: List[tuple]
+) -> List[tuple]:
+    """Build ``((a op0 b) && (b op1 c)) ...`` with explicit parens for Lean.
+
+    Mumei Core's ``normalize_comparison_chains`` folds comparisons
+    left-associatively with ``&&`` while Lean's ``∧`` is right-associative,
+    so every conjunction step is wrapped in parentheses. Wrapping the outer
+    conjunction also keeps ``result == 0 <= x < n`` and ``0 <= x < 10 && y > 0``
+    grouped identically to Mumei Core.
+    """
+    links = [
+        operands[idx] + [ops[idx]] + operands[idx + 1]
+        for idx in range(len(ops))
+    ]
+    acc = links[0]
+    for nxt in links[1:]:
+        acc = [("OP", "(")] + acc + [("OP", "&&")] + nxt + [("OP", ")")]
+    return acc
+
+
+def _lower_comparison_segment(segment: List[tuple]) -> List[tuple]:
+    """Lower chained comparisons within a single connective-free segment.
+
+    Mirrors Mumei Core's two comparison precedence levels:
+    - ordering (``<``, ``<=``, ``>``, ``>=``) binds tighter than equality;
+    - equality (``==``, ``!=``) chains only when no operand contains a
+      top-level ordering comparison (matching ``parse_expression_checked``'s
+      rejection of nested comparison-chain operands like ``a == b < c == d``).
+    Malformed chains with empty operands (e.g. ``a < < b`` or ``a < b <``)
+    are left untouched so they fail closed.
+    """
+    if not segment:
+        return []
+    eq_operands, eq_ops = _split_top_level_by_ops(segment, _EQUALITY_COMPARISON_OPS)
+
+    lowered_eq_operands: List[List[tuple]] = []
+    has_ordering_op = False
+    for operand in eq_operands:
+        ord_operands, ord_ops = _split_top_level_by_ops(
+            operand, _ORDERING_COMPARISON_OPS
+        )
+        if ord_ops:
+            has_ordering_op = True
+        if len(ord_ops) >= 2 and all(ord_operands):
+            lowered_eq_operands.append(
+                _build_left_assoc_conjunction(ord_operands, ord_ops)
+            )
+        else:
+            lowered_eq_operands.append(operand)
+
+    if len(eq_ops) >= 2 and all(lowered_eq_operands) and not has_ordering_op:
+        return _build_left_assoc_conjunction(lowered_eq_operands, eq_ops)
+
+    out = list(lowered_eq_operands[0])
+    for op, operand in zip(eq_ops, lowered_eq_operands[1:]):
+        out.append(op)
+        out.extend(operand)
+    return out
+
+
+def _lower_chained_comparisons(tokens: List[tuple]) -> List[tuple]:
+    """Desugar Mumei chained comparisons into explicit Lean conjunctions.
+
+    Mumei Core's ``normalize_comparison_chains`` desugars chains such as
+    ``0 <= x < 10`` into ``(0 <= x) && (x < 10)`` and 3+ link chains
+    left-associatively as ``((a op1 b) && (b op2 c)) && (c op3 d)``.
+    Without this pass, flat token emission produces ``0 ≤ x < 10``, which
+    Lean rejects and N2 ``kernel_statement`` correspondence fails closed on.
+    """
+    out: List[tuple] = []
+    segment: List[tuple] = []
+
+    def flush() -> None:
+        if segment:
+            out.extend(_lower_comparison_segment(segment))
+            segment.clear()
+
+    i = 0
+    while i < len(tokens):
+        kind, text = tokens[i]
+        if kind == "OP" and text in _OPEN_TO_CLOSE:
+            close = _find_matching(tokens, i, text, _OPEN_TO_CLOSE[text])
+            if close == -1:
+                flush()
+                out.extend(tokens[i:])
+                break
+            segment.extend(
+                [tokens[i]]
+                + _lower_chained_comparisons(tokens[i + 1 : close])
+                + [tokens[close]]
+            )
+            i = close + 1
+            continue
+        if kind == "KW" or (kind == "OP" and text in _CHAIN_SEGMENT_DELIMITERS):
+            flush()
+            out.append(tokens[i])
+        else:
+            segment.append(tokens[i])
+        i += 1
+    flush()
+    return out
 
 
 def _nest_implications_left(tokens: List[tuple]) -> List[tuple]:
@@ -2896,6 +3026,7 @@ def translate_contract(
     tokens, projected_idents = _lower_struct_projection_tokens(
         _nest_implications_left(_tokenize(stripped))
     )
+    tokens = _lower_chained_comparisons(tokens)
     lean_expr, is_partial = _emit_tokens(
         tokens,
         array_names

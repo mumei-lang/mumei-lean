@@ -2219,3 +2219,120 @@ def test_translate_body_marks_conditional_with_mismatched_branches_partial(sourc
     assert result.translator_ir is not None
     assert result.translator_ir.sort == "manual_lemma_required"
     assert result.result_type is None
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        # 2-link ordering chains across operator combinations
+        ("0 <= x < 10", "( 0 ≤ x ∧ x < 10 )"),
+        ("a < b < c", "( a < b ∧ b < c )"),
+        ("a < b <= c", "( a < b ∧ b ≤ c )"),
+        ("a <= b <= c", "( a ≤ b ∧ b ≤ c )"),
+        ("a > b > c", "( a > b ∧ b > c )"),
+        ("a >= b > c", "( a ≥ b ∧ b > c )"),
+        ("a >= b >= c", "( a ≥ b ∧ b ≥ c )"),
+        ("a < b > c", "( a < b ∧ b > c )"),
+        ("a >= b <= c", "( a ≥ b ∧ b ≤ c )"),
+        # 3-link and 4-link chains: left-associative to match Mumei Core
+        ("a < b <= c < d", "( ( a < b ∧ b ≤ c ) ∧ c < d )"),
+        (
+            "0 <= x <= y <= z <= 100",
+            "( ( ( 0 ≤ x ∧ x ≤ y ) ∧ y ≤ z ) ∧ z ≤ 100 )",
+        ),
+        # Equality chains (2-link and 3-link)
+        ("a == b == c", "( a = b ∧ b = c )"),
+        ("a == b != c", "( a = b ∧ b ≠ c )"),
+        ("a != b != c", "( a ≠ b ∧ b ≠ c )"),
+        ("a == b == c == d", "( ( a = b ∧ b = c ) ∧ c = d )"),
+        # Arithmetic and compound middle / boundary operands
+        ("0 <= x + 1 < n - 1", "( 0 ≤ x + 1 ∧ x + 1 < n - 1 )"),
+        ("-10 <= x * 2 <= 10", "( - 10 ≤ x * 2 ∧ x * 2 ≤ 10 )"),
+        (
+            "0 <= (x + y) * 2 < max(a, b)",
+            "( 0 ≤ ( x + y ) * 2 ∧ ( x + y ) * 2 < (max a b) )",
+        ),
+        ("0 <= abs(x) < 10", "( 0 ≤ (mumei_abs x) ∧ (mumei_abs x) < 10 )"),
+        ("0 <= result < 10", "( 0 ≤ result ∧ result < 10 )"),
+        # Logical connectives, implications, negation, equality over ordering chain
+        ("0 <= x < 10 && y > 0", "( 0 ≤ x ∧ x < 10 ) ∧ y > 0"),
+        ("y > 0 && 0 <= x < 10", "y > 0 ∧ ( 0 ≤ x ∧ x < 10 )"),
+        ("0 <= x < 10 || y == 0", "( 0 ≤ x ∧ x < 10 ) ∨ y = 0"),
+        ("0 <= x < 10 => result >= 0", "( 0 ≤ x ∧ x < 10 ) → result ≥ 0"),
+        (
+            "0 <= x < 10 => 0 <= y < 10 => result >= 0",
+            "( ( 0 ≤ x ∧ x < 10 ) → ( 0 ≤ y ∧ y < 10 ) ) → result ≥ 0",
+        ),
+        ("!(0 <= x < 10)", "¬ ( ( 0 ≤ x ∧ x < 10 ) )"),
+        ("result == 0 <= x < n", "result = ( 0 ≤ x ∧ x < n )"),
+        ("0 <= x < n == result", "( 0 ≤ x ∧ x < n ) = result"),
+        # Quantifiers and inline if-then-else
+        (
+            "forall(i, 0, n, 0 <= arr[i] < 10)",
+            "(∀ i : Int, 0 ≤ i → i < n → ( 0 ≤ arr.get! i.toNat ∧ arr.get! i.toNat < 10 ))",
+        ),
+        (
+            "forall x: 0 <= x < 10 => x >= 0",
+            "(∀ x : Int, ( 0 ≤ x ∧ x < 10 ) → x ≥ 0)",
+        ),
+        (
+            "if 0 <= x < 10 then x else 0",
+            "if ( 0 ≤ x ∧ x < 10 ) then x else 0",
+        ),
+    ],
+)
+def test_chained_comparison_lowers_to_left_associative_conjunction(source, expected):
+    result = translate_contract(source)
+    assert result.lean_expr == expected
+    assert result.is_partial is False
+
+
+def test_chained_comparison_with_array_index_and_len():
+    result = translate_contract("0 <= arr[i] < len(arr)")
+    assert result.lean_expr == "( 0 ≤ arr.get! i.toNat ∧ arr.get! i.toNat < ((arr.length : Int)) )"
+    assert result.array_identifiers == ["arr"]
+    assert "i" in result.identifiers
+    assert result.is_partial is False
+
+
+def test_chained_comparison_in_body_conditional():
+    result = translate_body("{ if 0 <= x < 10 { x } else { 0 } }")
+    assert result.lean_expr == "if ( 0 ≤ x ∧ x < 10 ) then x else 0"
+    assert result.identifiers == ["x"]
+    assert result.is_partial is False
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("x >= 0 && x < 10", "x ≥ 0 ∧ x < 10"),
+        ("a < b && c < d && e < f", "a < b ∧ c < d ∧ e < f"),
+        ("(false == false) == false", "( False = False ) = False"),
+        ("(a < b) == c", "( a < b ) = c"),
+    ],
+)
+def test_non_chained_comparisons_are_unchanged(source, expected):
+    result = translate_contract(source)
+    assert result.lean_expr == expected
+    assert result.is_partial is False
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "a < < b",
+        "< a < b",
+        "a < b <",
+        "a == b < c == d",
+        "a == 0 <= x < 10 == b",
+        "(0 <= x < 10",
+    ],
+)
+def test_malformed_or_mixed_nested_chains_do_not_lower_outer_chain(source):
+    result = translate_contract(source)
+    if source == "a == 0 <= x < 10 == b":
+        # The inner ordering chain lowers, but the outer equality chain stays
+        # unlowered (two top-level `=`) so Lean/correspondence fails closed.
+        assert result.lean_expr.count(" = ") == 2
+    else:
+        assert "∧" not in result.lean_expr

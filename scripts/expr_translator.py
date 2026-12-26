@@ -2788,22 +2788,12 @@ _IMPLICATION_OPS = ("=>", "==>")
 _OPEN_TO_CLOSE = {"(": ")", "[": "]", "{": "}"}
 _ORDERING_COMPARISON_OPS = frozenset({"<", "<=", ">", ">="})
 _EQUALITY_COMPARISON_OPS = frozenset({"==", "!="})
-_ALL_COMPARISON_OPS = _ORDERING_COMPARISON_OPS | _EQUALITY_COMPARISON_OPS
 _CHAIN_SEGMENT_DELIMITERS = frozenset({"&&", "||", "=>", "==>", ",", ";", ":", "="})
-
-
-def _has_comparison_in_middle_operands(operands: List[List[tuple]]) -> bool:
-    """Return True if any middle operand contains a comparison operator.
-
-    Mirrors Mumei Core's ``nested_comparison_chain_operand`` guard, which
-    rejects multi-link chains whose duplicated middle operands contain
-    nested comparisons (preventing exponential token growth).
-    """
-    return any(
-        kind == "OP" and text in _ALL_COMPARISON_OPS
-        for operand in operands[1:-1]
-        for kind, text in operand
-    )
+# Cap total expanded tokens per segment to prevent exponential blowup from
+# adversarial deeply nested parenthesized comparison chains while still
+# allowing legitimate ``let``-substituted comparison operands like
+# ``let c = x < y; if a == c == b then 1 else 0``.
+_MAX_CHAIN_EXPANSION_TOKENS = 4096
 
 
 def _split_top_level_by_ops(
@@ -2850,6 +2840,17 @@ def _build_left_assoc_conjunction(
     return acc
 
 
+def _expanded_chain_token_count(
+    operands: List[List[tuple]], ops: List[tuple]
+) -> int:
+    """Return the token count produced by ``_build_left_assoc_conjunction``."""
+    link_tokens = sum(
+        len(operands[idx]) + 1 + len(operands[idx + 1]) for idx in range(len(ops))
+    )
+    # Each additional link beyond the first adds `(`, `&&`, `)` (3 tokens).
+    return link_tokens + 3 * max(0, len(ops) - 1)
+
+
 def _lower_comparison_segment(segment: List[tuple]) -> List[tuple]:
     """Lower chained comparisons within a single connective-free segment.
 
@@ -2857,7 +2858,7 @@ def _lower_comparison_segment(segment: List[tuple]) -> List[tuple]:
     - ordering (``<``, ``<=``, ``>``, ``>=``) binds tighter than equality;
     - equality (``==``, ``!=``) chains only when no operand contains a
       top-level ordering comparison (matching ``parse_expression_checked``'s
-      rejection of nested comparison-chain operands like ``a == b < c == d``).
+      rejection of unparenthesized mixed chains like ``a == b < c == d``).
     Malformed chains with empty operands (e.g. ``a < < b`` or ``a < b <``)
     are left untouched so they fail closed.
     """
@@ -2876,7 +2877,8 @@ def _lower_comparison_segment(segment: List[tuple]) -> List[tuple]:
         if (
             len(ord_ops) >= 2
             and all(ord_operands)
-            and not _has_comparison_in_middle_operands(ord_operands)
+            and _expanded_chain_token_count(ord_operands, ord_ops)
+            <= _MAX_CHAIN_EXPANSION_TOKENS
         ):
             lowered_eq_operands.append(
                 _build_left_assoc_conjunction(ord_operands, ord_ops)
@@ -2888,7 +2890,8 @@ def _lower_comparison_segment(segment: List[tuple]) -> List[tuple]:
         len(eq_ops) >= 2
         and all(lowered_eq_operands)
         and not has_ordering_op
-        and not _has_comparison_in_middle_operands(lowered_eq_operands)
+        and _expanded_chain_token_count(lowered_eq_operands, eq_ops)
+        <= _MAX_CHAIN_EXPANSION_TOKENS
     ):
         return _build_left_assoc_conjunction(lowered_eq_operands, eq_ops)
 

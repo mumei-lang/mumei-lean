@@ -1,12 +1,11 @@
 # mumei-lean
 
-External Lean 4 proof backend for [mumei](https://github.com/mumei-lang/mumei). It translates selected solver obligations into Lean theorem checks and exports certificates for mumei to validate.
+External Lean 4 backend for [mumei](https://github.com/mumei-lang/mumei); it translates selected Z3 obligations and exports certificates for Mumei acceptance.
 
 ## Why use it
 
 - Escalate selected obligations that Z3 leaves `unknown`.
-- Fail closed when translator metadata is stale or the kernel axiom audit fails.
-- Keep final certificate acceptance with Mumei consumers.
+- Fail closed on stale metadata or axiom-audit failure; Mumei consumers decide certificate acceptance.
 
 ## Ecosystem
 
@@ -23,23 +22,8 @@ Across the ecosystem, LLMs, agents, and adapters propose; Mumei Core + Z3, the L
 
 ## Trust boundary
 
-Only selected Z3 `unknown` atoms enter the Lean fallback path; `sat`, `unsat`, and parser failures are not promoted through that path. A result becomes `lean_verified` only after the generated Lean builds, translator metadata is current, and the kernel axiom audit passes; a mismatch is reported as `stale_translator`. Mumei consumers re-check certificates under their own acceptance rules.
-
-The bridge does not establish that every source-language construct is translated correctly. The audited translator profile records supported cases, semantic gaps, and unsupported cases. `kernel_statement` is optional metadata, not proof acceptance; a dual check is recorded separately and does not change the original Z3 result or proof status.
-
-## Try it
-
-The live generated-theorem test checks that `abs_saturating` reaches `lean_verified`:
-
-```bash
-PATH="$HOME/.elan/bin:$PATH" python -m pytest tests/test_bridge.py::test_body_semantics_bridge_e2e_exports_lean_verified -q
-```
-
-```text
-1 passed in 211.41s (0:03:31)
-```
-
-The test also asserts `known_witness_used` is `false`.
+- Only selected Z3 `unknown` atoms enter Lean; `sat`, `unsat`, and parser failures are not promoted. `lean_verified` requires a successful generated build, current translator metadata, and a passing kernel axiom audit; mismatches are `stale_translator`. Mumei consumers re-check certificates.
+- The audited translator profile records supported cases, semantic gaps, and unsupported cases; it does not establish translation correctness. `kernel_statement` is optional metadata, and dual checks do not change the Z3 result or proof status.
 
 ## Install
 
@@ -52,6 +36,20 @@ mkdir -p generated/Generated && lake build
 python scripts/bridge.py --cert /path/to/module.proof-cert.json --lean-cert-out out/module.lean-cert.json
 ```
 
+## Try it
+
+From the repository root with Elan/Lake and pytest installed; no Mumei binary, `MUMEI_BIN`, sibling checkout, or `PYTHONPATH` is needed:
+
+```bash
+PATH="$HOME/.elan/bin:$PATH" python -m pytest tests/test_bridge.py::test_body_semantics_bridge_e2e_exports_lean_verified -q
+```
+
+```text
+1 passed in 211.41s (0:03:31)
+```
+
+Runs a mumei proof certificate for `abs_saturating` through generated Lean and checks it exports `lean_verified` without a known witness (~4 min).
+
 ## Capabilities
 
 | Area | Details |
@@ -63,10 +61,8 @@ python scripts/bridge.py --cert /path/to/module.proof-cert.json --lean-cert-out 
 
 ## Documentation
 
-- **Start:** [Development guide](docs/DEVELOPMENT.md), [Integration guide](docs/INTEGRATION.md), and the complete [documentation hub](docs/README.md).
-- **Use:** [Bridge pipeline](docs/BRIDGE_PIPELINE.md), [Lean executable](docs/LEAN_EXECUTABLE.md).
-- **Reference:** [CLI reference](docs/CLI_REFERENCE.md), [translator specification](docs/LEAN_TRANSLATOR_SPEC.md), [harness contract](docs/LEAN_HARNESS_CONTRACT.md).
-- **Trust and design:** [Architecture](docs/ARCHITECTURE.md), [translator acceptance surface](docs/TRANSLATOR_ACCEPTANCE_SURFACE.md), and the [canonical ecosystem boundary](https://github.com/mumei-lang/mumei/blob/develop/docs/VERIFICATION_NATIVE.md).
+- **Start/use:** [Development guide](docs/DEVELOPMENT.md), [Integration guide](docs/INTEGRATION.md), [documentation hub](docs/README.md), [bridge pipeline](docs/BRIDGE_PIPELINE.md), [Lean executable](docs/LEAN_EXECUTABLE.md).
+- **Reference/trust:** [CLI reference](docs/CLI_REFERENCE.md), [translator specification](docs/LEAN_TRANSLATOR_SPEC.md), [harness contract](docs/LEAN_HARNESS_CONTRACT.md), [Architecture](docs/ARCHITECTURE.md), [translator acceptance surface](docs/TRANSLATOR_ACCEPTANCE_SURFACE.md), [canonical ecosystem boundary](https://github.com/mumei-lang/mumei/blob/develop/docs/VERIFICATION_NATIVE.md).
 - **Project:** [Roadmap](docs/ROADMAP.md), [changelog](docs/CHANGELOG.md).
 
 ## License

@@ -2851,7 +2851,7 @@ def _expanded_chain_token_count(
     return link_tokens + 3 * max(0, len(ops) - 1)
 
 
-def _lower_comparison_segment(segment: List[tuple]) -> List[tuple]:
+def _lower_comparison_segment(segment: List[tuple]) -> Tuple[List[tuple], bool]:
     """Lower chained comparisons within a single connective-free segment.
 
     Mirrors Mumei Core's two comparison precedence levels:
@@ -2860,49 +2860,53 @@ def _lower_comparison_segment(segment: List[tuple]) -> List[tuple]:
       top-level ordering comparison (matching ``parse_expression_checked``'s
       rejection of unparenthesized mixed chains like ``a == b < c == d``).
     Malformed chains with empty operands (e.g. ``a < < b`` or ``a < b <``)
-    are left untouched so they fail closed.
+    are left untouched so they fail closed. Returns ``(tokens, cap_exceeded)``
+    where ``cap_exceeded`` is ``True`` if a chain was skipped due to
+    ``_MAX_CHAIN_EXPANSION_TOKENS`` so callers mark the translation partial.
     """
     if not segment:
-        return []
+        return [], False
     eq_operands, eq_ops = _split_top_level_by_ops(segment, _EQUALITY_COMPARISON_OPS)
 
     lowered_eq_operands: List[List[tuple]] = []
     has_ordering_op = False
+    cap_exceeded = False
     for operand in eq_operands:
         ord_operands, ord_ops = _split_top_level_by_ops(
             operand, _ORDERING_COMPARISON_OPS
         )
         if ord_ops:
             has_ordering_op = True
-        if (
-            len(ord_ops) >= 2
-            and all(ord_operands)
-            and _expanded_chain_token_count(ord_operands, ord_ops)
-            <= _MAX_CHAIN_EXPANSION_TOKENS
-        ):
-            lowered_eq_operands.append(
-                _build_left_assoc_conjunction(ord_operands, ord_ops)
-            )
+        if len(ord_ops) >= 2 and all(ord_operands):
+            if (
+                _expanded_chain_token_count(ord_operands, ord_ops)
+                <= _MAX_CHAIN_EXPANSION_TOKENS
+            ):
+                lowered_eq_operands.append(
+                    _build_left_assoc_conjunction(ord_operands, ord_ops)
+                )
+            else:
+                cap_exceeded = True
+                lowered_eq_operands.append(operand)
         else:
             lowered_eq_operands.append(operand)
 
-    if (
-        len(eq_ops) >= 2
-        and all(lowered_eq_operands)
-        and not has_ordering_op
-        and _expanded_chain_token_count(lowered_eq_operands, eq_ops)
-        <= _MAX_CHAIN_EXPANSION_TOKENS
-    ):
-        return _build_left_assoc_conjunction(lowered_eq_operands, eq_ops)
+    if len(eq_ops) >= 2 and all(lowered_eq_operands) and not has_ordering_op:
+        if (
+            _expanded_chain_token_count(lowered_eq_operands, eq_ops)
+            <= _MAX_CHAIN_EXPANSION_TOKENS
+        ):
+            return _build_left_assoc_conjunction(lowered_eq_operands, eq_ops), cap_exceeded
+        cap_exceeded = True
 
     out = list(lowered_eq_operands[0])
     for op, operand in zip(eq_ops, lowered_eq_operands[1:]):
         out.append(op)
         out.extend(operand)
-    return out
+    return out, cap_exceeded
 
 
-def _lower_chained_comparisons(tokens: List[tuple]) -> List[tuple]:
+def _lower_chained_comparisons(tokens: List[tuple]) -> Tuple[List[tuple], bool]:
     """Desugar Mumei chained comparisons into explicit Lean conjunctions.
 
     Mumei Core's ``normalize_comparison_chains`` desugars chains such as
@@ -2910,13 +2914,18 @@ def _lower_chained_comparisons(tokens: List[tuple]) -> List[tuple]:
     left-associatively as ``((a op1 b) && (b op2 c)) && (c op3 d)``.
     Without this pass, flat token emission produces ``0 ≤ x < 10``, which
     Lean rejects and N2 ``kernel_statement`` correspondence fails closed on.
+    Returns ``(lowered_tokens, cap_exceeded)``.
     """
     out: List[tuple] = []
     segment: List[tuple] = []
+    cap_exceeded = False
 
     def flush() -> None:
+        nonlocal cap_exceeded
         if segment:
-            out.extend(_lower_comparison_segment(segment))
+            lowered, seg_capped = _lower_comparison_segment(segment)
+            out.extend(lowered)
+            cap_exceeded = cap_exceeded or seg_capped
             segment.clear()
 
     i = 0
@@ -2928,11 +2937,11 @@ def _lower_chained_comparisons(tokens: List[tuple]) -> List[tuple]:
                 flush()
                 out.extend(tokens[i:])
                 break
-            segment.extend(
-                [tokens[i]]
-                + _lower_chained_comparisons(tokens[i + 1 : close])
-                + [tokens[close]]
+            inner_lowered, inner_capped = _lower_chained_comparisons(
+                tokens[i + 1 : close]
             )
+            cap_exceeded = cap_exceeded or inner_capped
+            segment.extend([tokens[i]] + inner_lowered + [tokens[close]])
             i = close + 1
             continue
         if kind == "KW" or (kind == "OP" and text in _CHAIN_SEGMENT_DELIMITERS):
@@ -2942,7 +2951,7 @@ def _lower_chained_comparisons(tokens: List[tuple]) -> List[tuple]:
             segment.append(tokens[i])
         i += 1
     flush()
-    return out
+    return out, cap_exceeded
 
 
 def _nest_implications_left(tokens: List[tuple]) -> List[tuple]:
@@ -3053,13 +3062,14 @@ def translate_contract(
     tokens, projected_idents = _lower_struct_projection_tokens(
         _nest_implications_left(_tokenize(stripped))
     )
-    tokens = _lower_chained_comparisons(tokens)
+    tokens, chain_cap_exceeded = _lower_chained_comparisons(tokens)
     lean_expr, is_partial = _emit_tokens(
         tokens,
         array_names
         if array_names is not None
         else frozenset(_list_typed_ident_names(tokens)),
     )
+    is_partial = is_partial or chain_cap_exceeded
     # Collect identifiers that appear in ``arr[i]`` position. These need
     # ``List Int`` typing in the rendered theorem signature so that
     # ``arr.get! i`` type-checks.
@@ -3406,11 +3416,11 @@ def _list_typed_ident_names(tokens: List[tuple]) -> Set[str]:
 
 def _fragment_translation(source: str) -> tuple[str, list[str], bool]:
     tokens, _ = _lower_struct_projection_tokens(_tokenize(source.strip()))
-    tokens = _lower_chained_comparisons(tokens)
+    tokens, chain_cap_exceeded = _lower_chained_comparisons(tokens)
     lean_expr, is_partial = _emit_tokens(
         tokens, frozenset(_list_typed_ident_names(tokens))
     )
-    return lean_expr, _extract_identifiers(tokens), is_partial
+    return lean_expr, _extract_identifiers(tokens), is_partial or chain_cap_exceeded
 
 
 def _merge_identifiers(groups: list[list[str]]) -> list[str]:

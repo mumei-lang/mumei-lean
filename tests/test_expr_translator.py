@@ -2342,3 +2342,12 @@ def test_malformed_or_mixed_nested_chains_do_not_lower_outer_chain(source):
         assert result.lean_expr.count(" = ") == 2
     else:
         assert "∧" not in result.lean_expr
+
+
+def test_chained_comparison_expansion_cap_marks_partial(monkeypatch):
+    import expr_translator
+
+    monkeypatch.setattr(expr_translator, "_MAX_CHAIN_EXPANSION_TOKENS", 4)
+    result = translate_contract("0 <= x < 10")
+    assert result.is_partial is True
+    assert "∧" not in result.lean_expr

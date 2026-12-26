@@ -1,117 +1,59 @@
 # mumei-lean
 
-External **Lean 4** proof backend for the [mumei](https://github.com/mumei-lang/mumei) formal verification language. It picks up contracts that Z3 classifies as `unknown`, proves them in Lean 4/mathlib4, and emits mumei-compatible `.lean-cert.json` certificates for the existing Proof Certificate Chain.
+External Lean 4 proof backend for [mumei](https://github.com/mumei-lang/mumei). It translates selected solver obligations into Lean theorem checks and exports certificates for mumei to validate.
 
-For P9-G NLAE integration, mumei-lean is the Fidelity Checker: it confirms that reconstructed `.mm` obligations can become `lean_verified` certificates, including live generated theorem paths.
+## Ecosystem — this repository: mumei-lean
 
-## Distributed proof bundle verification
+Across the ecosystem, LLMs, agents, and adapters propose; Mumei Core + Z3, the Lean kernel, and explicit acceptance rules decide; the demo measures results and never strengthens evidence. See the canonical [Verification-Native boundary](https://github.com/mumei-lang/mumei/blob/develop/docs/VERIFICATION_NATIVE.md).
 
-mumei release bundles expose per-module certificates and a bundle-level
-`lean_provenance` index. Consumers use `artifact_paths` to locate each
-certificate and source, confirm `z3_check_result: "lean_verified"` together
-with the current `translator_version`, `bridge_lemma_hash`, and
-`manual_lemma_reason`, and re-run:
+| Repository | Role | Decision boundary |
+| --- | --- | --- |
+| `mumei` | Core language, Z3 verifier, compiler, and evidence producers. | Mumei Core + Z3 decide solver obligations; LLMs, agents, and adapters propose inputs. |
+| `mumei-agent` | Agent workflows and source/spec adapters that produce candidate contracts and repair proposals. | Agents and LLMs propose; explicit acceptance rules govern evidence admission. |
+| `mumei-lean` | Bridge that translates selected obligations into Lean statements for kernel checking. | The Lean kernel decides theorem validity; adapters propose translated obligations. |
+| `mumei-demo` | Reproducible evaluation lanes for contracts, audits, and migration evidence. | Measures recorded results; never strengthens or promotes evidence. |
 
-```bash
-mumei verify-cert <certificate> <source> --strict
-```
+## Trust boundary
 
-Use `--allow-lean-verified` explicitly on mumei acceptance paths that permit
-Lean results. A translator or bridge-lemma mismatch is `stale_translator`, not
-a successful proof.
+Only selected Z3 `unknown` atoms enter the Lean fallback path; `sat`, `unsat`, and parser failures are not promoted through that path. A result becomes `lean_verified` only after the generated Lean builds, translator metadata is current, and the kernel axiom audit passes; a mismatch is reported as `stale_translator`. Mumei consumers re-check certificates under their own acceptance rules.
 
-## Unknown obligation bridge contract
-
-The promoted path is: select Z3 `unknown` atoms, translate them with typed metadata, build generated Lean, export a certificate with `translator_version` and `bridge_lemma_hash`, and let mumei accept only matching `lean_verified` results. Twenty live generated theorem paths are covered: `abs_saturating`, `bounded_mul_with_overflow_check`, `constant_time_eq_flag`, `ff_zero_eq_zero`, `verified_insertion_sort_ascending`, `poly_bound_monotone`, `exists_pivot_partition`, `sum_nonneg_inductive`, `rtgs_transfer_conservation`, `ff_mul_commutative`, `ff_mul_associative`, `ff_mul_add_distributive`, `predicate_guard_collapse`, `ff_pow_square_expands`, `cei_compliant_withdraw` / `guarded_state_update`, `move_once` / `read_before_move`, `clamp_to_range`, `take_point`, `join_all_last_result`, and `race_two_replicas`. See [`docs/LEAN_HARNESS_CONTRACT.md`](docs/LEAN_HARNESS_CONTRACT.md) for per-path details.
-
-Bridge summary JSON carries a versioned `execution` object that separates input validity, operational completion, Lake build state, certificate-shaped file output, and proof promotion. A written unresolved certificate is diagnostic only. `--ci-mode` is deprecated legacy observability mode; strict consumers omit it and follow [`docs/BRIDGE_CI_MODE_MIGRATION.md`](docs/BRIDGE_CI_MODE_MIGRATION.md).
-
-## Bridge acceptance invariant
-
-An atom is `lean_verified` only when it came from Z3 `unknown`, generated Lean builds without unresolved manual lemmas, current translator metadata matches, and the kernel axiom audit passes (allowing only `propext`, `Classical.choice`, and `Quot.sound`). Audit failures block promotion; see [`docs/LEAN_HARNESS_CONTRACT.md`](docs/LEAN_HARNESS_CONTRACT.md) for fail-closed behavior and result locations. Audits run one Lean module at a time. After an aggregate build fails, each module is rebuilt before its audit; a module that does not build in this run is marked as an error and is never audited from a previous run's artifacts. Module build and audit logs are written under `<out-dir>/axiom_audit_logs/`, with dots replaced by underscores in module names.
-
-## Architecture in one picture
-
-In the four-repository Mumei ecosystem, this repository is the independent Lean 4
-escalation backend: it translates solver-hard obligations, checks generated proofs
-with the Lean kernel, and emits certificates for Mumei to re-check. It does not own
-the source language semantics, audit policy, source/native correspondence, or
-blanket proof acceptance. The cross-repository ownership boundary is defined in
-[mumei's verification-native architecture](https://github.com/mumei-lang/mumei/blob/develop/docs/VERIFICATION_NATIVE.md).
-
-For an independent, limited record-access model (not a new certificate or
-bridge route), see [Single-record authorization model](docs/AUTHORIZATION_MODEL.md).
-It binds principal, target, operation and current state, with a fail-closed
-model build and kernel axiom audit. It does not establish host-runtime or
-deployment safety.
-
-```mermaid
-graph TD
-    M["mumei verify --proof-cert"] -->|".proof-cert.json"| ML["mumei-lean"]
-    M2["mumei build --emit verified-json"] -->|".verified.json"| ML
-    ML -->|"Lean 4 theorem + TranslatorIRMetadata"| LP["Lean Proof Check"]
-    LP -->|"kernel-audited .lean-cert.json"| MR["mumei resolver (verify_import_certificate)"]
-    MR -->|"mark_verified()"| MV["mumei verification pipeline"]
-    AG["mumei-agent (proliferate / forge)"] -->|"Z3 unknown atoms"| ML
-    ML -->|"lean_verified export"| DEMO["mumei-demo Evaluation Loop"]
-```
-
-See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/BRIDGE_PIPELINE.md`](docs/BRIDGE_PIPELINE.md), and [`docs/INTEGRATION.md`](docs/INTEGRATION.md).
+The bridge does not establish that every source-language construct is translated correctly. The audited translator profile records supported cases, semantic gaps, and unsupported cases. `kernel_statement` is optional metadata, not proof acceptance; a dual check is recorded separately and does not change the original Z3 result or proof status.
 
 ## Quick start
 
-Install the pinned Lean toolchain:
+Install Elan, then install the pinned Lean toolchain, build the library, and run the bridge on a mumei proof certificate:
 
 ```bash
 curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
-elan toolchain install $(cat lean-toolchain)
+elan toolchain install "$(cat lean-toolchain)"
+mkdir -p generated/Generated && lake build
+python scripts/bridge.py --cert /path/to/module.proof-cert.json --lean-cert-out out/module.lean-cert.json
 ```
 
-Run the bridge against a certificate:
+## Capabilities
 
-```bash
-python scripts/bridge.py --cert /path/to/.proof-cert.json --lean-cert-out out/.lean-cert.json
-```
+### Bridge and certificates
 
-Run tests/builds:
+- Translates selected Z3 `unknown` obligations into generated Lean statements and mumei-compatible `.lean-cert.json` output.
+- Requires a successful Lean build, current `translator_version` and `bridge_lemma_hash`, and a passing kernel axiom audit before `lean_verified` promotion.
+- `--dual-check` independently checks eligible verified Z3-unsat atoms and records results in `lean_dual_check` without changing their original status.
+- `--external-proofs` accepts caller-supplied tactic scripts or witness lemmas; they still pass through the regular build and export gates.
+- Twenty live generated theorem paths are covered; see the [Lean harness contract](docs/LEAN_HARNESS_CONTRACT.md) for the inventory.
 
-```bash
-python -m pytest -v
-lake build
-```
+### Translation and correspondence
 
-The complete build, test, CI smoke, and fallback guide is [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md).
-The [CLI reference](docs/CLI_REFERENCE.md) lists bridge-script options and repository environment variables.
-The generated [option surface mapping](docs/OPTION_SURFACE_MAPPING.md) relates those surfaces
-and the bridge CI job to the shared Mumei taxonomy; it is not a runtime or acceptance report.
-
-## Repository layout
-
-Top-level modules are `MumeiLean/` (Lean library), `scripts/` (translator and bridge), `tests/` (Python bridge tests), `generated/` (generated theorem sources), and `docs/`. Full layout: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
-
-## Design constraints
-
-Preserve the typed translator contract, keep mumei unchanged, use Python as the production bridge, retain the intentionally small supported expression surface, and target Z3-`unknown` rather than replace Z3. Details are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
-
-AI-generated Lean proofs (mumei-agent Task 2-D, `--enable-lean-ai-proof`) already run against this repo: mumei-agent re-runs `scripts/ingest_cert.py` for the trusted theorem statement, lets an LLM write only the tactic script, and promotes to `lean_verified` solely after its own `lake build` in this checkout. The mumei-lean-side acceptance surface for such proofs (B-1 / B-2 / B-3 in [`docs/ROADMAP.md`](docs/ROADMAP.md)) is implemented: `scripts/bridge.py --external-proofs proofs.json` injects a supplied tactic script / witness lemma as the proof body, promotes only through the regular `export_cert.py` gates, writes `ai_proof_used` provenance, and emits per-atom structured `lake build` failures (`lake_build_failures.json`).
+- A deterministic profile-boundary audit classifies translator inputs as supported, semantic gaps, or unsupported; its report does not establish translator correctness or promote results.
+- Chained comparisons are lowered to conjunctions that preserve the source comparison-chain meaning.
+- For supported default-`int` renders, optional `kernel_statement` metadata captures the generated definition and theorem header; it does not promote a certificate.
 
 ## Documentation
 
-| Document | Contents |
-|---|---|
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture, repository layout, supported surface, and design constraints |
-| [Cross-Repo Adoption Guide](https://github.com/mumei-lang/mumei/blob/develop/docs/ADOPTION_GUIDE.md) | Minimal safe defaults, CI maturity, and option-risk boundaries across mumei/mumei-agent/mumei-lean |
-| [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) | Build, test, CI smoke, and Lean fallback development guide |
-| [`docs/LEAN_HARNESS_CONTRACT.md`](docs/LEAN_HARNESS_CONTRACT.md) | Bridge acceptance invariant and live theorem paths |
-| [`docs/LEAN_TRANSLATOR_SPEC.md`](docs/LEAN_TRANSLATOR_SPEC.md) | Translator IR, lowering rules, and contract constants |
-| [`docs/TRANSLATOR_ACCEPTANCE_SURFACE.md`](docs/TRANSLATOR_ACCEPTANCE_SURFACE.md) | Replayable evidence schema, acceptance dimensions, bounded-integer semantic-anchor pilot, and integer-bounds bridge inventory boundary |
-| [`docs/BRIDGE_PIPELINE.md`](docs/BRIDGE_PIPELINE.md) | Body-semantics bridge pipeline |
-| [`docs/INTEGRATION.md`](docs/INTEGRATION.md) | mumei-side certificate integration |
-| [`docs/BRIDGE_HARNESS_SPEC.md`](docs/BRIDGE_HARNESS_SPEC.md) | Escalation and harness contract |
-| [`docs/BRIDGE_CI_MODE_MIGRATION.md`](docs/BRIDGE_CI_MODE_MIGRATION.md) | `--ci-mode` deprecation and strict execution migration policy |
-| [`docs/MATHLIB4_INTEGRATION.md`](docs/MATHLIB4_INTEGRATION.md) | Mathlib integration |
-| [`docs/LEAN_EXECUTABLE.md`](docs/LEAN_EXECUTABLE.md) | Lean executable usage |
+- **Start:** [Development guide](docs/DEVELOPMENT.md), [Integration guide](docs/INTEGRATION.md), and the complete [documentation hub](docs/README.md).
+- **Use:** [Bridge pipeline](docs/BRIDGE_PIPELINE.md), [Lean executable](docs/LEAN_EXECUTABLE.md).
+- **Reference:** [CLI reference](docs/CLI_REFERENCE.md), [translator specification](docs/LEAN_TRANSLATOR_SPEC.md), [harness contract](docs/LEAN_HARNESS_CONTRACT.md).
+- **Trust and design:** [Architecture](docs/ARCHITECTURE.md), [translator acceptance surface](docs/TRANSLATOR_ACCEPTANCE_SURFACE.md), and the [canonical ecosystem boundary](https://github.com/mumei-lang/mumei/blob/develop/docs/VERIFICATION_NATIVE.md).
+- **Project:** [Roadmap](docs/ROADMAP.md), [changelog](docs/CHANGELOG.md).
 
 ## License
 
-Apache-2.0; see [`LICENSE`](./LICENSE).
+Apache-2.0; see [`LICENSE`](LICENSE).

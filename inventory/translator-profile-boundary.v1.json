@@ -804,18 +804,16 @@
           ],
           "encoding": "int",
           "id": "chained_comparison",
-          "lean": "a < b < c",
+          "lean": "( a < b ∧ b < c )",
           "lowering_rules": [
             "type_system_mapping",
             "contract_lowering"
           ],
           "role": "contract",
           "source": "a < b < c",
-          "status": "unsupported",
+          "status": "supported",
           "translator_semantic_gap_notes": [],
-          "unsupported_reasons": [
-            "chained_comparison"
-          ]
+          "unsupported_reasons": []
         },
         {
           "assumptions": [],
@@ -1129,6 +1127,7 @@
         "supported": [
           "signed_comparison",
           "min_max",
+          "chained_comparison",
           "bv64_wrapping_arithmetic",
           "bv64_signed_comparison",
           "bv64_bitwise",
@@ -1136,7 +1135,6 @@
         ],
         "unsupported": [
           "abs_compound_argument",
-          "chained_comparison",
           "division",
           "remainder",
           "bitwise",

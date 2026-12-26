@@ -226,6 +226,7 @@ jobs:
               tests/test_exact_step_model.py \
               tests/test_profile_monotonicity.py \
               tests/test_profile_boundary_audit.py \
+              tests/test_kernel_statement.py \
               -v \
               --run-integration \
               -k "lake_available" \

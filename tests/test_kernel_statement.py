@@ -15,7 +15,12 @@ Covers profile ``mumei.kernel-statement-correspondence.int-scalar/v1``:
 from __future__ import annotations
 
 import json
+import os
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 import bridge
 import export_cert
@@ -673,3 +678,223 @@ def test_bridge_end_to_end_exports_kernel_statement_for_unknown_and_dual_check(
         dual_by_name["keyword_bind"]["lean_dual_check"]["kernel_statement"]
         == EXPECTED_KEYWORD_BIND_STATEMENT
     )
+
+
+def _chained_bounds_atom(*, z3_check_result: str = "unknown") -> dict:
+    return _base_atom(
+        "bounded_inc",
+        requires="0 <= x < 10",
+        ensures="1 <= result <= 10",
+        body_expr="{ x + 1 }",
+        z3_check_result=z3_check_result,
+        binder_mapping={"x": "x", "result": "result"},
+        translator_ir={
+            "sort": "contract_obligation",
+            "binders": [
+                {
+                    "mumei_name": "x",
+                    "lean_name": "x",
+                    "mumei_type": "i64",
+                    "lean_type": "Int",
+                    "role": "param",
+                },
+                {
+                    "mumei_name": "result",
+                    "lean_name": "result",
+                    "mumei_type": "i64",
+                    "lean_type": "Int",
+                    "role": "result",
+                },
+            ],
+            "theorem_goal": "(0 <= x < 10) -> (1 <= result <= 10)",
+            "lowering_rules": ["contract_lowering", "type_system_mapping"],
+            "semantic_gap_notes": [],
+            "proof_trace_hints": [],
+            "requires_bridge_lemmas": [],
+        },
+    )
+
+
+EXPECTED_CHAINED_BOUNDS_STATEMENT = (
+    "def boundedIncResult (x : Int) : Int :=\n"
+    "  x + 1\n\n"
+    "theorem bounded_inc_correct (x : Int) (result : Int) "
+    "(h_body : result = boundedIncResult x) :\n"
+    "    (( 0 ≤ x ∧ x < 10 )) → (( 1 ≤ result ∧ result ≤ 10 ))"
+)
+
+
+def test_render_theorem_with_statement_chained_comparison_two_link():
+    atom = _collect_single(_chained_bounds_atom())
+    rendered = render_theorem_with_statement(atom)
+    assert rendered.source == render_theorem(atom)
+    assert rendered.kernel_statement == EXPECTED_CHAINED_BOUNDS_STATEMENT
+    assert "0 ≤ x < 10" not in rendered.source
+    assert "1 ≤ result ≤ 10" not in rendered.source
+
+
+def test_render_theorem_with_statement_chained_comparison_three_link_and_body_if():
+    atom = _collect_single(
+        _base_atom(
+            "ordered_clamp",
+            requires="0 <= a <= b < c",
+            ensures="0 <= result <= c",
+            body_expr="{ if 0 <= a < b { a + 1 } else { b } }",
+            binder_mapping={"a": "a", "b": "b", "c": "c", "result": "result"},
+            translator_ir={
+                "sort": "contract_obligation",
+                "binders": [
+                    {
+                        "mumei_name": name,
+                        "lean_name": name,
+                        "mumei_type": "i64",
+                        "lean_type": "Int",
+                        "role": "result" if name == "result" else "param",
+                    }
+                    for name in ("a", "b", "c", "result")
+                ],
+            },
+        )
+    )
+    rendered = render_theorem_with_statement(atom)
+    assert rendered.source == render_theorem(atom)
+    assert rendered.kernel_statement == (
+        "def orderedClampResult (a b c : Int) : Int :=\n"
+        "  if ( 0 ≤ a ∧ a < b ) then a + 1 else b\n\n"
+        "theorem ordered_clamp_correct (a b c : Int) (result : Int) "
+        "(h_body : result = orderedClampResult a b c) :\n"
+        "    (( ( 0 ≤ a ∧ a ≤ b ) ∧ b < c )) → (( 0 ≤ result ∧ result ≤ c ))"
+    )
+
+
+def test_render_theorem_with_statement_chained_comparison_binder_mapping_and_arith_middle():
+    atom = _collect_single(
+        _base_atom(
+            "shift_window",
+            requires="0 <= x + 1 < limit",
+            ensures="0 <= result < limit",
+            body_expr="{ x + 1 }",
+            binder_mapping={"x": "x_mapped", "limit": "limit", "result": "result"},
+            translator_ir={
+                "sort": "contract_obligation",
+                "binders": [
+                    {
+                        "mumei_name": "x",
+                        "lean_name": "x_mapped",
+                        "mumei_type": "i64",
+                        "lean_type": "Int",
+                        "role": "param",
+                    },
+                    {
+                        "mumei_name": "limit",
+                        "lean_name": "limit",
+                        "mumei_type": "i64",
+                        "lean_type": "Int",
+                        "role": "param",
+                    },
+                    {
+                        "mumei_name": "result",
+                        "lean_name": "result",
+                        "mumei_type": "i64",
+                        "lean_type": "Int",
+                        "role": "result",
+                    },
+                ],
+            },
+        )
+    )
+    rendered = render_theorem_with_statement(atom)
+    assert rendered.kernel_statement == (
+        "def shiftWindowResult (x_mapped limit : Int) : Int :=\n"
+        "  x_mapped + 1\n\n"
+        "theorem shift_window_correct (x_mapped limit : Int) (result : Int) "
+        "(h_body : result = shiftWindowResult x_mapped limit) :\n"
+        "    (( 0 ≤ x_mapped + 1 ∧ x_mapped + 1 < limit )) → "
+        "(( 0 ≤ result ∧ result < limit ))"
+    )
+
+
+def test_bridge_exports_chained_comparison_kernel_statement(tmp_path: Path, monkeypatch):
+    _mock_passing_lake_and_audit(monkeypatch)
+    repo_dir = tmp_path / "repo"
+    (repo_dir / "generated" / "Generated").mkdir(parents=True)
+
+    cert_path = tmp_path / "chained.proof-cert.json"
+    out_path = tmp_path / "chained.lean-cert.json"
+    cert_path.write_text(json.dumps(_cert("p.mm", [_chained_bounds_atom()])))
+
+    rc = bridge.main(
+        [
+            "--cert",
+            str(cert_path),
+            "--out-dir",
+            str(tmp_path / "gen"),
+            "--lean-cert-out",
+            str(out_path),
+            "--repo-dir",
+            str(repo_dir),
+            "--no-tactic-search",
+        ]
+    )
+    assert rc == 0
+    exported = json.loads(out_path.read_text())
+    [atom] = exported["atoms"]
+    assert atom["z3_check_result"] == "lean_verified"
+    assert atom["lean_result_metadata"]["kernel_statement"] == EXPECTED_CHAINED_BOUNDS_STATEMENT
+    assert atom["lean_metadata"]["kernel_statement"] == EXPECTED_CHAINED_BOUNDS_STATEMENT
+
+
+@pytest.mark.lake_available
+def test_chained_comparison_kernel_statement_lake_available(tmp_path: Path):
+    """Live Lean kernel check that lowered chained comparisons compile and prove."""
+    if os.environ.get("MUMEI_LEAN_SKIP_LIVE") == "1":
+        pytest.skip("MUMEI_LEAN_SKIP_LIVE=1")
+    lake = shutil.which("lake") or str(Path.home() / ".elan" / "bin" / "lake")
+    if not Path(lake).exists():
+        pytest.skip("lake toolchain not available")
+
+    repo_root = Path(__file__).resolve().parents[1]
+    atoms = collect_unknown_atoms(
+        _cert(
+            "chained_live.mm",
+            [
+                _chained_bounds_atom(),
+                _base_atom(
+                    "ordered_clamp",
+                    requires="0 <= a <= b < c",
+                    ensures="0 <= result <= c",
+                    body_expr="{ if 0 <= a < b { a + 1 } else { b } }",
+                    binder_mapping={"a": "a", "b": "b", "c": "c", "result": "result"},
+                ),
+                _base_atom(
+                    "eq_chain_shift",
+                    requires="a == b == c && 0 <= a + 1 < n",
+                    ensures="0 <= result < n",
+                    body_expr="{ c + 1 }",
+                    binder_mapping={"a": "a", "b": "b", "c": "c", "n": "n", "result": "result"},
+                ),
+            ],
+        )
+    )
+    captured: dict[tuple[str, str], str] = {}
+    lean_source = render_module(
+        "chained_live", "Generated", atoms, kernel_statements=captured
+    )
+    assert len(captured) == 3
+    probe = tmp_path / "ChainedLive.lean"
+    probe.write_text(lean_source, encoding="utf-8")
+
+    env = os.environ.copy()
+    elan_bin = str(Path.home() / ".elan" / "bin")
+    if elan_bin not in env.get("PATH", ""):
+        env["PATH"] = f"{elan_bin}:{env.get('PATH', '')}"
+    proc = subprocess.run(
+        [lake, "env", "lean", str(probe)],
+        cwd=repo_root,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, f"stdout:\n{proc.stdout}\nstderr:\n{proc.stderr}\nsource:\n{lean_source}"
+    assert "sorry" not in proc.stdout.lower() and "sorry" not in proc.stderr.lower()

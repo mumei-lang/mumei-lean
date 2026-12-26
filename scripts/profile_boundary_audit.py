@@ -302,7 +302,9 @@ def _is_malformed(tokens: List[tuple], body: bool) -> bool:
     return bool(stack) or (expect_operand and not body)
 
 
-_COMPARISONS = {"==", "!=", "<", "<=", ">", ">="}
+_ORDERING_COMPARISONS = {"<", "<=", ">", ">="}
+_EQUALITY_COMPARISONS = {"==", "!="}
+_COMPARISONS = _ORDERING_COMPARISONS | _EQUALITY_COMPARISONS
 _CONNECTIVES = {"&&", "||", "=>", "==>", ",", ";", "="}
 _VERBATIM_ARGUMENT_CALLS = {"abs", "min", "max", "len", "old"}
 
@@ -350,19 +352,22 @@ def _has_top_level(tokens: List[tuple], operators: set) -> bool:
 def _regrouping_reasons(tokens: List[tuple], body: bool) -> set:
     """Shapes whose flat token emission Lean groups differently, or rejects."""
     reasons = set()
-    compared = [False]
+    compared: List[Optional[str]] = [None]
     for index, (kind, text) in enumerate(tokens):
         following = tokens[index + 1][1] if index + 1 < len(tokens) else None
         if text in {"(", "[", "{"}:
-            compared.append(False)
+            compared.append(None)
         elif text in _CLOSERS and len(compared) > 1:
             compared.pop()
         elif text in _CONNECTIVES or kind == "KW":
-            compared[-1] = False
+            compared[-1] = None
         elif text in _COMPARISONS:
-            if compared[-1]:
-                reasons.add("chained_comparison")
-            compared[-1] = True
+            comp_kind = "ordering" if text in _ORDERING_COMPARISONS else "equality"
+            if compared[-1] is not None and compared[-1] != comp_kind:
+                reasons.add("mixed_comparison_precedence")
+                compared[-1] = "mixed"
+            elif compared[-1] is None:
+                compared[-1] = comp_kind
         if following == "(" and text in _VERBATIM_ARGUMENT_CALLS:
             if not all(map(_is_primary, _call_arguments(tokens, index + 1))):
                 reasons.add("compound_call_argument_not_parenthesized")

@@ -91,7 +91,7 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           ~/.elan/bin/elan toolchain install "$(cat lean-toolchain)"
       - name: Cache mathlib and build artifacts
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .lake
           key: lean-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
@@ -127,7 +127,7 @@ jobs:
       # Restore only: this job builds no mathlib, so saving under the shared key
       # would leave the other jobs with an incomplete cache.
       - name: Restore mathlib and build artifacts
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .lake
           key: lean-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}

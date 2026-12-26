@@ -2,7 +2,15 @@
 
 External Lean 4 proof backend for [mumei](https://github.com/mumei-lang/mumei). It translates selected solver obligations into Lean theorem checks and exports certificates for mumei to validate.
 
+## Why use it
+
+- Escalate selected obligations that Z3 leaves `unknown`.
+- Fail closed when translator metadata is stale or the kernel axiom audit fails.
+- Keep final certificate acceptance with Mumei consumers.
+
 ## Ecosystem
+
+![Mumei ecosystem: mumei-agent proposes, mumei and mumei-lean decide, mumei-demo measures](docs/assets/ecosystem.svg)
 
 Across the ecosystem, LLMs, agents, and adapters propose; Mumei Core + Z3, the Lean kernel, and explicit acceptance rules decide; the demo measures results and never strengthens evidence. See the canonical [Verification-Native boundary](https://github.com/mumei-lang/mumei/blob/develop/docs/VERIFICATION_NATIVE.md).
 
@@ -19,7 +27,21 @@ Only selected Z3 `unknown` atoms enter the Lean fallback path; `sat`, `unsat`, a
 
 The bridge does not establish that every source-language construct is translated correctly. The audited translator profile records supported cases, semantic gaps, and unsupported cases. `kernel_statement` is optional metadata, not proof acceptance; a dual check is recorded separately and does not change the original Z3 result or proof status.
 
-## Quick start
+## Try it
+
+The live generated-theorem test checks that `abs_saturating` reaches `lean_verified`:
+
+```bash
+PATH="$HOME/.elan/bin:$PATH" python -m pytest tests/test_bridge.py::test_body_semantics_bridge_e2e_exports_lean_verified -q
+```
+
+```text
+1 passed in 211.41s (0:03:31)
+```
+
+The test also asserts `known_witness_used` is `false`.
+
+## Install
 
 Install Elan, then install the pinned Lean toolchain, build the library, and run the bridge on a mumei proof certificate:
 
@@ -32,19 +54,12 @@ python scripts/bridge.py --cert /path/to/module.proof-cert.json --lean-cert-out 
 
 ## Capabilities
 
-### Bridge and certificates
-
-- Translates selected Z3 `unknown` obligations into generated Lean statements and mumei-compatible `.lean-cert.json` output.
-- Requires a successful Lean build, current `translator_version` and `bridge_lemma_hash`, and a passing kernel axiom audit before `lean_verified` promotion.
-- `--dual-check` independently checks eligible verified Z3-unsat atoms and records results in `lean_dual_check` without changing their original status.
-- `--external-proofs` accepts caller-supplied tactic scripts or witness lemmas; they still pass through the regular build and export gates.
-- Twenty live generated theorem paths are covered; see the [Lean harness contract](docs/LEAN_HARNESS_CONTRACT.md) for the inventory.
-
-### Translation and correspondence
-
-- A deterministic profile-boundary audit classifies translator inputs as supported, semantic gaps, or unsupported; its report does not establish translator correctness or promote results.
-- Chained comparisons are lowered to conjunctions that preserve the source comparison-chain meaning.
-- For supported default-`int` renders, optional `kernel_statement` metadata captures the generated definition and theorem header; it does not promote a certificate.
+| Area | Details |
+| --- | --- |
+| Bridge & certificates | `scripts/bridge.py` translates selected Z3 `unknown` obligations to Lean statements and `.lean-cert.json`; promotion requires a successful build, current `translator_version` / `bridge_lemma_hash`, and a passing kernel axiom audit. |
+| Additional checks | `--dual-check` records eligible verified Z3-unsat checks in `lean_dual_check` without changing status; `--external-proofs` still pass through regular build and export gates. |
+| Translation | Profile-boundary audit classifies supported, semantic-gap, and unsupported inputs but does not establish translator correctness or promote results; chained comparisons preserve source meaning. |
+| Metadata & tests | Optional default-`int` `kernel_statement` records the generated definition and theorem header without promotion. Twenty live generated theorem paths are covered; see the [Lean harness contract](docs/LEAN_HARNESS_CONTRACT.md). |
 
 ## Documentation
 

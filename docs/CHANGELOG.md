@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased: world-parameterized effect trace model (mumei#2117)
+
+- Added `MumeiLean.EffectTraceWorld`, a Lean model of mumei's line-read effect
+  trace classifier including the world parameters of mumei#2079, with theorems
+  about what a `checked` verdict implies.
+- Added a conformance corpus recorded from the Rust checker and
+  `scripts/check_effect_trace_world.py`, which replays it through the model.
+  Diagnostic only: no certificate, verdict or translator version changes. See
+  [`EFFECT_TRACE_WORLD_MODEL.md`](EFFECT_TRACE_WORLD_MODEL.md).
+
 ## Unreleased: `kernel_statement` metadata export (N2)
 
 - Added optional `kernel_statement` string to exported Lean result metadata

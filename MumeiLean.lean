@@ -27,6 +27,7 @@ import MumeiLean.AuthorizationModel
 import MumeiLean.ExactStepModel
 import MumeiLean.ProfileMonotonicity
 import MumeiLean.ProfileBoundary
+import MumeiLean.EffectTraceWorld
 import MumeiLean.StructuralLemmas
 import MumeiLean.StructuralLemmas.Boolean
 
@@ -47,6 +48,8 @@ Top-level layout:
 * `MumeiLean.CertWriter` – native `.lean-cert.json` emitter (`Lean.Json`)
 * `MumeiLean.Pilot`      – hand-proven pilot theorems exercising the
   bridge translator's `forall(..)` / `arr[i]` lowering (PR 3)
+* `MumeiLean.EffectTraceWorld` – independent model of the line-read effect
+  trace classifier and its world parameters (mumei#2117)
 * `MumeiLean.Ownership`  – finite-state Ownership Transfer Protocol
   proof that transfer is unreachable without `accept`
 * `MumeiLean.Patterns`   – reusable SC proof patterns (addition bounds,

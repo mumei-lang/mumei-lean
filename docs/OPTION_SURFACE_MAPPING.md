@@ -6,7 +6,7 @@ Machine-readable mapping: [`inventory/mumei-lean-option-surface-mapping.v1.json`
 This is a static inventory, not runtime effective configuration, an evidence verdict,
 or adoption guidance. A lane binding does not establish that the lane executed.
 
-`deprecated`: 1, `experimental`: 1, `internal`: 21, `inventoried`: 99
+`deprecated`: 1, `experimental`: 1, `internal`: 21, `inventoried`: 106
 
 | Canonical ID | Surface | Status | Capabilities / lane | Facets | Applicability / reason |
 |---|---|---|---|---|---|
@@ -63,6 +63,13 @@ or adoption guidance. A lane binding does not establish that the lane executed.
 | `mumei_lean.cli.check_authorization_model` | `scripts/check_authorization_model.py` | `inventoried` | `conformance_traceability` | `execution_behavior.verification_execution`, `execution_behavior.external_tool_invocation`, `artifact_output.diagnostic_emission` | Only when this surface is used in the relevant execution; static presence does not establish use. |
 | `mumei_lean.cli.check_authorization_model.help` | `-h`, `--help` | `inventoried` | `conformance_traceability` | `operational.general` | Prints usage and exits without executing the command. |
 | `mumei_lean.cli.check_authorization_model.out_dir` | `--out-dir` | `inventoried` | `conformance_traceability` | `artifact_output.path_selection`, `execution_behavior.filesystem_write` | Only when processed by scripts/check_authorization_model.py. |
+| `mumei_lean.cli.check_effect_trace_world` | `scripts/check_effect_trace_world.py` | `inventoried` | `conformance_traceability` | `execution_behavior.filesystem_read`, `execution_behavior.verification_execution`, `execution_behavior.external_tool_invocation`, `artifact_output.diagnostic_emission` | Only when this surface is used in the relevant execution; static presence does not establish use. |
+| `mumei_lean.cli.check_effect_trace_world.corpus` | `--corpus` | `inventoried` | `conformance_traceability` | `execution_behavior.filesystem_read` | Only when processed by scripts/check_effect_trace_world.py. |
+| `mumei_lean.cli.check_effect_trace_world.help` | `-h`, `--help` | `inventoried` | `conformance_traceability` | `operational.general` | Prints usage and exits without executing the command. |
+| `mumei_lean.cli.check_effect_trace_world.mumei_bin` | `--mumei-bin` | `inventoried` | `conformance_traceability` | `execution_behavior.program_execution` | Runs the given binary to record the reports the model is compared with. |
+| `mumei_lean.cli.check_effect_trace_world.profile` | `--profile` | `inventoried` | `conformance_traceability` | `execution_behavior.filesystem_read` | Only when processed by scripts/check_effect_trace_world.py. |
+| `mumei_lean.cli.check_effect_trace_world.trace` | `--trace` | `inventoried` | `conformance_traceability` | `execution_behavior.filesystem_read` | Only when processed by scripts/check_effect_trace_world.py. |
+| `mumei_lean.cli.check_effect_trace_world.write_corpus` | `--write-corpus` | `inventoried` | `conformance_traceability` | `artifact_output.path_selection`, `execution_behavior.filesystem_write` | Only when processed by scripts/check_effect_trace_world.py. |
 | `mumei_lean.cli.check_structural_lemmas` | `scripts/check_structural_lemmas.py` | `inventoried` | `conformance_traceability` | `execution_behavior.verification_execution`, `execution_behavior.external_tool_invocation`, `artifact_output.diagnostic_emission` | Only when this surface is used in the relevant execution; static presence does not establish use. |
 | `mumei_lean.cli.check_structural_lemmas.help` | `-h`, `--help` | `inventoried` | `conformance_traceability` | `operational.general` | Prints usage and exits without executing the command. |
 | `mumei_lean.cli.check_structural_lemmas.out_dir` | `--out-dir` | `inventoried` | `conformance_traceability` | `artifact_output.path_selection`, `execution_behavior.filesystem_write` | Only when processed by scripts/check_structural_lemmas.py. |
